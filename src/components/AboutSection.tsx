@@ -3,13 +3,10 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import { siteConfig } from '@/config/site';
-
-const ARTBOARD_W = 1600;
-const ARTBOARD_H = 1150;
-const DESKTOP_MIN = 1200;
 
 const REVEAL_EASE = 'cubic-bezier(0.16,1,0.3,1)';
 const REVEAL_TRANSITION =
@@ -108,10 +105,12 @@ function RevealBlock({
 function Label({
   text,
   delay = 0,
+  tone = 'dark',
   className,
 }: {
   text: string;
   delay?: number;
+  tone?: 'dark' | 'light';
   className?: string;
 }) {
   const { ref, style, shown } = useReveal(delay);
@@ -149,9 +148,13 @@ function Label({
     });
   }
 
+  const labelClass =
+    'text-[15px] uppercase tracking-[0.08em] ' +
+    (tone === 'light' ? 'text-[#F9F4EC]/70' : 'text-[#115334]/70');
+
   return (
     <div ref={ref} style={style} className={className} onMouseEnter={replay}>
-      <p className="text-[15px] uppercase tracking-[0.08em] text-[#115334]/70">
+      <p className={labelClass}>
         {chars.map((char, index) => (
           <span
             key={index}
@@ -164,7 +167,7 @@ function Label({
               transitionDelay: index * 28 + 'ms',
             }}
           >
-            {char === ' ' ? ' ' : char}
+            {char === ' ' ? ' ' : char}
           </span>
         ))}
       </p>
@@ -256,7 +259,7 @@ function Statement({
   return (
     <h2
       className={
-        'font-display uppercase tracking-[0.005em] leading-[1.02] ' +
+        'font-display uppercase tracking-[0.005em] leading-[1.1] ' +
         (className ?? '')
       }
     >
@@ -265,109 +268,112 @@ function Statement({
   );
 }
 
-function DesktopAbout({ scale }: { scale: number }) {
+function renderStatement(accentStyle: CSSProperties) {
+  return statementParts.map((part, index) => (
+    <span key={index} style={part.accent ? accentStyle : undefined}>
+      {part.text}
+    </span>
+  ));
+}
+
+/**
+ * Panneau sombre à gauche (image de terrain sous voile vert) + contenu
+ * crème à droite + barre d’accent — composition inspirée de la référence.
+ */
+function AboutPanel({ compact = false }: { compact?: boolean }) {
   return (
-    <div style={{ height: ARTBOARD_H * scale }} className="overflow-hidden">
+    <RevealBlock delay={0} className={compact ? undefined : 'lg:w-[clamp(380px,36%,540px)] lg:shrink-0'}>
       <div
+        className={
+          'relative flex flex-col justify-between gap-8 overflow-hidden rounded-[12px] p-[clamp(28px,4.5vw,52px)] text-[#F9F4EC] ' +
+          (compact ? 'min-h-[420px]' : 'min-h-[460px] lg:min-h-[580px]')
+        }
         style={{
-          width: ARTBOARD_W,
-          height: ARTBOARD_H,
-          transform: 'scale(' + scale + ')',
-          transformOrigin: 'top left',
+          backgroundImage: 'url(/about/main.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
         }}
-        className="relative bg-[#F9F4EC] text-[#115334]"
       >
-        <Label
-          text="(01) À propos"
-          className="absolute left-[40px] top-[128px] w-[400px]"
-        />
+        <div className="absolute inset-0 bg-[#115334]/90" />
 
-        <RevealBlock
-          delay={200}
-          className="absolute left-[520px] top-[110px] w-[1040px]"
-        >
-          <Statement className="text-[60px]">
-            {statementParts.map((part, index) => (
-              <span
-                key={index}
-                style={part.accent ? { color: '#0E4630' } : undefined}
-              >
-                {part.text}
-              </span>
-            ))}
+        <div className="relative flex flex-col gap-8">
+          <Label text="(01) À propos" tone="light" />
+          <Statement
+            className={
+              compact ? 'text-[28px] sm:text-[34px]' : 'text-[clamp(28px,3.4vw,48px)]'
+            }
+          >
+            {renderStatement({ color: '#F9F4EC', fontStyle: 'italic' })}
           </Statement>
+        </div>
+
+        <p
+          className={
+            'relative font-display italic leading-[1.1] text-[#F9F4EC]/90 ' +
+            (compact ? 'text-[30px] sm:text-[36px]' : 'text-[clamp(28px,3vw,44px)]')
+          }
+        >
+          Amour Solidarité Mondial
+        </p>
+      </div>
+    </RevealBlock>
+  );
+}
+
+function FactsGrid({ compact = false }: { compact?: boolean }) {
+  return (
+    <RevealBlock delay={200} className="w-full">
+      <div className="grid grid-cols-2 border-t border-[#115334]/15 sm:grid-cols-4">
+        {facts.map((fact) => (
+          <div
+            key={fact.label}
+            className={
+              'pt-6 sm:pt-8 ' +
+              (compact ? 'gap-y-4' : '')
+            }
+          >
+            <p className="text-[11px] uppercase tracking-[0.08em] text-[#115334]/50 sm:text-[13px]">
+              {fact.label}
+            </p>
+            <p className="mt-2 text-[17px] font-medium sm:text-[20px]">
+              {fact.value}
+            </p>
+          </div>
+        ))}
+      </div>
+    </RevealBlock>
+  );
+}
+
+function DesktopAbout() {
+  return (
+    <div className="mx-auto flex max-w-[1280px] flex-col py-[clamp(72px,10vh,120px)] px-5 sm:px-8 md:px-12 lg:flex-row lg:items-stretch lg:gap-12 lg:px-[90px]">
+      <AboutPanel />
+
+      <div className="flex flex-1 flex-col">
+        <RevealBlock delay={100} className="flex items-center gap-4">
+          <span className="h-[5px] w-[140px] rounded-full bg-[#0E4630]" />
+          <span className="text-[13px] uppercase tracking-[0.12em] text-[#115334]/60">
+            Notre engagement
+          </span>
         </RevealBlock>
 
-        <RevealBlock
-          delay={100}
-          className="absolute left-[40px] top-[440px] w-[440px] h-[600px]"
-        >
-          <img
-            src="/about/main.jpg"
-            alt="Des bénévoles d’Amour Solidarité Mondial en action sur le terrain"
-            className="h-full w-full rounded-[4px] object-cover object-[40%_50%] transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
-          />
-        </RevealBlock>
-
-        <RevealBlock
-          delay={200}
-          className="absolute left-[40px] top-[1056px] w-[440px]"
-        >
-          <p className="text-[15px] uppercase tracking-[0.08em] text-[#115334]/50">
-            Sur le terrain — chaque jour, au plus près des bénéficiaires
-          </p>
-        </RevealBlock>
-
-        <RevealBlock
-          delay={200}
-          className="absolute left-[520px] top-[440px] w-[300px] h-[380px]"
-        >
-          <img
-            src="/about/detail.jpg"
-            alt="Des personnes unies en cercle, en signe de solidarité"
-            className="h-full w-full rounded-[4px] object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.06]"
-          />
-        </RevealBlock>
-
-        <RevealBlock
-          delay={200}
-          className="absolute left-[880px] top-[440px] w-[680px]"
-        >
+        <RevealBlock delay={200} className="mt-8 max-w-[620px]">
           <div className="flex flex-col gap-6">
             {bioParagraphs.map((paragraph, index) => (
               <p
                 key={index}
-                className="text-[21px] leading-[1.65] text-[#115334]/75"
+                className="text-[18px] leading-[1.6] text-[#115334]/80 sm:text-[20px]"
               >
                 {paragraph}
               </p>
             ))}
-            <p className="font-display italic text-[56px] leading-[1.1] text-[#0E4630] pt-2">
-              Amour Solidarité Mondial
-            </p>
           </div>
         </RevealBlock>
 
-        <RevealBlock
-          delay={0}
-          className="absolute left-[520px] top-[872px] w-[1040px]"
-        >
-          <div className="grid grid-cols-4 border-t border-[#115334]/15">
-            {facts.map((fact, index) => (
-              <RevealBlock key={fact.label} delay={index * 100} className="pt-5">
-                <p className="text-[15px] uppercase tracking-[0.08em] text-[#115334]/50">
-                  {fact.label}
-                </p>
-                <p className="mt-2 text-[22px] font-medium">{fact.value}</p>
-              </RevealBlock>
-            ))}
-          </div>
-        </RevealBlock>
+        <FactsGrid />
 
-        <RevealBlock
-          delay={200}
-          className="absolute left-[520px] top-[990px]"
-        >
+        <RevealBlock delay={250} className="mt-10">
           <CubeButton label="Découvrir la mission" href="#mission" />
         </RevealBlock>
       </div>
@@ -377,60 +383,32 @@ function DesktopAbout({ scale }: { scale: number }) {
 
 function MobileAbout() {
   return (
-    <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-10 md:py-28">
-      <Label text="(01) À propos" />
+    <div className="mx-auto max-w-[1100px] px-5 py-16 sm:px-10 md:py-20">
+      <AboutPanel compact />
 
-      <RevealBlock delay={200} className="mt-6">
-        <Statement className="text-[34px] md:text-[52px]">
-          {statementParts.map((part, index) => (
-            <span
-              key={index}
-              style={part.accent ? { color: '#0E4630' } : undefined}
-            >
-              {part.text}
-            </span>
-          ))}
-        </Statement>
-      </RevealBlock>
-
-      <RevealBlock delay={100} className="mt-10">
-        <img
-          src="/about/main.jpg"
-          alt="Des bénévoles d’Amour Solidarité Mondial en action sur le terrain"
-          className="aspect-[4/5] w-full rounded-[4px] object-cover md:aspect-[16/10] transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
-        />
+      <RevealBlock delay={100} className="mt-8 flex items-center gap-4">
+        <span className="h-[5px] w-[120px] rounded-full bg-[#0E4630]" />
+        <span className="text-[12px] uppercase tracking-[0.12em] text-[#115334]/60">
+          Notre engagement
+        </span>
       </RevealBlock>
 
       <RevealBlock delay={200} className="mt-8">
-        <div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-10">
+        <div className="flex flex-col gap-5">
           {bioParagraphs.map((paragraph, index) => (
             <p
               key={index}
-              className="text-[16px] leading-[1.65] text-[#115334]/75 md:text-[18px]"
+              className="text-[16px] leading-[1.6] text-[#115334]/80"
             >
               {paragraph}
             </p>
           ))}
         </div>
-        <p className="font-display italic text-[44px] leading-[1.1] text-[#0E4630]">
-          Amour Solidarité Mondial
-        </p>
       </RevealBlock>
 
-      <RevealBlock delay={0} className="mt-10">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[#115334]/15 md:grid-cols-4">
-          {facts.map((fact) => (
-            <div key={fact.label} className="pt-6">
-              <p className="text-[11px] uppercase tracking-[0.08em] text-[#115334]/50">
-                {fact.label}
-              </p>
-              <p className="mt-2 text-[17px] font-medium">{fact.value}</p>
-            </div>
-          ))}
-        </div>
-      </RevealBlock>
+      <FactsGrid compact />
 
-      <RevealBlock delay={200} className="mt-10">
+      <RevealBlock delay={250} className="mt-10">
         <CubeButton label="Découvrir la mission" href="#mission" small />
       </RevealBlock>
     </div>
@@ -439,17 +417,10 @@ function MobileAbout() {
 
 export default function AboutSection() {
   const [isDesktop, setIsDesktop] = useState(false);
-  const [scale, setScale] = useState(1);
 
   useEffect(() => {
     function update() {
-      const width = document.documentElement.clientWidth;
-      if (width >= DESKTOP_MIN) {
-        setIsDesktop(true);
-        setScale(width / ARTBOARD_W);
-      } else {
-        setIsDesktop(false);
-      }
+      setIsDesktop(document.documentElement.clientWidth >= 1200);
     }
     update();
     window.addEventListener('resize', update);
@@ -468,7 +439,7 @@ export default function AboutSection() {
         href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
       />
 
-      {isDesktop ? <DesktopAbout scale={scale} /> : <MobileAbout />}
+      {isDesktop ? <DesktopAbout /> : <MobileAbout />}
     </section>
   );
 }
