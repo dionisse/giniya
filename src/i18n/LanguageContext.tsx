@@ -12,7 +12,7 @@ import { detectLang, translations, type Lang } from './translations';
 type LanguageValue = {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  t: (key: string) => string;
+  t: <T = string>(key: string) => T;
 };
 
 const STORAGE_KEY = 'asm-lang';
@@ -46,7 +46,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const t = useCallback(
-    (key: string) => translations[lang]?.[key] ?? translations.fr[key] ?? key,
+    <T = string>(key: string) =>
+      (translations[lang]?.[key] ?? translations.fr[key] ?? key) as T,
     [lang],
   );
 
