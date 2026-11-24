@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import type { Variants } from "framer-motion";
+import { siteConfig } from "@/config/site";
 
 interface CharacterItem {
   char: string;
@@ -220,6 +221,29 @@ export default function MissionSection({ className }: { className?: string }) {
     },
   };
 
+  // Missions list animations
+  const missionsListVariant: Variants = {
+    hidden: { y: 60, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        staggerChildren: 0.08,
+      },
+    },
+  };
+
+  const missionRowVariant: Variants = {
+    hidden: { y: 30, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
+    },
+  };
+
   // State to manage hover for Middle Right Card
   const [middleCardHovered, setMiddleCardHovered] = useState(false);
 
@@ -405,6 +429,52 @@ export default function MissionSection({ className }: { className?: string }) {
             />
 
           </div>
+
+          {/* MISSIONS LIST: green block + content rows */}
+          <motion.div
+            variants={missionsListVariant}
+            className="w-full self-stretch mt-[40px] md:mt-[60px] min-[1440px]:mt-[72px] min-[1600px]:mt-[90px]"
+          >
+            <div className="flex items-center gap-3 mb-[28px] md:mb-[36px]">
+              <span className="text-[#FA4E2B] text-[18px] leading-none">●</span>
+              <h3
+                style={{ fontFamily: "Anton, sans-serif" }}
+                className="text-[#115334] uppercase font-normal tracking-[0.1em] text-[20px] md:text-[26px] min-[1600px]:text-[30px]"
+              >
+                NOS MISSIONS
+              </h3>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {siteConfig.objectives.map((objective, index) => (
+                <motion.div
+                  key={objective.title}
+                  variants={missionRowVariant}
+                  className="flex items-stretch rounded-sm bg-[#FDFBF2] border border-[#115334]/10 overflow-hidden"
+                >
+                  <div className="flex items-center justify-center w-[88px] sm:w-[110px] md:w-[130px] bg-[#115334] text-[#F9F4EC] flex-shrink-0">
+                    <span
+                      style={{ fontFamily: "Anton, sans-serif" }}
+                      className="text-[28px] sm:text-[34px] md:text-[40px] leading-none tracking-[0.05em]"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col justify-center gap-1.5 p-5 sm:p-6 md:p-8 min-[1600px]:p-[32px]">
+                    <h4
+                      style={{ fontFamily: "Anton, sans-serif" }}
+                      className="text-[#115334] uppercase font-normal leading-[120%] tracking-[0.6px] text-[16px] sm:text-[20px] md:text-[24px] min-[1440px]:text-[28px] min-[1600px]:text-[32px]"
+                    >
+                      {objective.title}
+                    </h4>
+                    <p className="font-sans font-normal text-[#115334]/75 leading-[140%] text-[12px] sm:text-[14px] md:text-[16px] lg:text-[18px] min-[1440px]:text-[20px] min-[1600px]:text-[22px] max-w-[680px]">
+                      {objective.detail}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </motion.section>
     </>
