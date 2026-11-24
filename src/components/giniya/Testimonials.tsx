@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
   useTransform,
   useSpring,
   useInView,
+  useMotionValueEvent,
 } from 'framer-motion';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -327,16 +328,36 @@ export default function Testimonials() {
   // This is a carousel of 9 testimonial images with auto cycling and typing/reveal animations
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  // 0 = nothing, 1 = headline, 2 = quote, 3 = role, 4 = stats
+  const [typingStage, setTypingStage] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: scrollRef,
     offset: ['start end', 'end start'],
   });
 
+  // Déclenche les animations de typing au fil du scroll (valeur réelle, pas de .get() statique)
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    let stage = 0;
+    if (latest > 0.35) stage = 4;
+    else if (latest > 0.28) stage = 3;
+    else if (latest > 0.22) stage = 2;
+    else if (latest > 0.12) stage = 1;
+    setTypingStage((prev) => (prev === stage ? prev : stage));
+  });
+
+  // Auto-cycle le témoignage actif (carrousel)
+  useEffect(() => {
+    const id = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % people.length);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [people.length]);
+
   const stats = t<{ amount: string; label: string }[]>('testimonials.stats');
 
-  // Desktop Column Grouping: 9 testimonials grouped into 3 columns (5 + 4 + 0)
-  const desktopColumns = [people.slice(0, 5), people.slice(5), []];
+  // Desktop Column Grouping: 9 testimonials grouped into 3 balanced columns (3 + 3 + 3)
+  const desktopColumns = [people.slice(0, 3), people.slice(3, 6), people.slice(6, 9)];
 
   return (
     <>
@@ -417,7 +438,7 @@ export default function Testimonials() {
             >
               <TypingText
                 text={`${t('testimonials.headline.1')} ${t('testimonials.headline.2')}`}
-                isTyping={scrollYProgress.get() > 0.12}
+                isTyping={typingStage >= 1}
                 baseDelay={0.06}
                 charSpeed={0.018}
               />
@@ -425,18 +446,18 @@ export default function Testimonials() {
 
             {/* Quote + Role of Active Item */}
             <div className="flex flex-col items-start gap-[12px] max-w-[700px]">
-              <div className="h-[28px]">
+              <div className="h-[28px]" key={`quote-${activeIndex}`}>
                 <TypingText
                   text={people[activeIndex].quote}
-                  isTyping={scrollYProgress.get() > 0.22}
+                  isTyping={typingStage >= 2}
                   baseDelay={0.08}
                   charSpeed={0.012}
                 />
               </div>
-              <div className="h-[22px]">
+              <div className="h-[22px]" key={`role-${activeIndex}`}>
                 <WordRevealText
                   text={people[activeIndex].role}
-                  isTyping={scrollYProgress.get() > 0.28}
+                  isTyping={typingStage >= 3}
                   baseDelay={0.18}
                 />
               </div>
@@ -450,7 +471,7 @@ export default function Testimonials() {
                   id={id}
                   amount={stats[i]?.amount ?? ''}
                   label={stats[i]?.label ?? ''}
-                  active={scrollYProgress.get() > 0.35}
+                  active={typingStage >= 4}
                 />
               ))}
             </div>
@@ -490,29 +511,31 @@ export default function Testimonials() {
                 key={colIdx}
                 className="relative flex flex-col items-center gap-[12px]"
               >
-                {column.map((testimonial, idx) => (
-                  <div
-                    key={testimonial.id}
-                    className="relative flex flex-col items-center"
-                    style={{
-                      transform: `translateY(${colIdx === 1 ? 0 : -idx * 2}px)`,
-                    }}
-                  >
-                    <CarouselCard
-                      testimonial={testimonial}
-                      index={idx}
-                      active={colIdx === 1 && idx === activeIndex}
-                      variant="desktop"
-                    />
-                  </div>
-                ))}
+                {column.map((testimonial) => {
+                  const globalIdx = people.findIndex(
+                    (p) => p.id === testimonial.id
+                  );
+                  return (
+                    <div
+                      key={testimonial.id}
+                      className="relative flex flex-col items-center"
+                    >
+                      <CarouselCard
+                        testimonial={testimonial}
+                        index={globalIdx}
+                        active={globalIdx === activeIndex}
+                        variant="desktop"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>
 
-          {/* Exact Figma Reference Viewport Window Decoration (Color #05190E / Height 560px / Gap 24px) */}
+          {/* Viewport window decoration framing the middle column */}
           <div
-            className="pointer-events-none absolute top-[420px] left-1/2 -translate-x-1/2 w-[clamp(280px,32vw,440px)] h-[560px] rounded-[24px] border border-[#05190E]/60 opacity-60"
+            className="pointer-events-none absolute top-[150px] left-1/2 -translate-x-1/2 w-[clamp(260px,30vw,400px)] h-[440px] rounded-[24px] border border-[#05190E]/60 opacity-60"
             style={{
               background: 'linear-gradient(180deg, rgba(5,25,14,0.35) 0%, rgba(5,25,14,0.1) 100%)',
             }}

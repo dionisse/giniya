@@ -5,6 +5,7 @@ import {
   useTransform,
   useSpring,
   useInView,
+  useMotionValueEvent,
 } from 'framer-motion';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { supabase } from '../../lib/supabase';
@@ -332,6 +333,15 @@ export default function Donation() {
     damping: 30,
   });
 
+  // 0 = nothing, 1 = headline, 2 = stats
+  const [revealStage, setRevealStage] = useState(0);
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    let stage = 0;
+    if (latest > 0.35) stage = 2;
+    else if (latest > 0.12) stage = 1;
+    setRevealStage((prev) => (prev === stage ? prev : stage));
+  });
+
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [customAmountEnabled, setCustomAmountEnabled] = useState(false);
   const [customAmount, setCustomAmount] = useState('');
@@ -484,7 +494,7 @@ export default function Donation() {
             >
               <TypingText
                 text={`${t('donation.headline.1')} ${t('donation.headline.2')}`}
-                isTyping={smoothProgress.get() > 0.12}
+                isTyping={revealStage >= 1}
                 baseDelay={0.06}
                 charSpeed={0.018}
               />
@@ -498,7 +508,7 @@ export default function Donation() {
                   id={id}
                   amount={stats[i]?.amount ?? ''}
                   label={stats[i]?.label ?? ''}
-                  active={smoothProgress.get() > 0.35}
+                  active={revealStage >= 2}
                 />
               ))}
             </div>
