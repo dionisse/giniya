@@ -13,4 +13,8 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
+  server: {
+    // Autorise les hosts de preview de l'environnement de développement.
+    allowedHosts: true,
+  },
 });

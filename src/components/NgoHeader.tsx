@@ -4,13 +4,11 @@ import type { FormEvent } from 'react';
 import { useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { campaigns, donorAvatars, heroVideo, siteConfig } from '@/config/site';
-
-const AWWWARDS_EASE = [0.22, 1, 0.36, 1] as const;
-const AWWWARDS_HOVER_EASE = [0.16, 1, 0.3, 1] as const;
-const COLORS = {
-  brand: '#115334',
-  cream: '#F9F4EC',
-};
+import {
+  AWWWARDS_EASE,
+  AWWWARDS_HOVER_EASE,
+  COLORS,
+} from '@/config/design';
 
 type ModalMode = 'donate' | 'volunteer' | null;
 
@@ -333,12 +331,12 @@ function ActionModal({
           <>
             <h3 className="font-display text-[24px] sm:text-[26px] leading-[1.2] mb-2 pr-8">
               {isDonate
-                ? 'Soutenir une campagne Giniya'
-                : 'Devenir bénévole chez Giniya'}
+                ? 'Soutenir les actions d’Amour Solidarité Mondial'
+                : 'Devenir bénévole'}
             </h3>
             <p className="text-[14px] leading-[1.5] text-[#115334]/80 mb-5">
               {isDonate
-                ? 'Chaque contribution finance directement nos projets d’éducation, de santé et d’accès à l’eau potable.'
+                ? 'Chaque contribution finance directement nos actions d’aide aux personnes vulnérables, nos cagnottes et nos projets de solidarité internationale.'
                 : 'Rejoignez notre réseau de bénévoles et donnez de votre temps pour une cause qui vous ressemble.'}
             </p>
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -404,7 +402,8 @@ export default function NgoHeader() {
   const [modalMode, setModalMode] = useState<ModalMode>(null);
 
   useEffect(() => {
-    document.title = 'Giniya — Construire un monde où personne n’est laissé de côté';
+    document.title =
+      'Amour Solidarité Mondial — Des actions concrètes de solidarité, en France et dans le monde';
   }, []);
 
   return (
@@ -424,7 +423,7 @@ export default function NgoHeader() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'NGO',
-            name: 'Giniya NGO',
+            name: 'Amour Solidarité Mondial',
             email: siteConfig.contact.email,
             telephone: siteConfig.contact.telephone,
           }),
