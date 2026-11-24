@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useInView } from "framer-motion";
 import type { Variants } from "framer-motion";
+import { Globe, HandHeart, HeartHandshake, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react';
+import { Reveal } from '@/components/Reveal';
+import { siteConfig } from '@/config/site';
 
 // Custom SVG Icons for the social buttons
 const FacebookIcon = ({ active }: { active: boolean }) => (
@@ -59,6 +62,14 @@ const HeartIcon = () => (
   </svg>
 );
 
+const objectiveIcons: LucideIcon[] = [
+  HandHeart,
+  ShieldCheck,
+  Wallet,
+  HeartHandshake,
+  Globe,
+];
+
 export default function MissionSection({ className }: { className?: string }) {
   const [activeSocial, setActiveSocial] = useState<string>('facebook');
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -116,8 +127,9 @@ export default function MissionSection({ className }: { className?: string }) {
       <section
         id="mission"
         ref={containerRef}
-        className={"scroll-mt-8 w-full bg-[#F9F4EC] min-h-screen lg:h-screen flex items-center justify-center relative overflow-hidden py-16 lg:py-0 " + (className || "")}
+        className={"scroll-mt-8 w-full bg-[#F9F4EC] relative overflow-hidden " + (className || "")}
       >
+        <div className="relative min-h-screen lg:h-screen flex items-center justify-center overflow-hidden py-16 lg:py-0">
         <motion.div
           variants={leftVideoVariants}
           initial="hidden"
@@ -310,6 +322,41 @@ export default function MissionSection({ className }: { className?: string }) {
               </a>
             </motion.div>
           </motion.div>
+        </div>
+        </div>
+
+        <div className="mx-auto max-w-[1280px] px-5 py-[clamp(72px,10vh,120px)] sm:px-8 md:px-12 lg:px-[90px]">
+          <Reveal>
+            <div className="flex flex-col gap-3">
+              <p className="text-[15px] uppercase tracking-[0.12em] text-[#115334]/60">
+                Nos axes d’action
+              </p>
+              <h3 className="font-display text-[clamp(28px,3.5vw,44px)] leading-[1.15] tracking-[-0.03em]">
+                Les missions d’Amour Solidarité Mondial
+              </h3>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {siteConfig.objectives.map((objective, index) => {
+              const Icon = objectiveIcons[index] ?? HandHeart;
+              return (
+                <Reveal key={objective.title} delay={index * 0.08}>
+                  <article className="flex h-full flex-col rounded-[12px] border border-[#115334]/10 bg-[#FDFBF2] p-6">
+                    <span className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] bg-[#115334]/10 text-[#115334]">
+                      <Icon width={24} height={24} strokeWidth={1.8} />
+                    </span>
+                    <h4 className="mt-5 font-display text-[20px] leading-[1.2] tracking-[-0.02em]">
+                      {objective.title}
+                    </h4>
+                    <p className="mt-2 text-[15px] leading-[1.5] text-[#115334]/75">
+                      {objective.detail}
+                    </p>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </section>
     </>
