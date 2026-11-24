@@ -1,16 +1,18 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { supabase } from '@/lib/supabase';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { LANGUAGES } from '@/i18n/translations';
 
 /**
  * Self-contained resources (Fonts, Colors, Free Image Links, and Campaign Data)
  * Keeping everything inside Header.tsx so the section is 100% portable across platforms.
  */
 const COLORS = {
-  darkGreen: '#105235',
-  primaryBrand: '#105235',
-  lightBg: '#F8F5EC',
-  lightAltBg: '#FDFAF3',
+  darkGreen: '#115334',
+  primaryBrand: '#115334',
+  lightBg: '#F9F4EC',
+  lightAltBg: '#FDFBF2',
 };
 
 const RESOURCES = {
@@ -41,22 +43,19 @@ const RESOURCES = {
   campaigns: [
     {
       id: 'campaign-1',
-      title: 'Clean Water & Sanitation for Rural Villages',
-      status: 'Active campaign',
+      titleKey: 'campaign.1',
       image:
         'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=600&q=80',
     },
     {
       id: 'campaign-2',
-      title: 'Sustainable Healthcare for Every Family',
-      status: 'Active campaign',
+      titleKey: 'campaign.2',
       image:
         'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&q=80',
     },
     {
       id: 'campaign-3',
-      title: 'Quality Education for Every Child',
-      status: 'Active campaign',
+      titleKey: 'campaign.3',
       image:
         'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=600&q=80',
     },
@@ -64,10 +63,10 @@ const RESOURCES = {
 };
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about', widthClass: 'w-[56px]' },
-  { label: 'Campaigns', href: '#campaigns', widthClass: 'w-[100px]' },
-  { label: 'Our mission', href: '#mission', widthClass: 'w-[104px]' },
-  { label: 'Contacts', href: '#contacts', widthClass: 'w-[80px]' },
+  { key: 'about', href: '#about', widthClass: 'w-[56px]' },
+  { key: 'campaigns', href: '#campaigns', widthClass: 'w-[100px]' },
+  { key: 'mission', href: '#mission', widthClass: 'w-[104px]' },
+  { key: 'contacts', href: '#contacts', widthClass: 'w-[80px]' },
 ];
 
 // Smooth Awwwards-inspired easing curves
@@ -169,6 +168,12 @@ export default function Header() {
   const [formError, setFormError] = useState<string | null>(null);
   const [formSubmitted, setFormSubmitted] = useState(false);
 
+  const { t, lang, setLang } = useLanguage();
+
+  useEffect(() => {
+    document.title = 'Amour Solidarité Mondial — ' + t('hero.tagline');
+  }, [t]);
+
   // Stack geometry matching exact Figma specifications:
   // Container: 422px x 165px
   // Card 0 (Back): 352px x 113.44px, top: 5.06px (scale = 352 / 422 = 0.834123)
@@ -215,11 +220,11 @@ export default function Header() {
     setFormError(null);
 
     if (!formFullName.trim() || !formEmail.trim()) {
-      setFormError('Merci de renseigner votre nom et votre email.');
+      setFormError(t('modal.errorRequired'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formEmail.trim())) {
-      setFormError('Merci de saisir une adresse email valide.');
+      setFormError(t('modal.errorEmail'));
       return;
     }
 
@@ -237,7 +242,7 @@ export default function Header() {
     setFormSubmitting(false);
 
     if (error) {
-      setFormError("Une erreur est survenue lors de l'envoi. Merci de réessayer.");
+      setFormError(t('modal.error'));
       return;
     }
     setFormSubmitted(true);
@@ -271,11 +276,11 @@ export default function Header() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'NGO',
-            name: 'Giniya NGO',
+            name: 'Amour Solidarité Mondial',
             description:
-              "Giniya funds sustainable infrastructure, education, and healthcare for the world's most underserved communities.",
-            email: 'Contact@giniya-ngo.com',
-            telephone: '+1-415-382-9472',
+              'Amour Solidarité Mondial mène des actions humanitaires et sociales en France et dans le monde : aide aux personnes vulnérables, cagnottes et solidarité internationale.',
+            email: 'contact@amour-solidarite-mondial.fr',
+            telephone: '+33 (0)3 29 00 00 00',
           }),
         }}
       />
@@ -284,7 +289,7 @@ export default function Header() {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: false, amount: 0.15 }}
-        className="relative md:sticky md:top-0 z-10 w-full h-auto md:h-screen md:min-h-[760px] overflow-hidden select-none bg-[#105235]"
+        className="relative md:sticky md:top-0 z-10 w-full h-auto md:h-screen md:min-h-[760px] overflow-hidden select-none bg-[#115334]"
         style={{
           fontFamily: "'Instrument Sans', sans-serif",
         }}
@@ -350,17 +355,17 @@ export default function Header() {
                   {/* Top Central Blossom / Heart-Leaf Vector */}
                   <path
                     d="M14.1 1.2C12.3 1.2 10.9 2.6 10.9 4.4C10.9 5.1 11.1 5.7 11.5 6.2C9.8 5.4 7.7 5.9 6.8 7.5C5.9 9.1 6.5 11.1 8.2 12.0C8.8 12.3 9.5 12.4 10.2 12.3C9.1 13.7 9.4 15.7 10.8 16.8C11.8 17.6 13.1 17.7 14.1 17.2C15.1 17.7 16.4 17.6 17.4 16.8C18.8 15.7 19.1 13.7 18.0 12.3C18.7 12.4 19.4 12.3 20.0 12.0C21.7 11.1 22.3 9.1 21.4 7.5C20.5 5.9 18.4 5.4 16.7 6.2C17.1 5.7 17.3 5.1 17.3 2.6 15.9 1.2 14.1 1.2ZM14.1 8.2C15.3 8.2 16.3 9.2 16.3 10.4C16.3 11.6 15.3 12.6 14.1 12.6C12.9 12.6 11.9 11.6 11.9 10.4C11.9 9.2 12.9 8.2 14.1 8.2Z"
-                    fill="#F8F5EC"
+                    fill="#F9F4EC"
                   />
                   {/* Left Supportive Hand Vector */}
                   <path
                     d="M2.6 11.0C2.2 13.8 3.1 17.3 5.4 20.1C7.1 22.1 9.4 23.7 11.9 25.2L12.7 23.1C10.7 21.7 8.9 20.2 7.6 18.4C6.5 16.9 6.0 15.2 6.1 13.5C7.1 14.6 8.5 15.5 10.1 16.1L10.8 14.2C8.6 13.3 6.8 11.8 5.4 10.1C4.4 8.9 2.9 9.3 2.6 11.0Z"
-                    fill="#F8F5EC"
+                    fill="#F9F4EC"
                   />
                   {/* Right Supportive Hand Vector */}
                   <path
                     d="M25.6 11.0C26.0 13.8 25.1 17.3 22.8 20.1C21.1 22.1 18.8 23.7 16.3 25.2L15.5 23.1C17.5 21.7 19.3 20.2 20.6 18.4C21.7 16.9 22.2 15.2 22.1 13.5C21.1 14.6 19.7 15.5 18.1 16.1L17.4 14.2C19.6 13.3 21.4 11.8 22.8 10.1C23.8 8.9 25.3 9.3 25.6 11.0Z"
-                    fill="#F8F5EC"
+                    fill="#F9F4EC"
                   />
                   {/* Bottom Left Base Vector */}
                   <rect
@@ -370,7 +375,7 @@ export default function Header() {
                     height="2.2"
                     rx="1.1"
                     transform="rotate(-8 4.5 27.4)"
-                    fill="#F8F5EC"
+                    fill="#F9F4EC"
                   />
                   {/* Bottom Right Base Vector */}
                   <rect
@@ -380,17 +385,17 @@ export default function Header() {
                     height="2.2"
                     rx="1.1"
                     transform="rotate(8 16.5 26.4)"
-                    fill="#F8F5EC"
+                    fill="#F9F4EC"
                   />
                 </svg>
               </div>
 
               {/* Brand Name */}
               <span
-                className="text-[28px] lg:text-[clamp(23px,1.75vw,34px)] leading-[1] tracking-[-0.03em] text-[#F8F5EC] font-normal flex items-center whitespace-nowrap"
+                className="text-[28px] lg:text-[clamp(23px,1.75vw,34px)] leading-[1] tracking-[-0.03em] text-[#F9F4EC] font-normal flex items-center whitespace-nowrap"
                 style={{ fontFamily: "'Averia Serif Libre', serif" }}
               >
-                Giniya
+                Amour Solidarité Mondial
               </span>
             </a>
 
@@ -399,16 +404,38 @@ export default function Header() {
               aria-label="Primary Navigation"
               className="hidden lg:flex flex-row items-center gap-[clamp(24px,2vw,40px)] h-[clamp(22px,1.625vw,32px)]"
             >
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="text-[clamp(16px,1.25vw,24px)] leading-[1.3] tracking-[-0.03em] text-[#F8F5EC]/90 hover:text-[#F8F5EC] font-normal transition-colors duration-200 whitespace-nowrap flex items-center"
-                  style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                >
-                  {link.label}
-                </a>
-              ))}
+              <div className="flex flex-row items-center gap-[clamp(24px,2vw,40px)]">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.key}
+                    href={link.href}
+                    className="text-[clamp(16px,1.25vw,24px)] leading-[1.3] tracking-[-0.03em] text-[#F9F4EC]/90 hover:text-[#F9F4EC] font-normal transition-colors duration-200 whitespace-nowrap flex items-center"
+                    style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+                  >
+                    {t('nav.' + link.key)}
+                  </a>
+                ))}
+
+                <div className="flex items-center gap-1.5">
+                  {LANGUAGES.map((language) => (
+                    <button
+                      key={language.code}
+                      type="button"
+                      onClick={() => setLang(language.code)}
+                      aria-label={language.label}
+                      aria-pressed={lang === language.code}
+                      className={
+                        'h-8 px-2.5 rounded-full text-[12px] font-medium tracking-[0.05em] transition-colors ' +
+                        (lang === language.code
+                          ? 'bg-[#F9F4EC] text-[#115334]'
+                          : 'text-[#F9F4EC]/60 hover:text-[#F9F4EC]')
+                      }
+                    >
+                      {language.code.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </nav>
 
             {/* Tablet & Mobile Menu Icon (Right) - Visible on Tablet & Responsive screens */}
@@ -416,7 +443,7 @@ export default function Header() {
               type="button"
               aria-label="Toggle Menu"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="flex lg:hidden items-center justify-center w-8 h-8 text-[#F8F5EC] focus:outline-none cursor-pointer"
+              className="flex lg:hidden items-center justify-center w-8 h-8 text-[#F9F4EC] focus:outline-none cursor-pointer"
             >
               {isMobileMenuOpen ? (
                 <svg
@@ -424,7 +451,7 @@ export default function Header() {
                   height="26"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#F8F5EC"
+                  stroke="#F9F4EC"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -438,7 +465,7 @@ export default function Header() {
                   height="28"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#F8F5EC"
+                  stroke="#F9F4EC"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -459,19 +486,39 @@ export default function Header() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3, ease: AWWWARDS_EASE }}
-                className="lg:hidden absolute top-[62px] left-5 right-5 sm:left-8 sm:right-8 md:left-12 md:right-12 z-40 bg-[#105235] border border-[#F8F5EC]/20 rounded-[12px] p-5 flex flex-col gap-4"
+                className="lg:hidden absolute top-[62px] left-5 right-5 sm:left-8 sm:right-8 md:left-12 md:right-12 z-40 bg-[#115334] border border-[#F9F4EC]/20 rounded-[12px] p-5 flex flex-col gap-4"
               >
                 {NAV_LINKS.map((link) => (
                   <a
-                    key={link.label}
+                    key={link.key}
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-[20px] leading-[1.3] tracking-[-0.03em] text-[#F8F5EC]/90 hover:text-[#F8F5EC] font-normal py-1 transition-colors"
+                    className="text-[20px] leading-[1.3] tracking-[-0.03em] text-[#F9F4EC]/90 hover:text-[#F9F4EC] font-normal py-1 transition-colors"
                     style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                   >
-                    {link.label}
+                    {t('nav.' + link.key)}
                   </a>
                 ))}
+
+                <div className="flex items-center gap-1.5 pt-3 border-t border-[#F9F4EC]/20">
+                  {LANGUAGES.map((language) => (
+                    <button
+                      key={language.code}
+                      type="button"
+                      onClick={() => setLang(language.code)}
+                      aria-label={language.label}
+                      aria-pressed={lang === language.code}
+                      className={
+                        'h-8 px-2.5 rounded-full text-[12px] font-medium tracking-[0.05em] transition-colors ' +
+                        (lang === language.code
+                          ? 'bg-[#F9F4EC] text-[#115334]'
+                          : 'text-[#F9F4EC]/70 hover:text-[#F9F4EC]')
+                      }
+                    >
+                      {language.code.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -484,11 +531,11 @@ export default function Header() {
               <div className="flex flex-col items-start gap-[16px] lg:gap-[clamp(12px,1vw,20px)] w-full">
                 {/* Headline - Scales proportionally with desktop width so it always wraps into the exact 2 lines shown in reference */}
                 <h1
-                  className="w-full text-[42px] sm:text-[58px] md:text-[68px] lg:text-[clamp(66px,5.625vw,110px)] leading-[1.1] tracking-[-0.03em] text-[#F8F5EC] font-normal"
+                  className="w-full text-[42px] sm:text-[58px] md:text-[68px] lg:text-[clamp(66px,5.625vw,110px)] leading-[1.1] tracking-[-0.03em] text-[#F9F4EC] font-normal"
                   style={{ fontFamily: "'Averia Serif Libre', serif" }}
                 >
                   <WaveLetterText
-                    lines={['Building a world where no one is left behind']}
+                    lines={[t('hero.headline')]}
                     baseDelay={0.08}
                     charStagger={0.022}
                   />
@@ -508,11 +555,10 @@ export default function Header() {
                       },
                     },
                   }}
-                  className="w-full max-w-[679px] lg:max-w-[clamp(510px,42.44vw,840px)] text-[18px] sm:text-[20px] lg:text-[clamp(16.5px,1.375vw,27px)] leading-[1.4] tracking-[-0.03em] text-[#F8F5EC]/90 font-normal"
+                  className="w-full max-w-[679px] lg:max-w-[clamp(510px,42.44vw,840px)] text-[18px] sm:text-[20px] lg:text-[clamp(16.5px,1.375vw,27px)] leading-[1.4] tracking-[-0.03em] text-[#F9F4EC]/90 font-normal"
                   style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                 >
-                  Giniya actively supports education, emergency relief, and
-                  essential care for underserved communities everywhere.
+                  {t('hero.description')}
                 </motion.p>
               </div>
 
@@ -537,10 +583,10 @@ export default function Header() {
                   type="button"
                   onMouseEnter={() => setDonateHoverTick((t) => t + 1)}
                   onClick={() => setActiveActionModal('donate')}
-                  className="group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] lg:pl-[clamp(14px,1vw,20px)] gap-[14px] lg:gap-[clamp(12px,0.875vw,18px)] w-fit h-[52px] lg:h-[clamp(44px,3.25vw,62px)] bg-[#F8F5EC] hover:bg-[#FDFAF3] rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
+                  className="group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] lg:pl-[clamp(14px,1vw,20px)] gap-[14px] lg:gap-[clamp(12px,0.875vw,18px)] w-fit h-[52px] lg:h-[clamp(44px,3.25vw,62px)] bg-[#F9F4EC] hover:bg-[#FDFBF2] rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
                 >
                   <span
-                    className="relative overflow-hidden py-0.5 w-fit text-left text-[22px] lg:text-[clamp(18px,1.375vw,26px)] leading-[1] tracking-[-0.03em] text-[#105235] font-normal whitespace-nowrap flex items-center"
+                    className="relative overflow-hidden py-0.5 w-fit text-left text-[22px] lg:text-[clamp(18px,1.375vw,26px)] leading-[1] tracking-[-0.03em] text-[#115334] font-normal whitespace-nowrap flex items-center"
                     style={{ fontFamily: "'Averia Serif Libre', serif" }}
                   >
                     <motion.span
@@ -554,7 +600,7 @@ export default function Header() {
                       transition={{ duration: 0.85, ease: AWWWARDS_HOVER_EASE }}
                       className="inline-block will-change-transform"
                     >
-                      Donate now
+                      {t('hero.ctaDonate')}
                     </motion.span>
                     {donateHoverTick > 0 && (
                       <motion.span
@@ -568,11 +614,11 @@ export default function Header() {
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 inline-block py-0.5 will-change-transform"
                       >
-                        Donate now
+                        {t('hero.ctaDonate')}
                       </motion.span>
                     )}
                   </span>
-                  <span className="relative overflow-hidden flex flex-row items-center justify-center w-[52px] lg:w-[clamp(44px,3.25vw,62px)] h-[44px] lg:h-[clamp(36px,2.75vw,54px)] bg-[#105235] rounded-[10px] lg:rounded-[12px] shrink-0">
+                  <span className="relative overflow-hidden flex flex-row items-center justify-center w-[52px] lg:w-[clamp(44px,3.25vw,62px)] h-[44px] lg:h-[clamp(36px,2.75vw,54px)] bg-[#115334] rounded-[10px] lg:rounded-[12px] shrink-0">
                     <motion.svg
                       key={donateHoverTick}
                       initial={
@@ -591,7 +637,7 @@ export default function Header() {
                     >
                       <path
                         d="M3.5 10H16.5M16.5 10L11 4.5M16.5 10L11 15.5"
-                        stroke="#F8F5EC"
+                        stroke="#F9F4EC"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -616,7 +662,7 @@ export default function Header() {
                       >
                         <path
                           d="M3.5 10H16.5M16.5 10L11 4.5M16.5 10L11 15.5"
-                          stroke="#F8F5EC"
+                          stroke="#F9F4EC"
                           strokeWidth="2.2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -631,10 +677,10 @@ export default function Header() {
                   type="button"
                   onMouseEnter={() => setJoinHoverTick((t) => t + 1)}
                   onClick={() => setActiveActionModal('join')}
-                  className="group box-border flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] lg:pl-[clamp(14px,1vw,20px)] gap-[14px] lg:gap-[clamp(12px,0.875vw,18px)] w-fit h-[52px] lg:h-[clamp(44px,3.25vw,62px)] bg-[#F8F5EC]/[0.05] hover:bg-[#F8F5EC]/[0.12] border border-[#F8F5EC]/35 rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
+                  className="group box-border flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] lg:pl-[clamp(14px,1vw,20px)] gap-[14px] lg:gap-[clamp(12px,0.875vw,18px)] w-fit h-[52px] lg:h-[clamp(44px,3.25vw,62px)] bg-[#F9F4EC]/[0.05] hover:bg-[#F9F4EC]/[0.12] border border-[#F9F4EC]/35 rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
                 >
                   <span
-                    className="relative overflow-hidden py-0.5 w-fit text-left text-[22px] lg:text-[clamp(18px,1.375vw,26px)] leading-[1] tracking-[-0.03em] text-[#F8F5EC] font-normal whitespace-nowrap flex items-center"
+                    className="relative overflow-hidden py-0.5 w-fit text-left text-[22px] lg:text-[clamp(18px,1.375vw,26px)] leading-[1] tracking-[-0.03em] text-[#F9F4EC] font-normal whitespace-nowrap flex items-center"
                     style={{ fontFamily: "'Averia Serif Libre', serif" }}
                   >
                     <motion.span
@@ -648,7 +694,7 @@ export default function Header() {
                       transition={{ duration: 0.85, ease: AWWWARDS_HOVER_EASE }}
                       className="inline-block will-change-transform"
                     >
-                      Join as a volunteer
+                      {t('hero.ctaVolunteer')}
                     </motion.span>
                     {joinHoverTick > 0 && (
                       <motion.span
@@ -662,11 +708,11 @@ export default function Header() {
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 inline-block py-0.5 will-change-transform"
                       >
-                        Join as a volunteer
+                        {t('hero.ctaVolunteer')}
                       </motion.span>
                     )}
                   </span>
-                  <span className="relative overflow-hidden box-border flex flex-row items-center justify-center w-[52px] lg:w-[clamp(44px,3.25vw,62px)] h-[44px] lg:h-[clamp(36px,2.75vw,54px)] bg-[#F8F5EC]/20 border border-[#F8F5EC]/35 rounded-[10px] lg:rounded-[12px] shrink-0">
+                  <span className="relative overflow-hidden box-border flex flex-row items-center justify-center w-[52px] lg:w-[clamp(44px,3.25vw,62px)] h-[44px] lg:h-[clamp(36px,2.75vw,54px)] bg-[#F9F4EC]/20 border border-[#F9F4EC]/35 rounded-[10px] lg:rounded-[12px] shrink-0">
                     <motion.svg
                       key={joinHoverTick}
                       initial={
@@ -685,7 +731,7 @@ export default function Header() {
                     >
                       <path
                         d="M3.5 10H16.5M16.5 10L11 4.5M16.5 10L11 15.5"
-                        stroke="#F8F5EC"
+                        stroke="#F9F4EC"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -710,7 +756,7 @@ export default function Header() {
                       >
                         <path
                           d="M3.5 10H16.5M16.5 10L11 4.5M16.5 10L11 15.5"
-                          stroke="#F8F5EC"
+                          stroke="#F9F4EC"
                           strokeWidth="2.2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -742,11 +788,10 @@ export default function Header() {
               >
                 {/* Support Statement */}
                 <p
-                  className="w-full text-[16px] lg:text-[clamp(13.5px,1vw,19px)] leading-[1.4] tracking-[-0.03em] text-[#F8F5EC]/90 font-normal"
+                  className="w-full text-[16px] lg:text-[clamp(13.5px,1vw,19px)] leading-[1.4] tracking-[-0.03em] text-[#F9F4EC]/90 font-normal"
                   style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                 >
-                  Together, we actively help communities access the vital
-                  support and opportunities they truly need.
+                  {t('hero.trustCopy')}
                 </p>
 
                 {/* Donor Trust */}
@@ -756,14 +801,14 @@ export default function Header() {
                     {RESOURCES.donorAvatars.map((avatarUrl, idx) => (
                       <div
                         key={avatarUrl}
-                        className={`relative w-[40px] h-[40px] lg:w-[clamp(34px,2.5vw,48px)] lg:h-[clamp(34px,2.5vw,48px)] rounded-full border border-[#F8F5EC] overflow-hidden shrink-0 bg-[#105235] ${
+                        className={`relative w-[40px] h-[40px] lg:w-[clamp(34px,2.5vw,48px)] lg:h-[clamp(34px,2.5vw,48px)] rounded-full border border-[#F9F4EC] overflow-hidden shrink-0 bg-[#115334] ${
                           idx > 0 ? '-ml-[12px] lg:-ml-[clamp(10px,0.75vw,14px)]' : ''
                         }`}
                         style={{ zIndex: idx + 1 }}
                       >
                         <img
                           src={avatarUrl}
-                          alt={`Trusted Donor ${idx + 1}`}
+                          alt={`${t('hero.donorAlt')} ${idx + 1}`}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />
@@ -790,7 +835,7 @@ export default function Header() {
                         >
                           <path
                             d="M7.28 0.2L9.18 4.65L14.01 5.09L10.36 8.27L11.44 13.01L7.28 10.52L3.12 13.01L4.2 8.27L0.55 5.09L5.38 4.65L7.28 0.2Z"
-                            fill="#F8F5EC"
+                            fill="#F9F4EC"
                           />
                         </svg>
                       ))}
@@ -798,10 +843,10 @@ export default function Header() {
 
                     {/* Donor Count */}
                     <span
-                      className="text-[14px] lg:text-[clamp(12px,0.875vw,17px)] leading-[1.4] tracking-[-0.03em] text-[#F8F5EC]/90 font-normal whitespace-nowrap"
+                      className="text-[14px] lg:text-[clamp(12px,0.875vw,17px)] leading-[1.4] tracking-[-0.03em] text-[#F9F4EC]/90 font-normal whitespace-nowrap"
                       style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                     >
-                      Trusted by 500+ Donors (4.9/5)
+                      {t('hero.donorCount')}
                     </span>
                   </div>
                 </div>
@@ -861,13 +906,13 @@ export default function Header() {
                         transformOrigin: 'top center',
                         zIndex: index + 1,
                       }}
-                      className="box-border absolute left-0 top-0 w-[422px] h-[136px] p-[8px] gap-[16px] flex flex-row items-center rounded-[12px] border border-[#105235]/10 cursor-pointer no-underline"
+                      className="box-border absolute left-0 top-0 w-[422px] h-[136px] p-[8px] gap-[16px] flex flex-row items-center rounded-[12px] border border-[#115334]/10 cursor-pointer no-underline"
                     >
                       {/* Campaign Image (120px x 120px, radius 8px) */}
-                      <div className="w-[120px] h-[120px] rounded-[8px] overflow-hidden shrink-0 bg-[#105235]/10">
+                      <div className="w-[120px] h-[120px] rounded-[8px] overflow-hidden shrink-0 bg-[#115334]/10">
                         <img
                           src={campaign.image}
-                          alt={campaign.title}
+                          alt={t(campaign.titleKey)}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />
@@ -877,12 +922,12 @@ export default function Header() {
                       <div className="flex flex-col justify-between items-start py-[4px] w-[270px] h-[120px] shrink-0">
                         {/* Campaign Title */}
                         <h3
-                          className="w-[250px] h-[58px] text-[22px] leading-[1.2] tracking-[-0.03em] text-[#105235] font-normal line-clamp-2"
+                          className="w-[250px] h-[58px] text-[22px] leading-[1.2] tracking-[-0.03em] text-[#115334] font-normal line-clamp-2"
                           style={{
                             fontFamily: "'Averia Serif Libre', serif",
                           }}
                         >
-                          {campaign.title}
+                          {t(campaign.titleKey)}
                         </h3>
 
                         {/* Campaign Status Row (CSS selector 3) */}
@@ -896,7 +941,7 @@ export default function Header() {
                           className="flex flex-row justify-between items-center w-[215px] h-[20px] overflow-hidden"
                         >
                           <span
-                            className="relative overflow-hidden w-[115px] h-[18px] text-[16px] leading-[1] tracking-[-0.03em] text-[#105235] font-normal whitespace-nowrap flex items-center"
+                            className="relative overflow-hidden w-[115px] h-[18px] text-[16px] leading-[1] tracking-[-0.03em] text-[#115334] font-normal whitespace-nowrap flex items-center"
                             style={{
                               fontFamily: "'Averia Serif Libre', serif",
                             }}
@@ -915,7 +960,7 @@ export default function Header() {
                               }}
                               className="inline-block will-change-transform"
                             >
-                              {campaign.status}
+                              {t('campaigns.status')}
                             </motion.span>
                             {cardTick > 0 && (
                               <motion.span
@@ -929,7 +974,7 @@ export default function Header() {
                                 aria-hidden="true"
                                 className="pointer-events-none absolute inset-0 inline-flex items-center will-change-transform"
                               >
-                                {campaign.status}
+                                {t('campaigns.status')}
                               </motion.span>
                             )}
                           </span>
@@ -957,7 +1002,7 @@ export default function Header() {
                             >
                               <path
                                 d="M2.5 8H13.5M13.5 8L9 3.5M13.5 8L9 12.5"
-                                stroke="#105235"
+                                stroke="#115334"
                                 strokeWidth="1.9"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
@@ -982,7 +1027,7 @@ export default function Header() {
                               >
                                 <path
                                   d="M2.5 8H13.5M13.5 8L9 3.5M13.5 8L9 12.5"
-                                  stroke="#105235"
+                                  stroke="#115334"
                                   strokeWidth="1.9"
                                   strokeLinecap="round"
                                   strokeLinejoin="round"
@@ -1000,7 +1045,7 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Interactive Modal for "Donate now" / "Join us now" so buttons have real working handlers */}
+        {/* Interactive Modal for "{t('hero.ctaDonate')}" / "Join us now" so buttons have real working handlers */}
         <AnimatePresence>
           {activeActionModal && (
             <motion.div
@@ -1009,7 +1054,7 @@ export default function Header() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
               onClick={handleCloseModal}
-              className="fixed inset-0 z-50 bg-[#000C08]/70 backdrop-blur-xs flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-[#010D08]/70 backdrop-blur-xs flex items-center justify-center p-4"
             >
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -1017,53 +1062,53 @@ export default function Header() {
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ duration: 0.35, ease: AWWWARDS_EASE }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-[460px] bg-[#F8F5EC] text-[#105235] rounded-[12px] p-6 sm:p-8 flex flex-col gap-5 border border-[#105235]/15"
+                className="w-full max-w-[460px] bg-[#F9F4EC] text-[#115334] rounded-[12px] p-6 sm:p-8 flex flex-col gap-5 border border-[#115334]/15"
               >
                 <div className="flex items-start justify-between gap-4">
                   <h2
-                    className="text-[28px] leading-[1.15] tracking-[-0.03em] font-normal text-[#105235]"
+                    className="text-[28px] leading-[1.15] tracking-[-0.03em] font-normal text-[#115334]"
                     style={{ fontFamily: "'Averia Serif Libre', serif" }}
                   >
                     {activeActionModal === 'donate'
-                      ? 'Support a Giniya Campaign'
-                      : 'Join Giniya as a Volunteer'}
+                      ? t('modal.donateTitle')
+                      : t('modal.volunteerTitle')}
                   </h2>
                   <button
                     type="button"
                     onClick={handleCloseModal}
                     aria-label="Close modal"
-                    className="text-[#105235]/70 hover:text-[#105235] p-1 cursor-pointer"
+                    className="text-[#115334]/70 hover:text-[#115334] p-1 cursor-pointer"
                   >
                     ✕
                   </button>
                 </div>
 
                 <p
-                  className="text-[16px] leading-[1.4] tracking-[-0.03em] text-[#105235]/85"
+                  className="text-[16px] leading-[1.4] tracking-[-0.03em] text-[#115334]/85"
                   style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                 >
                   {activeActionModal === 'donate'
-                    ? '100% of your contribution directly funds sustainable infrastructure, clean water, and quality education for underserved communities.'
-                    : 'Become part of our global volunteer network helping local communities transition to sustainable, eco-friendly practices.'}
+                    ? t('modal.donateSubtitle')
+                    : t('modal.volunteerSubtitle')}
                 </p>
 
                 {formSubmitted ? (
                   <div className="flex flex-col items-center gap-4 py-4">
                     <p
-                      className="text-[20px] leading-[1.3] tracking-[-0.02em] text-[#105235] text-center"
+                      className="text-[20px] leading-[1.3] tracking-[-0.02em] text-[#115334] text-center"
                       style={{ fontFamily: "'Averia Serif Libre', serif" }}
                     >
                       {activeActionModal === 'donate'
-                        ? 'Merci pour votre générosité ! Votre intention de don a bien été enregistrée.'
-                        : 'Merci pour votre candidature ! Nous reviendrons vers vous par email très prochainement.'}
+                        ? t('modal.successDonateText')
+                        : t('modal.successVolunteerText')}
                     </p>
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="w-full h-[48px] bg-[#105235] text-[#F8F5EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95"
+                      className="w-full h-[48px] bg-[#115334] text-[#F9F4EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95"
                       style={{ fontFamily: "'Averia Serif Libre', serif" }}
                     >
-                      Close
+                      {t('modal.close')}
                     </button>
                   </div>
                 ) : (
@@ -1076,28 +1121,28 @@ export default function Header() {
                       required
                       value={formFullName}
                       onChange={(e) => setFormFullName(e.target.value)}
-                      placeholder="Full Name"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFAF3] border border-[#105235]/25 text-[#105235] placeholder:text-[#105235]/50 text-[15px] focus:outline-none focus:border-[#105235]"
+                      placeholder={t('modal.name')}
+                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] placeholder:text-[#115334]/50 text-[15px] focus:outline-none focus:border-[#115334]"
                     />
                     <input
                       type="email"
                       required
                       value={formEmail}
                       onChange={(e) => setFormEmail(e.target.value)}
-                      placeholder="Email Address"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFAF3] border border-[#105235]/25 text-[#105235] placeholder:text-[#105235]/50 text-[15px] focus:outline-none focus:border-[#105235]"
+                      placeholder={t('modal.email')}
+                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] placeholder:text-[#115334]/50 text-[15px] focus:outline-none focus:border-[#115334]"
                     />
                     {activeActionModal === 'donate' && (
                       <div className="grid grid-cols-3 gap-2 pt-1">
-                        {['$25', '$50', '$100'].map((amt) => (
+                        {[t('modal.amount1'), t('modal.amount2'), t('modal.amount3')].map((amt) => (
                           <button
                             key={amt}
                             type="button"
                             onClick={() => setFormAmount(amt)}
-                            className={`h-[40px] rounded-[8px] bg-[#FDFAF3] border text-[16px] transition-colors cursor-pointer ${
+                            className={`h-[40px] rounded-[8px] bg-[#FDFBF2] border text-[16px] transition-colors cursor-pointer ${
                               formAmount === amt
-                                ? 'bg-[#105235] text-[#F8F5EC] border-[#105235]'
-                                : 'border-[#105235]/25 text-[#105235] hover:bg-[#105235] hover:text-[#F8F5EC]'
+                                ? 'bg-[#115334] text-[#F9F4EC] border-[#115334]'
+                                : 'border-[#115334]/25 text-[#115334] hover:bg-[#115334] hover:text-[#F9F4EC]'
                             }`}
                             style={{
                               fontFamily: "'Averia Serif Libre', serif",
@@ -1116,14 +1161,14 @@ export default function Header() {
                     <button
                       type="submit"
                       disabled={formSubmitting}
-                      className="mt-2 w-full h-[48px] bg-[#105235] text-[#F8F5EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="mt-2 w-full h-[48px] bg-[#115334] text-[#F9F4EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed"
                       style={{ fontFamily: "'Averia Serif Libre', serif" }}
                     >
                       {formSubmitting
-                        ? 'Sending…'
+                        ? t('modal.submitting')
                         : activeActionModal === 'donate'
-                          ? 'Complete Donation'
-                          : 'Submit Application'}
+                          ? t('modal.donate')
+                          : t('modal.volunteer')}
                     </button>
                   </form>
                 )}

@@ -7,16 +7,17 @@ import {
   useInView,
   MotionValue,
 } from 'framer-motion';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 /**
  * Self-contained resources (Fonts, Colors, Free Image Links, and Statistics Data)
  * All links, fonts, and colors are kept inside AboutUs.tsx so it works standalone on any platform.
  */
 const COLORS = {
-  darkGreen: '#105235',
-  primaryBrand: '#105235',
-  lightBg: '#F8F5EC',
-  lightAltBg: '#FDFAF3',
+  darkGreen: '#115334',
+  primaryBrand: '#115334',
+  lightBg: '#F9F4EC',
+  lightAltBg: '#FDFBF2',
 };
 
 const RESOURCES = {
@@ -33,26 +34,9 @@ const RESOURCES = {
     'https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=1000&q=85',
 };
 
-const HEADLINE_TEXT =
-  'Inspiring hope in communities through collaboration and volunteer efforts. True transformation begins with a united vision.';
 
-const IMPACT_STATS = [
-  {
-    id: 'stat-funds',
-    amount: '42M+',
-    label: 'Funds Raised',
-  },
-  {
-    id: 'stat-lives',
-    amount: '180K+',
-    label: 'Lives Impacted',
-  },
-  {
-    id: 'stat-countries',
-    amount: '73+',
-    label: 'Country in Oporation',
-  },
-];
+
+const IMPACT_STAT_IDS = ['stat-missions', 'stat-creation', 'stat-zones'] as const;
 
 const AWWWARDS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -103,7 +87,7 @@ function AnimatedStatistic({
     >
       {/* Amount (64px Averia Serif Libre Bold, line-height 90%) */}
       <div
-        className="flex flex-row items-center justify-center overflow-hidden py-1 text-[44px] sm:text-[52px] lg:text-[clamp(46px,4vw,76px)] leading-[0.9] font-bold text-center text-[#105235]"
+        className="flex flex-row items-center justify-center overflow-hidden py-1 text-[44px] sm:text-[52px] lg:text-[clamp(46px,4vw,76px)] leading-[0.9] font-bold text-center text-[#115334]"
         style={{ fontFamily: "'Averia Serif Libre', serif" }}
         aria-label={amount}
       >
@@ -139,7 +123,7 @@ function AnimatedStatistic({
 
       {/* Label (22px Instrument Sans Medium, line-height 140%, rgba(16, 82, 52, 0.8)) */}
       <span
-        className="w-full text-[17px] sm:text-[19px] lg:text-[clamp(17px,1.375vw,26px)] leading-[1.4] font-medium text-center text-[#105235]/80 whitespace-nowrap"
+        className="w-full text-[17px] sm:text-[19px] lg:text-[clamp(17px,1.375vw,26px)] leading-[1.4] font-medium text-center text-[#115334]/80 whitespace-nowrap"
         style={{ fontFamily: "'Instrument Sans', sans-serif" }}
       >
         {label}
@@ -149,6 +133,7 @@ function AnimatedStatistic({
 }
 
 export default function AboutUs() {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const impactContainerRef = useRef<HTMLDivElement>(null);
@@ -246,8 +231,9 @@ export default function AboutUs() {
   );
 
   // Split headline into words and characters for accurate letter-by-letter opacity
-  const words = HEADLINE_TEXT.split(' ');
-  const totalChars = HEADLINE_TEXT.length;
+  const headline = t('about.headline');
+  const words = headline.split(' ');
+  const totalChars = headline.length;
   let runningCharIndex = 0;
 
   return (
@@ -264,7 +250,7 @@ export default function AboutUs() {
       <section
         id="about"
         ref={sectionRef}
-        className="relative z-20 w-full bg-[#F8F5EC] text-[#105235] overflow-hidden px-5 py-16 sm:px-8 sm:py-20 md:px-12 md:py-24 lg:px-[90px] lg:py-[clamp(68px,6vw,115px)] flex flex-col items-start gap-[32px] lg:gap-[clamp(24px,2vw,38px)]"
+        className="relative z-20 w-full bg-[#F9F4EC] text-[#115334] overflow-hidden px-5 py-16 sm:px-8 sm:py-20 md:px-12 md:py-24 lg:px-[90px] lg:py-[clamp(68px,6vw,115px)] flex flex-col items-start gap-[32px] lg:gap-[clamp(24px,2vw,38px)]"
         style={{
           fontFamily: "'Instrument Sans', sans-serif",
           backgroundColor: COLORS.lightBg,
@@ -273,7 +259,7 @@ export default function AboutUs() {
         {/* ==================== HEADLINE (Letter-by-Letter 20% -> 100% Opacity on Scroll) ==================== */}
         <h2
           ref={headlineRef}
-          className="w-full max-w-[1120px] lg:max-w-[clamp(780px,70vw,1344px)] text-[28px] sm:text-[36px] md:text-[42px] lg:text-[clamp(34px,3vw,58px)] leading-[1.2] tracking-[-0.03em] font-normal text-[#105235]"
+          className="w-full max-w-[1120px] lg:max-w-[clamp(780px,70vw,1344px)] text-[28px] sm:text-[36px] md:text-[42px] lg:text-[clamp(34px,3vw,58px)] leading-[1.2] tracking-[-0.03em] font-normal text-[#115334]"
           style={{ fontFamily: "'Averia Serif Libre', serif" }}
         >
           {words.map((word, wordIdx) => {
@@ -332,11 +318,11 @@ export default function AboutUs() {
                 width: leftImgWidth,
                 height: leftImgHeight,
               }}
-              className="absolute rounded-[20px] overflow-hidden z-10 bg-[#105235]/10"
+              className="absolute rounded-[20px] overflow-hidden z-10 bg-[#115334]/10"
             >
               <img
                 src={RESOURCES.volunteerLeftImage}
-                alt="Volunteers working together in the community"
+                alt={t('about.alt.volunteer')}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-center"
               />
@@ -350,11 +336,11 @@ export default function AboutUs() {
                 width: '21.1268%',
                 height: '35.9343%',
               }}
-              className="absolute rounded-[20px] overflow-hidden z-20 bg-[#105235]/10"
+              className="absolute rounded-[20px] overflow-hidden z-20 bg-[#115334]/10"
             >
               <img
                 src={RESOURCES.communityMiddleImage}
-                alt="Children in community classroom smiling"
+                alt={t('about.alt.community')}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-center"
               />
@@ -368,11 +354,11 @@ export default function AboutUs() {
                 width: rightImgWidth,
                 height: rightImgHeight,
               }}
-              className="absolute rounded-[20px] overflow-hidden z-10 bg-[#105235]/10"
+              className="absolute rounded-[20px] overflow-hidden z-10 bg-[#115334]/10"
             >
               <img
                 src={RESOURCES.communityRightImage}
-                alt="Providing nutritious meals to children"
+                alt={t('about.alt.meals')}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-center"
               />
@@ -387,11 +373,17 @@ export default function AboutUs() {
               }}
               className="absolute right-0 bottom-0 flex flex-row justify-between items-center gap-[24px] lg:gap-[clamp(16px,1.5vw,28px)]"
             >
-              {IMPACT_STATS.map((stat) => (
+              {IMPACT_STAT_IDS.map((statId) => (
                 <AnimatedStatistic
-                  key={stat.id}
-                  amount={stat.amount}
-                  label={stat.label}
+                  key={statId}
+                  amount={
+                    statId === 'stat-missions'
+                      ? '5'
+                      : statId === 'stat-creation'
+                        ? '2025'
+                        : '2'
+                  }
+                  label={t('about.stat.' + statId + '.label')}
                 />
               ))}
             </motion.div>
@@ -405,11 +397,11 @@ export default function AboutUs() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false, amount: 0.25 }}
                 transition={{ duration: 0.75, ease: AWWWARDS_EASE }}
-                className="w-full aspect-[4/3] sm:aspect-[460/520] rounded-[20px] overflow-hidden bg-[#105235]/10"
+                className="w-full aspect-[4/3] sm:aspect-[460/520] rounded-[20px] overflow-hidden bg-[#115334]/10"
               >
                 <img
                   src={RESOURCES.volunteerLeftImage}
-                  alt="Volunteers working together in the community"
+                  alt={t('about.alt.volunteer')}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -424,11 +416,11 @@ export default function AboutUs() {
                   delay: 0.1,
                   ease: AWWWARDS_EASE,
                 }}
-                className="w-full aspect-[4/3] sm:aspect-[300/350] rounded-[20px] overflow-hidden bg-[#105235]/10"
+                className="w-full aspect-[4/3] sm:aspect-[300/350] rounded-[20px] overflow-hidden bg-[#115334]/10"
               >
                 <img
                   src={RESOURCES.communityMiddleImage}
-                  alt="Children in community classroom smiling"
+                  alt={t('about.alt.community')}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -443,11 +435,11 @@ export default function AboutUs() {
                   delay: 0.2,
                   ease: AWWWARDS_EASE,
                 }}
-                className="w-full aspect-[4/3] sm:aspect-[460/520] rounded-[20px] overflow-hidden bg-[#105235]/10"
+                className="w-full aspect-[4/3] sm:aspect-[460/520] rounded-[20px] overflow-hidden bg-[#115334]/10"
               >
                 <img
                   src={RESOURCES.communityRightImage}
-                  alt="Providing nutritious meals to children"
+                  alt={t('about.alt.meals')}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -462,11 +454,17 @@ export default function AboutUs() {
               transition={{ duration: 0.85, ease: AWWWARDS_EASE }}
               className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-4 w-full"
             >
-              {IMPACT_STATS.map((stat) => (
+              {IMPACT_STAT_IDS.map((statId) => (
                 <AnimatedStatistic
-                  key={stat.id}
-                  amount={stat.amount}
-                  label={stat.label}
+                  key={statId}
+                  amount={
+                    statId === 'stat-missions'
+                      ? '5'
+                      : statId === 'stat-creation'
+                        ? '2025'
+                        : '2'
+                  }
+                  label={t('about.stat.' + statId + '.label')}
                 />
               ))}
             </motion.div>

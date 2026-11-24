@@ -1,32 +1,17 @@
-import { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import NgoHeader from '@/components/NgoHeader';
-import AboutSection from '@/components/AboutSection';
-import MissionSection from '@/components/MissionSection';
-import CampaignsSection from '@/components/CampaignsSection';
-import ContactsSection from '@/components/ContactsSection';
-import ActionModal, { type ModalMode } from '@/components/ActionModal';
+import { LanguageProvider } from '@/i18n/LanguageContext';
+import Header from '@/components/giniya/Header';
+import AboutUs from '@/components/giniya/AboutUs';
+import Campaigns from '@/components/giniya/Campaigns';
 
 function App() {
-  const [modalMode, setModalMode] = useState<ModalMode>(null);
-
   return (
-    <main className="bg-[#F9F4EC]">
-      <NgoHeader
-        onDonate={() => setModalMode('donate')}
-        onVolunteer={() => setModalMode('volunteer')}
-      />
-      <AboutSection />
-      <MissionSection />
-      <CampaignsSection onDonate={() => setModalMode('donate')} />
-      <ContactsSection />
-
-      <AnimatePresence>
-        {modalMode && (
-          <ActionModal mode={modalMode} onClose={() => setModalMode(null)} />
-        )}
-      </AnimatePresence>
-    </main>
+    <LanguageProvider>
+      <main className="bg-[#F9F4EC]">
+        <Header />
+        <AboutUs />
+        <Campaigns />
+      </main>
+    </LanguageProvider>
   );
 }
 
