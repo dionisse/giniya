@@ -10,6 +10,8 @@ export const designTokens = {
     brand: '#115334',
     /** Vert assombri — états de survol/pression des surfaces pleines */
     brandDeep: '#0E4630',
+    /** Accent chaud — mélange avec le vert pour les touches d'attraction */
+    accent: '#FA4E2B',
     /** Crème — surface principale (cartes, boutons, texte sur vert) */
     cream: '#F9F4EC',
     /** Crème claire — champs de saisie, surfaces légères sur crème */

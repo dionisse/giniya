@@ -10,7 +10,7 @@ export const siteConfig = {
     'Des actions concrètes de solidarité, en France et dans le monde',
 
   description:
-    "Amour Solidarité Mondial mène des actions humanitaires et sociales en France et à l’étranger : aide aux personnes en détresse ou en situation de vulnérabilité, collectes de fonds, et soutien financier, matériel ou administratif aux familles et aux communautés en difficulté.",
+    "Amour Solidarité Mondial aide les personnes vulnérables en France et dans le monde : aide d’urgence, cagnottes et soutien concret.",
 
   trustCopy:
     'Ensemble, nous accompagnons les personnes et les communautés les plus vulnérables vers le soutien et les opportunités dont elles ont besoin.',

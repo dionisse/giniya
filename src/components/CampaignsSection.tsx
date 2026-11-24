@@ -17,10 +17,8 @@ export default function CampaignsSection({
             Campagnes
           </h2>
           <p className="mt-5 max-w-[720px] text-[18px] leading-[1.5] text-[#115334]/85 sm:text-[20px]">
-            Nos cagnottes et collectes de fonds financent directement l’aide
-            d’urgence et le soutien aux familles et aux communautés en
-            difficulté. Chaque contribution est affectée à nos actions de
-            solidarité.
+            Nos cagnottes financent l’aide d’urgence et le soutien aux
+            familles. Chaque don est affecté à nos actions.
           </p>
         </Reveal>
 

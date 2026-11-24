@@ -29,9 +29,8 @@ export default function MissionSection() {
             Notre mission
           </h2>
           <p className="mt-5 max-w-[720px] text-[18px] leading-[1.5] text-[#115334]/85 sm:text-[20px]">
-            Depuis sa création, Amour Solidarité Mondial agit concrètement
-            pour les personnes en détresse ou en situation de vulnérabilité,
-            en France et à l’étranger, grâce à cinq axes d’action :
+            Cinq axes d’action pour agir au plus près des personnes
+            vulnérables, en France et dans le monde :
           </p>
         </Reveal>
 

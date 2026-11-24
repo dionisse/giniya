@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { Globe, Heart, ShieldCheck, Wallet } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 const REVEAL_EASE = 'cubic-bezier(0.16,1,0.3,1)';
@@ -20,28 +21,31 @@ const LABEL_CHAR_TRANSITION =
   'transform 700ms cubic-bezier(0.34,1.8,0.64,1), opacity 400ms ease';
 
 const statementParts = [
-  { text: 'Nous agissons avec ce que l’urgence exige : de la ' },
-  { text: 'clarté', accent: true },
-  { text: ', de l’' },
-  { text: 'écoute', accent: true },
-  { text: ', et assez de ' },
+  { text: 'Agir avec ' },
+  { text: 'humanité', accent: true },
+  { text: '. Agir avec ' },
   { text: 'solidarité', accent: true },
-  { text: ' pour que personne ne soit laissé de côté.' },
+  { text: '. Agir ' },
+  { text: 'partout', accent: true },
+  { text: '.' },
 ];
 
 const facts = [
-  { label: 'Siège social', value: 'Étival-Clairefontaine, Vosges' },
-  { label: 'Création', value: siteConfig.official.createdAt },
-  { label: 'Référence', value: 'RNA ' + siteConfig.official.rna },
-  { label: 'Activité', value: siteConfig.official.naf + ' — action sociale' },
+  { label: 'Siège social', value: 'Étival-Clairefontaine' },
+  { label: 'Création', value: '26 novembre 2025' },
+  { label: 'Référence', value: siteConfig.official.rna },
+  { label: 'Activité', value: '88.99B — sociale' },
 ];
 
-const bioParagraphs = [
-  siteConfig.description,
-  'Créée le ' +
-    siteConfig.official.createdAt +
-    ' et inscrite au Répertoire national des associations, l’association agit chaque jour au plus près des personnes en détresse ou en situation de vulnérabilité, en France et à l’étranger.',
+const engagementChips = [
+  { icon: Heart, label: 'Aide d’urgence' },
+  { icon: ShieldCheck, label: 'Personnes vulnérables' },
+  { icon: Wallet, label: 'Cagnottes' },
+  { icon: Globe, label: 'International' },
 ];
+
+const introLine =
+  'Fondée en 2025, Amour Solidarité Mondial agit au quotidien pour les personnes en difficulté.';
 
 function useReveal(delay: number, threshold = 0.15) {
   const ref = useRef<HTMLDivElement>(null);
@@ -234,7 +238,7 @@ function CubeButton({
           <ArrowIcon />
         </span>
         <span
-          className="absolute inset-0 flex items-center justify-center gap-3 bg-[#0E4630] text-[#F9F4EC] font-display uppercase tracking-[-0.02em]"
+          className="absolute inset-0 flex items-center justify-center gap-3 bg-[#FA4E2B] text-[#F9F4EC] font-display uppercase tracking-[-0.02em]"
           style={{ transform: 'rotateX(-90deg) translateZ(' + half + ')' }}
         >
           {label}
@@ -276,17 +280,45 @@ function renderStatement(accentStyle: CSSProperties) {
   ));
 }
 
+function EngagementChips({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={
+        'flex flex-wrap gap-2.5 ' + (compact ? '' : 'max-w-[520px]')
+      }
+    >
+      {engagementChips.map((chip) => (
+        <span
+          key={chip.label}
+          className="inline-flex items-center gap-2 rounded-full border border-[#115334]/15 bg-[#FDFBF2] px-4 py-2 text-[14px] font-medium text-[#115334]"
+        >
+          <chip.icon
+            width={16}
+            height={16}
+            strokeWidth={2}
+            className="text-[#FA4E2B]"
+          />
+          {chip.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Panneau sombre à gauche (image de terrain sous voile vert) + contenu
- * crème à droite + barre d’accent — composition inspirée de la référence.
+ * Panneau sombre à gauche (image de terrain sous voile vert dégradé) +
+ * contenu crème à droite + barre d’accent dégradée vert → orange.
  */
 function AboutPanel({ compact = false }: { compact?: boolean }) {
   return (
-    <RevealBlock delay={0} className={compact ? undefined : 'lg:w-[clamp(380px,36%,540px)] lg:shrink-0'}>
+    <RevealBlock
+      delay={0}
+      className={compact ? undefined : 'lg:w-[clamp(380px,36%,540px)] lg:shrink-0'}
+    >
       <div
         className={
           'relative flex flex-col justify-between gap-8 overflow-hidden rounded-[12px] p-[clamp(28px,4.5vw,52px)] text-[#F9F4EC] ' +
-          (compact ? 'min-h-[420px]' : 'min-h-[460px] lg:min-h-[580px]')
+          (compact ? 'min-h-[400px]' : 'min-h-[460px] lg:min-h-[580px]')
         }
         style={{
           backgroundImage: 'url(/about/main.jpg)',
@@ -294,22 +326,24 @@ function AboutPanel({ compact = false }: { compact?: boolean }) {
           backgroundPosition: 'center',
         }}
       >
-        <div className="absolute inset-0 bg-[#115334]/90" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#115334]/95 via-[#115334]/92 to-[#0E4630]/90" />
 
         <div className="relative flex flex-col gap-8">
           <Label text="(01) À propos" tone="light" />
           <Statement
             className={
-              compact ? 'text-[28px] sm:text-[34px]' : 'text-[clamp(28px,3.4vw,48px)]'
+              compact
+                ? 'text-[28px] sm:text-[34px]'
+                : 'text-[clamp(28px,3.4vw,48px)]'
             }
           >
-            {renderStatement({ color: '#F9F4EC', fontStyle: 'italic' })}
+            {renderStatement({ color: '#FA4E2B' })}
           </Statement>
         </div>
 
         <p
           className={
-            'relative font-display italic leading-[1.1] text-[#F9F4EC]/90 ' +
+            'relative font-display italic leading-[1.1] text-[#FA4E2B] ' +
             (compact ? 'text-[30px] sm:text-[36px]' : 'text-[clamp(28px,3vw,44px)]')
           }
         >
@@ -320,19 +354,13 @@ function AboutPanel({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function FactsGrid({ compact = false }: { compact?: boolean }) {
+function FactsGrid() {
   return (
     <RevealBlock delay={200} className="w-full">
       <div className="grid grid-cols-2 border-t border-[#115334]/15 sm:grid-cols-4">
         {facts.map((fact) => (
-          <div
-            key={fact.label}
-            className={
-              'pt-6 sm:pt-8 ' +
-              (compact ? 'gap-y-4' : '')
-            }
-          >
-            <p className="text-[11px] uppercase tracking-[0.08em] text-[#115334]/50 sm:text-[13px]">
+          <div key={fact.label} className="pt-6 sm:pt-8">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-[#FA4E2B]/80 sm:text-[13px]">
               {fact.label}
             </p>
             <p className="mt-2 text-[17px] font-medium sm:text-[20px]">
@@ -352,22 +380,18 @@ function DesktopAbout() {
 
       <div className="flex flex-1 flex-col">
         <RevealBlock delay={100} className="flex items-center gap-4">
-          <span className="h-[5px] w-[140px] rounded-full bg-[#0E4630]" />
+          <span className="h-[5px] w-[140px] rounded-full bg-gradient-to-r from-[#115334] to-[#FA4E2B]" />
           <span className="text-[13px] uppercase tracking-[0.12em] text-[#115334]/60">
             Notre engagement
           </span>
         </RevealBlock>
 
         <RevealBlock delay={200} className="mt-8 max-w-[620px]">
-          <div className="flex flex-col gap-6">
-            {bioParagraphs.map((paragraph, index) => (
-              <p
-                key={index}
-                className="text-[18px] leading-[1.6] text-[#115334]/80 sm:text-[20px]"
-              >
-                {paragraph}
-              </p>
-            ))}
+          <p className="text-[18px] leading-[1.6] text-[#115334]/85 sm:text-[20px]">
+            {introLine}
+          </p>
+          <div className="mt-6">
+            <EngagementChips />
           </div>
         </RevealBlock>
 
@@ -387,26 +411,22 @@ function MobileAbout() {
       <AboutPanel compact />
 
       <RevealBlock delay={100} className="mt-8 flex items-center gap-4">
-        <span className="h-[5px] w-[120px] rounded-full bg-[#0E4630]" />
+        <span className="h-[5px] w-[120px] rounded-full bg-gradient-to-r from-[#115334] to-[#FA4E2B]" />
         <span className="text-[12px] uppercase tracking-[0.12em] text-[#115334]/60">
           Notre engagement
         </span>
       </RevealBlock>
 
       <RevealBlock delay={200} className="mt-8">
-        <div className="flex flex-col gap-5">
-          {bioParagraphs.map((paragraph, index) => (
-            <p
-              key={index}
-              className="text-[16px] leading-[1.6] text-[#115334]/80"
-            >
-              {paragraph}
-            </p>
-          ))}
+        <p className="text-[16px] leading-[1.6] text-[#115334]/85">
+          {introLine}
+        </p>
+        <div className="mt-5">
+          <EngagementChips compact />
         </div>
       </RevealBlock>
 
-      <FactsGrid compact />
+      <FactsGrid />
 
       <RevealBlock delay={250} className="mt-10">
         <CubeButton label="Découvrir la mission" href="#mission" small />
