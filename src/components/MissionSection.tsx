@@ -1,364 +1,412 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import type { Variants } from "framer-motion";
-import { Globe, HandHeart, HeartHandshake, ShieldCheck, Wallet, type LucideIcon } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { siteConfig } from '@/config/site';
 
-// Custom SVG Icons for the social buttons
-const FacebookIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className="transition-colors duration-300"
-    style={{ color: active ? '#F9F4EC' : '#115334' }}
-  >
-    <path d="M22 12C22 6.477 17.523 2 12 2S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.879V14.89h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.989C18.343 21.129 22 16.99 22 12z" />
-  </svg>
-);
+interface CharacterItem {
+  char: string;
+  styled: boolean;
+}
 
-const LinkedInIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className="transition-colors duration-300"
-    style={{ color: active ? '#F9F4EC' : '#115334' }}
-  >
-    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-  </svg>
-);
+// Breaking the rich text heading into characters for typing animation
+const getHeadingCharacters = (): CharacterItem[] => {
+  const words = [
+    { text: "AMOUR SOLIDARITE MONDIAL ", styled: false },
+    { text: "ENGAGEE ", styled: true },
+    { text: "POUR L’AIDE HUMANITAIRE ", styled: false },
+    { text: "ET LA ", styled: false },
+    { text: "SOLIDARITE ", styled: true },
+    { text: "NOTRE ", styled: false },
+    { text: "MISSION ", styled: false },
+    { text: "EST D’AGIR ", styled: true },
+    { text: "CONCRETEMENT ", styled: false },
+    { text: "POUR LES ", styled: false },
+    { text: "PERSONNES VULNERABLES.", styled: true },
+  ];
 
-const TwitterIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className="transition-colors duration-300"
-    style={{ color: active ? '#F9F4EC' : '#115334' }}
-  >
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
+  const list: CharacterItem[] = [];
+  words.forEach((w) => {
+    w.text.split("").forEach((c) => {
+      list.push({ char: c, styled: w.styled });
+    });
+  });
+  return list;
+};
 
-// High-fidelity heart SVG matching the design, with a sparkle/star on the top-right
-const HeartIcon = () => (
-  <svg width="60" height="40" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-[#115334]">
-    <path
-      d="M32 6C26 0 14 2.5 14 13c0 7.5 8 11.5 18 17c10-5.5 18-9.5 18-17C50 2.5 38 0 32 6Z"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M48 4l1.5 3 3 1.5-3 1.5L48 13l-1.5-3-3-1.5 3-1.5z"
-      fill="currentColor"
-    />
-  </svg>
-);
+interface StatsCardProps {
+  variants: Variants;
+  iconUrl: string;
+  title: string;
+  description: string;
+  targetNumber: number;
+  suffix: string;
+  subLabel: string;
+}
 
-const objectiveIcons: LucideIcon[] = [
-  HandHeart,
-  ShieldCheck,
-  Wallet,
-  HeartHandshake,
-  Globe,
-];
+function AboutUsStatsCard({
+  variants,
+  iconUrl,
+  title,
+  description,
+  targetNumber,
+  suffix,
+  subLabel,
+}: StatsCardProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [count, setCount] = useState(0);
+
+  // Smooth custom count-up animation when hovered
+  useEffect(() => {
+    if (isHovered) {
+      const start = 0;
+      const end = targetNumber;
+      if (start === end) return;
+
+      const duration = 1000; // 1 second duration
+      const startTime = performance.now();
+      let animationFrameId: number;
+
+      const updateCount = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Quad easeOut curve
+        const easeProgress = progress * (2 - progress);
+        const current = Math.floor(easeProgress * end);
+
+        setCount(current);
+
+        if (progress < 1) {
+          animationFrameId = requestAnimationFrame(updateCount);
+        } else {
+          setCount(end);
+        }
+      };
+
+      animationFrameId = requestAnimationFrame(updateCount);
+      return () => cancelAnimationFrame(animationFrameId);
+    } else {
+      // Smooth reset back to 0 when hover leaves
+      setCount(0);
+    }
+  }, [isHovered, targetNumber]);
+
+  return (
+    <motion.div
+      variants={variants}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="flex flex-col lg:flex-row justify-between items-start lg:items-center w-full self-stretch p-5 sm:p-6 md:p-8 min-[1600px]:p-[32px] bg-[#FDFBF2] rounded-sm cursor-pointer relative overflow-hidden transition-all duration-300 gap-6 lg:gap-8"
+    >
+      {/* Left side box container containing Icon box, Title & Description */}
+      <div className="flex flex-row items-center flex-1 w-full gap-4 sm:gap-6 md:gap-8 min-[1440px]:gap-[36px] min-[1600px]:gap-[40px]">
+        {/* Left Icon box */}
+        <motion.div
+          animate={{
+            backgroundColor: isHovered ? "#FA4E2B" : "#115334",
+          }}
+          transition={{ duration: 0.3, ease: "easeInOut" as const }}
+          className="flex items-center justify-center rounded-sm flex-shrink-0 w-[56px] h-[56px] sm:w-[80px] sm:h-[80px] md:w-[100px] md:h-[100px] min-[1440px]:w-[110px] min-[1440px]:h-[110px] min-[1600px]:w-[124px] min-[1600px]:h-[124px]"
+        >
+          <img
+            src={iconUrl}
+            alt={title}
+            referrerPolicy="no-referrer"
+            className="w-[32px] h-[32px] sm:w-[48px] sm:h-[48px] md:w-[64px] md:h-[64px] min-[1440px]:w-[72px] min-[1440px]:h-[72px] min-[1600px]:w-[80px] min-[1600px]:h-[80px]"
+          />
+        </motion.div>
+
+        {/* Heading & Subheading Content Info */}
+        <div className="flex flex-col items-start gap-1 md:gap-2 max-w-[680px]">
+          <h4
+            style={{ fontFamily: "Anton, sans-serif" }}
+            className="text-[#115334] uppercase font-normal leading-[120%] tracking-[0.6px] text-[16px] sm:text-[20px] md:text-[24px] lg:text-[30px] min-[1440px]:text-[34px] min-[1600px]:text-[40px]"
+          >
+            {title}
+          </h4>
+          <p className="font-sans font-normal text-[#115334]/80 leading-[140%] text-[12px] sm:text-[14px] md:text-[16px] lg:text-[18px] min-[1440px]:text-[21px] min-[1600px]:text-[24px] max-w-[540px]">
+            {description}
+          </p>
+        </div>
+      </div>
+
+      {/* Right side container displaying dynamic numbers and title */}
+      <div className="flex flex-col items-start lg:items-end w-full lg:w-[250px] justify-center flex-shrink-0 text-left lg:text-right pl-[72px] sm:pl-[104px] lg:pl-0">
+        <span
+          style={{ fontFamily: "Anton, sans-serif" }}
+          className="text-[#115334] font-normal leading-[110%] text-[36px] sm:text-[48px] md:text-[60px] lg:text-[72px] min-[1440px]:text-[76px] min-[1600px]:text-[86px] uppercase transition-all duration-300"
+        >
+          {isHovered ? count + suffix : targetNumber + suffix}
+        </span>
+        <span className="font-sans font-normal text-[#115334]/80 leading-[140%] text-[12px] sm:text-[14px] md:text-[16px] lg:text-[18px] min-[1440px]:text-[21px] min-[1600px]:text-[24px]">
+          {subLabel}
+        </span>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function MissionSection({ className }: { className?: string }) {
-  const [activeSocial, setActiveSocial] = useState<string>('facebook');
-  const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const isAllInView = useInView(containerRef, { once: true, amount: 0.15 });
+  const isInView = useInView(containerRef, { once: false, amount: 0.1 });
 
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = 0.60;
-    }
-  }, []);
+  const headingChars = getHeadingCharacters();
 
-  const containerVariants: Variants = {
-    hidden: {},
+  // Animation variants
+  const sectionVariants: Variants = {
+    hidden: { y: 100, opacity: 0 },
     visible: {
+      y: 0,
+      opacity: 1,
       transition: {
-        staggerChildren: 0.12,
+        duration: 0.8,
+        ease: "easeOut" as const,
+        staggerChildren: 0.1,
       },
     },
   };
 
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 30, filter: 'blur(4px)' },
+  const topRowVariants: Variants = {
+    hidden: { y: -60, opacity: 0 },
     visible: {
-      opacity: 1,
       y: 0,
-      filter: 'blur(0px)',
-      transition: {
-        type: 'spring' as const,
-        stiffness: 70,
-        damping: 18,
-      },
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
     },
   };
 
   const leftVideoVariants: Variants = {
-    hidden: { opacity: 0, x: -60, filter: 'blur(8px)' },
+    hidden: { x: -100, opacity: 0 },
     visible: {
-      opacity: 1,
       x: 0,
-      filter: 'blur(0px)',
-      transition: {
-        duration: 1.2,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
     },
   };
+
+  const rightCardVariants: Variants = {
+    hidden: { x: 100, opacity: 0 },
+    visible: {
+      x: 0,
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
+    },
+  };
+
+  // Bottom 3 Cards Animations
+  const card1Variants: Variants = {
+    hidden: { x: -100, opacity: 0 },
+    visible: {
+      x: 0,
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
+    },
+  };
+
+  const card2Variants: Variants = {
+    hidden: { x: 100, opacity: 0 },
+    visible: {
+      x: 0,
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
+    },
+  };
+
+  const card3Variants: Variants = {
+    hidden: { y: 80, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.8, ease: "easeOut" as const },
+    },
+  };
+
+  // State to manage hover for Middle Right Card
+  const [middleCardHovered, setMiddleCardHovered] = useState(false);
 
   return (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
+        rel="stylesheet"
+      />
 
-      <section
+      <motion.section
         id="mission"
         ref={containerRef}
-        className={"scroll-mt-8 w-full bg-[#F9F4EC] relative overflow-hidden " + (className || "")}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={sectionVariants}
+        className={"scroll-mt-8 relative w-full bg-[#F9F4EC] select-none flex flex-col justify-start pt-[60px] pb-[80px] md:pt-[80px] md:pb-[100px] px-6 md:px-12 min-[1440px]:px-[48px] min-[1600px]:px-[64px] " + (className || "")}
       >
-        <div className="relative min-h-screen lg:h-screen flex items-center justify-center overflow-hidden py-16 lg:py-0">
-        <motion.div
-          variants={leftVideoVariants}
-          initial="hidden"
-          animate={isAllInView ? "visible" : "hidden"}
-          style={{
-            width: '886px',
-            height: '532px',
-            aspectRatio: '443/266',
-            left: '-238px',
-            WebkitMaskImage: 'radial-gradient(circle at 50% 50%, black 35%, transparent 70%)',
-            maskImage: 'radial-gradient(circle at 50% 50%, black 35%, transparent 70%)',
-          }}
-          className="absolute top-1/2 -translate-y-1/2 pointer-events-none select-none z-10 hidden xl:block"
-        >
-          <video
-            ref={videoRef}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover rounded-none border-none outline-none"
-            style={{ mixBlendMode: 'multiply' }}
-          >
-            <source src="https://cdn.jiro.build/Flora/Glimpse/All%20Images/globe%20video.mp4" type="video/mp4" />
-          </video>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F9F4EC]/20 via-transparent to-[#F9F4EC]/20 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#F9F4EC]/20 via-transparent to-[#F9F4EC]/20 pointer-events-none" />
-        </motion.div>
+        <div className="w-full flex flex-col">
 
-        <div className="w-full max-w-[1440px] px-8 sm:px-16 lg:px-24 flex flex-col lg:flex-row items-center justify-between relative z-20 gap-16 lg:gap-8">
-          <div
-            style={{ width: '300px' }}
-            className="flex flex-col items-start gap-[202px] flex-shrink-0 w-full lg:w-[300px] relative"
+          {/* TOP ROW: TITLE & HEADING WITH TYPEWRITER EFFECT */}
+          <motion.div
+            variants={topRowVariants}
+            className="w-full max-w-[1222px] mx-auto flex flex-col items-center gap-3 text-center mb-[40px] md:mb-[60px] min-[1440px]:mb-[90px] min-[1600px]:mb-[120px]"
           >
-            <motion.div
-              variants={itemVariants}
-              initial="hidden"
-              animate={isAllInView ? "visible" : "hidden"}
-              style={{
-                padding: '6px 14px',
-                gap: '10px',
-                border: '1px solid rgba(17, 83, 52, 0.12)',
-                background: '#FDFBF2',
-              }}
-              className="flex justify-center items-center rounded-full"
+            {/* Subtitle */}
+            <span
+              style={{ fontFamily: "Anton, sans-serif" }}
+              className="text-[14px] md:text-[18px] min-[1600px]:text-[20px] text-[#115334] tracking-[0.1em] uppercase font-normal"
             >
-              <span
-                style={{
-                  color: '#115334',
-                  fontFamily: 'Inter, sans-serif',
-                  fontWeight: 600,
-                  letterSpacing: '-0.4px',
-                }}
-                className="text-[16px] leading-[24px] text-center"
-              >
-                Notre mission
-              </span>
+              # NOTRE MISSION
+            </span>
+
+            {/* Typing/Typewriter Animating Heading */}
+            <h2
+              style={{ fontFamily: "Anton, sans-serif" }}
+              className="uppercase font-normal leading-[120%] tracking-[0.01em] text-[28px] sm:text-[38px] md:text-[50px] min-[1440px]:text-[58px] min-[1600px]:text-[66px] text-center max-w-[1100px]"
+            >
+              {isInView ? (
+                <span className="inline">
+                  {headingChars.map((item, idx) => (
+                    <motion.span
+                      key={idx}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{
+                        delay: 0.2 + idx * 0.012,
+                        duration: 0.05,
+                        ease: "linear" as const,
+                      }}
+                      className={item.styled ? "text-[#115334]" : "text-[#115334]/20"}
+                      style={{ whiteSpace: "pre-wrap" }}
+                    >
+                      {item.char}
+                    </motion.span>
+                  ))}
+                </span>
+              ) : (
+                <span className="opacity-0">
+                  AMOUR SOLIDARITE MONDIAL ENGAGEE POUR L’AIDE HUMANITAIRE ET LA SOLIDARITE. NOTRE MISSION EST D’AGIR CONCRETEMENT POUR LES PERSONNES VULNERABLES.
+                </span>
+              )}
+            </h2>
+          </motion.div>
+
+          {/* MIDDLE ROW: VIDEO CONTAINER ON LEFT & CARD ON RIGHT */}
+          <div className="flex flex-col lg:flex-row items-stretch gap-[24px] w-full self-stretch mb-[40px] md:mb-[50px] min-[1440px]:mb-[60px] min-[1600px]:mb-[72px]">
+
+            {/* Left Video Container */}
+            <motion.div
+              variants={leftVideoVariants}
+              className="relative overflow-hidden w-full lg:w-[calc(67.196%-16.13px)] min-h-[320px] sm:min-h-[380px] md:min-h-[420px] min-[1440px]:min-h-[378px] min-[1600px]:min-h-[420px] bg-[#FDFBF2] rounded-sm flex-shrink-0"
+            >
+              <video
+                className="absolute inset-0 w-full h-full object-cover rounded-sm pointer-events-none"
+                src="https://cdn.jiro.build/KonsTuck/All%20Images/about%20us%20left.mp4"
+                loop
+                muted
+                playsInline
+                autoPlay
+              />
             </motion.div>
 
+            {/* Right Orange/Black Hover Card */}
             <motion.div
-              variants={itemVariants}
-              initial="hidden"
-              animate={isAllInView ? "visible" : "hidden"}
-              className="flex items-center gap-6 self-stretch w-full"
+              variants={rightCardVariants}
+              onMouseEnter={() => setMiddleCardHovered(true)}
+              onMouseLeave={() => setMiddleCardHovered(false)}
+              animate={{
+                backgroundColor: middleCardHovered ? "#115334" : "#FA4E2B",
+              }}
+              transition={{ duration: 0.4, ease: "easeInOut" as const }}
+              className="flex flex-col justify-between items-start w-full lg:w-[calc(32.804%-7.87px)] min-h-[320px] sm:min-h-[380px] md:min-h-[420px] min-[1440px]:min-h-[378px] min-[1600px]:min-h-[420px] p-6 md:p-8 min-[1600px]:p-[32px] rounded-sm cursor-pointer relative overflow-hidden flex-shrink-0"
             >
-              <div className="flex-shrink-0">
-                <HeartIcon />
+              {/* Card Top: ASSOCIATION DECLAREE | RNA */}
+              <div className="flex justify-between items-center w-full">
+                <span
+                  style={{ fontFamily: "Anton, sans-serif" }}
+                  className="text-[#F9F4EC] text-[15px] xl:text-[18px] min-[1600px]:text-[20px] tracking-[0.05em] uppercase font-normal"
+                >
+                  ASSOCIATION DECLAREE
+                </span>
+                <span
+                  style={{ fontFamily: "Anton, sans-serif" }}
+                  className="text-[#F9F4EC] text-[15px] xl:text-[18px] min-[1600px]:text-[20px] tracking-[0.05em] uppercase font-normal opacity-90"
+                >
+                  RNA W883006316
+                </span>
               </div>
 
-              <div className="flex items-center gap-6 flex-1">
-                <div className="w-[1.5px] h-10 bg-[#115334]" />
-                <p
-                  style={{
-                    color: '#115334',
-                    fontFamily: 'Inter, sans-serif',
-                    fontWeight: 400,
-                    letterSpacing: '-0.2px',
-                  }}
-                  className="text-[18px] leading-[28px]"
-                >
-                  Des actions concrètes, en France et dans le monde
-                </p>
+              {/* Card Bottom Row: Left Info Panel & Right Avatar */}
+              <div className="flex justify-between items-end w-full gap-4">
+                {/* Left Column Inside Bottom */}
+                <div className="flex flex-col items-start gap-6 md:gap-10 min-[1600px]:gap-[72px] max-w-[180px] sm:max-w-[240px] md:max-w-[276px]">
+                  {/* Name & Title */}
+                  <div className="flex flex-col items-start gap-1">
+                    <h3
+                      style={{ fontFamily: "Anton, sans-serif" }}
+                      className="text-[#F9F4EC] uppercase font-normal leading-[110%] text-[24px] sm:text-[30px] md:text-[34px] min-[1440px]:text-[36px] min-[1600px]:text-[40px] tracking-[0.6px]"
+                    >
+                      AMOUR SOLIDARITE
+                    </h3>
+                    <p className="font-sans font-normal text-[#F9F4EC]/80 text-[14px] sm:text-[18px] md:text-[20px] min-[1440px]:text-[21px] min-[1600px]:text-[24px] leading-[140%]">
+                      Association déclarée
+                    </p>
+                  </div>
+
+                  {/* Subheading text */}
+                  <p className="font-sans font-normal text-[#F9F4EC]/80 text-[12px] sm:text-[15px] md:text-[18px] min-[1440px]:text-[18px] min-[1600px]:text-[20px] leading-[140%]">
+                    Agir ici. Agir partout. Agir ensemble.
+                  </p>
+                </div>
+
+                {/* Right Avatar */}
+                <div className="w-[80px] h-[85px] sm:w-[100px] sm:h-[106px] min-[1440px]:w-[110px] min-[1440px]:h-[118px] min-[1600px]:w-[124px] min-[1600px]:h-[132px] rounded-sm overflow-hidden flex-shrink-0 bg-[#F9F4EC]/10">
+                  <img
+                    src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=248&h=264"
+                    alt="Des bénévoles au service des communautés"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover grayscale brightness-95"
+                  />
+                </div>
               </div>
             </motion.div>
           </div>
 
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate={isAllInView ? "visible" : "hidden"}
-            style={{ maxWidth: '760px' }}
-            className="flex flex-col items-start w-full lg:w-[760px] flex-shrink-0"
-          >
-            <motion.h2
-              variants={itemVariants}
-              style={{
-                fontFamily: '"Plus Jakarta Sans", sans-serif',
-                fontWeight: 600,
-                letterSpacing: '-0.3px',
-              }}
-              className="text-[36px] sm:text-[48px] leading-[42px] sm:leading-[52px] text-left"
-            >
-              <span className="text-[#115334]">Agir concrètement, partout, au service des </span>
-              <span className="text-[rgba(17,83,52,0.30)]">personnes vulnérables.</span>
-            </motion.h2>
+          {/* BOTTOM ROW: 3 LARGE STATS/ABOUT CARDS */}
+          <div className="flex flex-col items-start gap-6 w-full self-stretch">
 
-            <motion.p
-              variants={itemVariants}
-              style={{
-                color: 'rgba(17, 83, 52, 0.7)',
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: 400,
-                marginTop: '18px',
-              }}
-              className="text-[18px] leading-[28px] text-left"
-            >
-              Amour Solidarité Mondial mène des actions humanitaires et sociales en
-              France et à l’étranger : aide d’urgence, cagnottes et soutien matériel
-              pour les familles et les communautés en difficulté.
-            </motion.p>
-
-            <motion.p
-              variants={itemVariants}
-              style={{
-                color: 'rgba(17, 83, 52, 0.7)',
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: 400,
-                letterSpacing: '-0.3px',
-                marginTop: '64px',
-              }}
-              className="text-[16px] leading-[24px]"
-            >
-              Suivez notre action
-            </motion.p>
-
-            <motion.div
-              variants={itemVariants}
-              style={{ marginTop: '24px' }}
-              className="w-full h-[1px] bg-[#115334]/15"
+            {/* Card 1 */}
+            <AboutUsStatsCard
+              variants={card1Variants}
+              iconUrl="https://cdn.jiro.build/KonsTuck/All%20SVG/about%20icon%2001.svg"
+              title="NOS AXES D’ACTION"
+              description="Cinq missions pour agir au plus près des personnes vulnérables, en France et dans le monde."
+              targetNumber={5}
+              suffix=""
+              subLabel="Axes d’action"
             />
 
-            <motion.div
-              variants={itemVariants}
-              style={{ marginTop: '24px' }}
-              className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
-            >
-              <div className="flex items-center gap-[12px]">
-                <button
-                  onClick={() => setActiveSocial('facebook')}
-                  className={"w-[54px] h-[54px] rounded-full flex items-center justify-center transition-all duration-300 border-[1.8px] " + (activeSocial === 'facebook' ? 'bg-[#115334] border-[#115334] shadow-md scale-105' : 'bg-[#FDFBF2] border-[#115334]/25 hover:bg-[#115334]/10')}
-                >
-                  <FacebookIcon active={activeSocial === 'facebook'} />
-                </button>
+            {/* Card 2 */}
+            <AboutUsStatsCard
+              variants={card2Variants}
+              iconUrl="https://cdn.jiro.build/KonsTuck/All%20SVG/about%20icon%2002.svg"
+              title="ANNEE DE CREATION"
+              description="Création de l’association, inscrite au RNA et publiée au Journal officiel."
+              targetNumber={2025}
+              suffix=""
+              subLabel="Année de création"
+            />
 
-                <button
-                  onClick={() => setActiveSocial('linkedin')}
-                  className={"w-[54px] h-[54px] rounded-full flex items-center justify-center transition-all duration-300 border-[1.8px] " + (activeSocial === 'linkedin' ? 'bg-[#115334] border-[#115334] shadow-md scale-105' : 'bg-[#FDFBF2] border-[#115334]/25 hover:bg-[#115334]/10')}
-                >
-                  <LinkedInIcon active={activeSocial === 'linkedin'} />
-                </button>
+            {/* Card 3 */}
+            <AboutUsStatsCard
+              variants={card3Variants}
+              iconUrl="https://cdn.jiro.build/KonsTuck/All%20SVG/about%20icon%2003.svg"
+              title="ZONES D’INTERVENTION"
+              description="Actions en France et à l’étranger, au plus près des bénéficiaires."
+              targetNumber={2}
+              suffix=""
+              subLabel="Zones d’intervention"
+            />
 
-                <button
-                  onClick={() => setActiveSocial('twitter')}
-                  className={"w-[54px] h-[54px] rounded-full flex items-center justify-center transition-all duration-300 border-[1.8px] " + (activeSocial === 'twitter' ? 'bg-[#115334] border-[#115334] shadow-md scale-105' : 'bg-[#FDFBF2] border-[#115334]/25 hover:bg-[#115334]/10')}
-                >
-                  <TwitterIcon active={activeSocial === 'twitter'} />
-                </button>
-              </div>
-
-              <a
-                href="#campaigns"
-                style={{
-                  background: '#115334',
-                  fontFamily: 'Inter, sans-serif',
-                  fontWeight: 500,
-                }}
-                className="group flex px-6 py-3 justify-center items-center gap-[10px] bg-[#115334] text-[#F9F4EC] text-[20px] leading-[30px] rounded-none hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer shadow-lg"
-              >
-                <span className="relative overflow-hidden inline-flex h-[30px] items-center justify-center">
-                  <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">
-                    Découvrir nos actions
-                  </span>
-                  <span className="absolute left-0 top-0 translate-y-full inline-block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 whitespace-nowrap">
-                    Découvrir nos actions
-                  </span>
-                </span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-[#F9F4EC] transition-transform duration-300 group-hover:translate-x-1.5">
-                  <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-            </motion.div>
-          </motion.div>
-        </div>
-        </div>
-
-        <div className="mx-auto max-w-[1280px] px-5 py-[clamp(72px,10vh,120px)] sm:px-8 md:px-12 lg:px-[90px]">
-          <Reveal>
-            <div className="flex flex-col gap-3">
-              <p className="text-[15px] uppercase tracking-[0.12em] text-[#115334]/60">
-                Nos axes d’action
-              </p>
-              <h3 className="font-display text-[clamp(28px,3.5vw,44px)] leading-[1.15] tracking-[-0.03em]">
-                Les missions d’Amour Solidarité Mondial
-              </h3>
-            </div>
-          </Reveal>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {siteConfig.objectives.map((objective, index) => {
-              const Icon = objectiveIcons[index] ?? HandHeart;
-              return (
-                <Reveal key={objective.title} delay={index * 0.08}>
-                  <article className="flex h-full flex-col rounded-[12px] border border-[#115334]/10 bg-[#FDFBF2] p-6">
-                    <span className="flex h-[48px] w-[48px] items-center justify-center rounded-[10px] bg-[#115334]/10 text-[#115334]">
-                      <Icon width={24} height={24} strokeWidth={1.8} />
-                    </span>
-                    <h4 className="mt-5 font-display text-[20px] leading-[1.2] tracking-[-0.02em]">
-                      {objective.title}
-                    </h4>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#115334]/75">
-                      {objective.detail}
-                    </p>
-                  </article>
-                </Reveal>
-              );
-            })}
           </div>
         </div>
-      </section>
+      </motion.section>
     </>
   );
 }
