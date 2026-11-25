@@ -1,404 +1,166 @@
 import React, { useRef, useState } from 'react';
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-  useInView,
-  useMotionValueEvent,
-} from 'framer-motion';
-import { useLanguage } from '../../i18n/LanguageContext';
-import { supabase } from '../../lib/supabase';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 /**
- * Self-contained resources (Fonts, Colors, Free Image Links, SVGs, and Data)
- * All resources are kept inside the file so it works standalone on any platform.
+ * Self-contained resources (Fonts, Free Image Links, and Niche Donation Data)
+ * All resources are stored inside Donation.tsx so the component works standalone on any platform.
+ * Palette (aligned with the site design): darkGreen #115334, lightBg #F9F4EC, lightAltBg #FDFBF2
  */
 const RESOURCES = {
   googleFontsUrl:
     'https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap',
-  donationVideo:
-    'https://cdn.jiro.build/Giniya/All%20Images/donation%20page%20video%20converted.mp4',
+  // Full-bleed background video for Donation section
+  backgroundVideo:
+    'https://cdn.jiro.build/Giniya/All%20Images/giniya%20donation%20bg.mp4',
 };
 
 interface DonationPlan {
   id: string;
   amount: number;
-  titleKey: string;
-  descriptionKey: string;
-  highlighted: boolean;
-  perks: { key: string; icon: 'check' | 'heart' | 'star' }[];
+  label: string;
+  description: string;
 }
 
 const DONATION_PLANS: DonationPlan[] = [
   {
-    id: 'plan-water',
+    id: 'plan-20',
     amount: 20,
-    titleKey: 'donation.plan.1.label',
-    descriptionKey: 'donation.plan.1.description',
-    highlighted: false,
-    perks: [
-      { key: 'donation.perk.1', icon: 'heart' },
-      { key: 'donation.perk.2', icon: 'check' },
-    ],
+    label: '',
+    description: '',
   },
   {
-    id: 'plan-education',
+    id: 'plan-40',
     amount: 40,
-    titleKey: 'donation.plan.2.label',
-    descriptionKey: 'donation.plan.2.description',
-    highlighted: true,
-    perks: [
-      { key: 'donation.perk.3', icon: 'check' },
-      { key: 'donation.perk.4', icon: 'star' },
-    ],
+    label: '',
+    description: '',
   },
   {
-    id: 'plan-medical',
+    id: 'plan-100',
     amount: 100,
-    titleKey: 'donation.plan.3.label',
-    descriptionKey: 'donation.plan.3.description',
-    highlighted: false,
-    perks: [
-      { key: 'donation.perk.5', icon: 'heart' },
-      { key: 'donation.perk.6', icon: 'check' },
-    ],
+    label: '',
+    description: '',
   },
 ];
 
-const DONATION_STAT_IDS = ['donation-stat-donors', 'donation-stat-reach', 'donation-stat-transparency'];
+type FrequencyType = 'monthly' | 'one-time';
 
 /**
- * Word-safe left-to-right letter-by-letter typing animation component.
- * Ensures words never break across lines while typing each character sequentially.
+ * Left-to-right letter-by-letter opacity + wave animation component.
+ * Reverses back when scrolling away from the section.
  */
-function TypingText({
-  text,
-  isTyping,
-  baseDelay = 0,
-  charSpeed = 0.022,
+function WaveLetterText({
+  lines,
+  baseDelay = 0.05,
+  charStagger = 0.026,
 }: {
-  text: string;
-  isTyping: boolean;
+  lines: string[];
   baseDelay?: number;
-  charSpeed?: number;
+  charStagger?: number;
 }) {
-  const words = text.split(' ');
-  let charCounter = 0;
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(containerRef, { once: false, amount: 0.2 });
+  let charIndex = 0;
 
   return (
-    <span className="inline">
-      {words.map((word, wIdx) => {
-        const chars = word.split('');
-        const wordNode = (
-          <span key={wIdx} className="inline-block whitespace-nowrap">
-            {chars.map((ch, cIdx) => {
-              const currentIndex = charCounter++;
-              return (
-                <motion.span
-                  key={cIdx}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={
-                    isTyping ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }
-                  }
-                  transition={{
-                    duration: 0.15,
-                    delay: isTyping
-                      ? baseDelay + currentIndex * charSpeed
-                      : 0,
-                    ease: 'easeOut',
-                  }}
-                  className="inline-block"
-                >
-                  {ch}
-                </motion.span>
+    <span ref={containerRef} className="inline">
+      {lines.map((line, lineIdx) => {
+        const words = line.split(' ');
+        return (
+          <React.Fragment key={lineIdx}>
+            {words.map((word, wordIdx) => {
+              const chars = word.split('');
+              const wordEl = (
+                <span key={wordIdx} className="inline-block whitespace-nowrap">
+                  {chars.map((char, cIdx) => {
+                    const idx = charIndex++;
+                    return (
+                      <motion.span
+                        key={cIdx}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={
+                          isInView
+                            ? { opacity: [0, 1, 1], y: [20, -7, 0] }
+                            : { opacity: 0, y: 20 }
+                        }
+                        transition={
+                          isInView
+                            ? {
+                                duration: 0.48,
+                                delay: baseDelay + idx * charStagger,
+                                times: [0, 0.6, 1],
+                                ease: [0.22, 1, 0.36, 1],
+                              }
+                            : { duration: 0.25, ease: 'easeIn' }
+                        }
+                        className="inline-block will-change-transform"
+                      >
+                        {char}
+                      </motion.span>
+                    );
+                  })}
+                </span>
               );
+
+              if (wordIdx < words.length - 1) {
+                charIndex++;
+                return (
+                  <React.Fragment key={wordIdx}>
+                    {wordEl}
+                    <span> </span>
+                  </React.Fragment>
+                );
+              }
+              return wordEl;
             })}
-          </span>
+            {lineIdx < lines.length - 1 && <br />}
+          </React.Fragment>
         );
-
-        if (wIdx < words.length - 1) {
-          charCounter++;
-          return (
-            <React.Fragment key={wIdx}>
-              {wordNode}
-              <span> </span>
-            </React.Fragment>
-          );
-        }
-
-        return wordNode;
       })}
     </span>
   );
 }
 
-/**
- * Animated stat card (Staggered + Spring replay on hover)
- * Used for the 3 Impact Statistics in the video overlay.
- */
-function AnimatedStatistic({
-  id,
-  amount,
-  label,
-  active,
-}: {
-  id: string;
-  amount: string;
-  label: string;
-  active: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: false, amount: 0.5 });
-  const isHovered = useRef(false);
-
-  const trigger = active || (isInView && !isHovered.current) || isHovered.current;
-
-  const y = useTransform(
-    useSpring(trigger ? 1 : 0, { stiffness: 150, damping: 24 }),
-    (v) => (1 - v) * 100
-  );
-
-  return (
-    <motion.div
-      ref={ref}
-      onHoverStart={() => {
-        isHovered.current = true;
-      }}
-      onHoverEnd={() => {
-        isHovered.current = false;
-      }}
-      style={{ y }}
-      className="flex flex-col items-start gap-[6px]"
-    >
-      <span
-        className="text-[28px] lg:text-[clamp(26px,2vw,32px)] leading-[1.1] font-bold text-[#F8F5EC]"
-        style={{ fontFamily: "'Averia Serif Libre', serif" }}
-      >
-        {amount}
-      </span>
-      <span
-        className="text-[13px] lg:text-[14px] leading-[1.3] tracking-[-0.03em] font-normal text-[#F8F5EC]/80"
-        style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-      >
-        {label}
-      </span>
-      <div className="hidden">{id}</div>
-    </motion.div>
-  );
-}
-
-/**
- * Animated SVG icon (Fade + Scale on hover) for donation plan perks
- */
-function PlanIcon({ icon }: { icon: 'check' | 'heart' | 'star' }) {
-  const icons: Record<'check' | 'heart' | 'star', string> = {
-    check: 'M20 6L9 17l-5-5',
-    heart: 'M12 21s-6.7-4.5-9.3-9C1 9 2.5 5.5 6 5.5c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.5 0 5 3.5 3.3 6.5C18.7 16.5 12 21 12 21z',
-    star: 'M12 2l3.1 6.2 6.9 1-5 4.8 1.2 6.8L12 17.8 5.8 20.8 7 14 2 9.2l6.9-1z',
-  };
-  return (
-    <motion.svg
-      whileHover={{ scale: 1.15, rotate: 8 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#FE3F63"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0"
-    >
-      <path d={icons[icon]} />
-    </motion.svg>
-  );
-}
-
-/**
- * Donation Plan Card
- */
-function PlanCard({
-  plan,
-  isSelected,
-  onSelect,
-}: {
-  plan: DonationPlan;
-  isSelected: boolean;
-  onSelect: () => void;
-}) {
-  const { t } = useLanguage();
-
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={`relative text-left p-6 rounded-[16px] transition-all duration-300 w-full flex flex-col gap-[16px] border ${
-        isSelected
-          ? 'bg-[#F8F5EC] border-[#FE3F63] scale-[1.02] shadow-[0_20px_45px_rgba(1,13,8,0.22)]'
-          : 'bg-[#F8F5EC]/5 border-[#F8F5EC]/15 hover:bg-[#F8F5EC]/10'
-      }`}
-    >
-      {/* Plan Header (Title + Amount) */}
-      <div className="flex flex-col gap-[16px]">
-        <div className="flex items-start justify-between">
-          <span
-            className="text-[18px] font-bold text-[#F8F5EC] leading-[1.2]"
-            style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-          >
-            {t('donation.plan.title')} {plan.amount} €
-          </span>
-          {plan.highlighted && (
-            <span className="text-[10px] font-semibold tracking-[0.1em] uppercase text-[#FE3F63] border border-[#FE3F63]/40 rounded-[6px] px-[8px] py-[2px]">
-              {t('donation.plan.popular')}
-            </span>
-          )}
-        </div>
-        <p
-          className="text-[14px] leading-[1.4] text-[#F8F5EC]/80"
-          style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-        >
-          {t(plan.descriptionKey)}
-        </p>
-      </div>
-
-      {/* Plan Perks */}
-      <div className="flex flex-col gap-[10px]">
-        {plan.perks.map((perk) => (
-          <div key={perk.key} className="flex items-center gap-[10px]">
-            <PlanIcon icon={perk.icon} />
-            <span
-              className="text-[13px] leading-[1.3] text-[#F8F5EC]/90"
-              style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-            >
-              {t(perk.key)}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {/* Plan Amount in Footer */}
-      <div className="flex items-center justify-between pt-2 border-t border-[#F8F5EC]/10">
-        <span
-          className="text-[12px] uppercase tracking-[0.1em] text-[#F8F5EC]/60"
-          style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-        >
-          {t('donation.planAmount')}
-        </span>
-        <span
-          className="text-[24px] font-bold text-[#F8F5EC]"
-          style={{ fontFamily: "'Averia Serif Libre', serif" }}
-        >
-          {plan.amount} €
-        </span>
-      </div>
-
-      {/* Selection indicator */}
-      {isSelected && (
-        <div className="absolute -top-3 -right-3 w-7 h-7 rounded-full bg-[#FE3F63] flex items-center justify-center shadow-[0_6px_16px_rgba(254,63,99,0.45)]">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M3 7.5L5.5 10L11 4"
-              stroke="#F8F5EC"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-      )}
-    </button>
-  );
-}
-
 export default function Donation() {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: false, amount: 0.2 });
 
-  const scrollRef = useRef<HTMLDivElement>(null);
+  // Default selected plan is the third one (matching the reference image)
+  const [selectedPlanId, setSelectedPlanId] = useState<string>('plan-100');
+  const [frequency, setFrequency] = useState<FrequencyType>('monthly');
+  const [isCustomOpen, setIsCustomOpen] = useState<boolean>(false);
+  const [customAmount, setCustomAmount] = useState<string>('');
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [checkoutHoverTick, setCheckoutHoverTick] = useState<number>(0);
 
-  const { scrollYProgress: rawProgress } = useScroll({
-    target: scrollRef,
-    offset: ['start end', 'end start'],
-  });
+  // Plans with i18n-translated labels and descriptions
+  const plans: DonationPlan[] = DONATION_PLANS.map((plan, idx) => ({
+    ...plan,
+    label: t(`donation.plan.${idx + 1}.label`),
+    description: t(`donation.plan.${idx + 1}.description`),
+  }));
 
-  const smoothProgress = useSpring(rawProgress, {
-    stiffness: 80,
-    damping: 30,
-  });
+  const activePlan = plans.find((p) => p.id === selectedPlanId);
+  const finalAmount =
+    isCustomOpen && customAmount.trim() !== ''
+      ? `${t('donation.currency')}${customAmount}`
+      : activePlan?.label || t('donation.plan.3.label');
 
-  // 0 = nothing, 1 = headline, 2 = stats
-  const [revealStage, setRevealStage] = useState(0);
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
-    let stage = 0;
-    if (latest > 0.35) stage = 2;
-    else if (latest > 0.12) stage = 1;
-    setRevealStage((prev) => (prev === stage ? prev : stage));
-  });
-
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
-  const [customAmountEnabled, setCustomAmountEnabled] = useState(false);
-  const [customAmount, setCustomAmount] = useState('');
-  const [frequency, setFrequency] = useState<'monthly' | 'oneTime'>(
-    'monthly'
-  );
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [formError, setFormError] = useState('');
-
-  // Track scroll for stats animations
-  const stats = t<{ amount: string; label: string }[]>('donation.stats');
-
-  const finalAmount = selectedPlanId
-    ? DONATION_PLANS.find((p) => p.id === selectedPlanId)?.amount ?? 0
-    : customAmount ? Number(customAmount) || 0 : 0;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (finalAmount <= 0) {
-      setFormError(t('donation.error.amount'));
-      return;
-    }
-    setIsSubmitting(true);
-    setFormError('');
-
-    try {
-      const { error } = await supabase.from('donations').insert([
-        {
-          amount: finalAmount,
-          frequency,
-          language: lang,
-        },
-      ]);
-      if (error) throw error;
-      setIsCompleted(true);
-    } catch (err) {
-      setFormError(
-        t('donation.error.submit') +
-          (err instanceof Error ? err.message : '')
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleSelectPlan = (planId: string) => {
+    setSelectedPlanId(planId);
+    setIsCustomOpen(false);
+    setIsSubmitted(false);
   };
 
-  const resetForm = () => {
-    setIsCompleted(false);
-    setSelectedPlanId(null);
-    setCustomAmountEnabled(false);
-    setCustomAmount('');
-    setFormError('');
+  const handleCheckout = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitted(true);
   };
 
   return (
     <>
-      {/* Self-contained Google Fonts link so this section never loses typography on any platform */}
+      {/* Self-contained Google Fonts link so Donation.tsx never loses typography on any platform */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link
         rel="preconnect"
@@ -407,342 +169,387 @@ export default function Donation() {
       />
       <link href={RESOURCES.googleFontsUrl} rel="stylesheet" />
 
-      {/* Background Container */}
       <section
         id="donate"
-        ref={scrollRef}
-        className="relative w-full bg-[#105235] flex flex-col items-stretch py-12 lg:py-16 xl:py-[clamp(70px,7vw,112px)] select-none"
+        ref={sectionRef}
+        className="relative z-30 w-full min-h-[820px] lg:min-h-[900px] bg-[#115334] overflow-hidden select-none flex items-stretch"
         style={{ fontFamily: "'Instrument Sans', sans-serif" }}
       >
-        {/* Background Video with Overlay */}
-        <div className="absolute inset-0 z-0 w-full h-full overflow-hidden">
+        {/* ==================== FULL-BLEED BACKGROUND VIDEO & OVERLAY ==================== */}
+        <div className="absolute inset-0 z-0 w-full h-full pointer-events-none">
           <video
-            src={RESOURCES.donationVideo}
-            muted
-            loop
-            playsInline
+            src={RESOURCES.backgroundVideo}
             autoPlay
-            className="w-full h-full object-cover"
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover object-center scale-[1.02]"
           />
+          {/* Warm dark overlay matching the reference atmospheric contrast */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(0deg, rgba(1, 13, 8, 0.72) 0%, rgba(1, 13, 8, 0.45) 100%)',
+                'linear-gradient(90deg, rgba(1, 13, 8, 0.52) 0%, rgba(1, 13, 8, 0.36) 45%, rgba(1, 13, 8, 0.56) 100%)',
             }}
           />
         </div>
 
-        {/* ==================== Top section: Slogan + Typing + Animated Stats ==================== */}
-        <div className="relative z-20 flex flex-col items-start gap-8 px-4 sm:px-6 lg:px-10 xl:px-[clamp(40px,8vw,128px)]">
-          <div className="flex flex-col items-start gap-[16px] lg:gap-[20px] max-w-[930px]">
-            {/* Campaign Label */}
-            <div className="box-border flex flex-row items-center py-[4px] pr-[14px] pl-[10px] gap-[10px] h-[31px] bg-[#F8F5EC]/[0.04] border border-[#F8F5EC]/[0.04] rounded-[6px]">
-              <div className="relative w-[20px] h-[20px] flex items-center justify-center shrink-0">
-                <svg
-                  width="18"
-                  height="20"
-                  viewBox="0 0 28 31"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-[17.29px] h-[19.02px]"
-                >
-                  <path
-                    d="M14.1 1.2C12.3 1.2 10.9 2.6 10.9 4.4C10.9 5.1 11.1 5.7 11.5 6.2C9.8 5.4 7.7 5.9 6.8 7.5C5.9 9.1 6.5 11.1 8.2 12.0C8.8 12.3 9.5 12.4 10.2 12.3C9.1 13.7 9.4 15.7 10.8 16.8C11.8 17.6 13.1 17.7 14.1 17.2C15.1 17.7 16.4 17.6 17.4 16.8C18.8 15.7 19.1 13.7 18.0 12.3C18.7 12.4 19.4 12.3 20.0 12.0C21.7 11.1 22.3 9.1 21.4 7.5C20.5 5.9 18.4 5.4 16.7 6.2C17.1 5.7 17.3 5.1 17.3 4.4C17.3 2.6 15.9 1.2 14.1 1.2ZM14.1 8.2C15.3 8.2 16.3 9.2 16.3 10.4C16.3 11.6 15.3 12.6 14.1 12.6C12.9 12.6 11.9 11.6 11.9 10.4C11.9 9.2 12.9 8.2 14.1 8.2Z"
-                    fill="#F8F5EC"
-                  />
-                  <path
-                    d="M2.6 11.0C2.2 13.8 3.1 17.3 5.4 20.1C7.1 22.1 9.4 23.7 11.9 25.2L12.7 23.1C10.7 21.7 8.9 20.2 7.6 18.4C6.5 16.9 6.0 15.2 6.1 13.5C7.1 14.6 8.5 15.5 10.1 16.1L10.8 14.2C8.6 13.3 6.8 11.8 5.4 10.1C4.4 8.9 2.9 9.3 2.6 11.0Z"
-                    fill="#F8F5EC"
-                  />
-                  <path
-                    d="M25.6 11.0C26.0 13.8 25.1 17.3 22.8 20.1C21.1 22.1 18.8 23.7 16.3 25.2L15.5 23.1C17.5 21.7 19.3 20.2 20.6 18.4C21.7 16.9 22.2 15.2 22.1 13.5C21.1 14.6 19.7 15.5 18.1 16.1L17.4 14.2C19.6 13.3 21.4 11.8 22.8 10.1C23.8 8.9 25.3 9.3 25.6 11.0Z"
-                    fill="#F8F5EC"
-                  />
-                  <rect
-                    x="4.5"
-                    y="27.4"
-                    width="7.3"
-                    height="2.2"
-                    rx="1.1"
-                    transform="rotate(-8 4.5 27.4)"
-                    fill="#F8F5EC"
-                  />
-                  <rect
-                    x="16.5"
-                    y="26.4"
-                    width="7.3"
-                    height="2.2"
-                    rx="1.1"
-                    transform="rotate(8 16.5 26.4)"
-                    fill="#F8F5EC"
-                  />
-                </svg>
-              </div>
-              <span
-                className="text-[16px] leading-[1.3] font-medium text-center text-[#F8F5EC] whitespace-nowrap"
-                style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-              >
-                {t('donation.label')}
-              </span>
-            </div>
-
-            {/* Typing Headline */}
+        {/* ==================== INNER CONTAINER (90PX DESKTOP PADDING) ==================== */}
+        <div className="relative z-10 w-full flex flex-col lg:flex-row justify-between items-start lg:items-end px-5 sm:px-8 md:px-12 lg:px-[90px] py-14 sm:py-16 lg:py-[68px] gap-12 lg:gap-10">
+          {/* ==================== BOTTOM-LEFT HEADLINE ==================== */}
+          <motion.div
+            initial={{ opacity: 0, y: 40, filter: 'blur(6px)' }}
+            animate={
+              isInView
+                ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                : { opacity: 0, y: 40, filter: 'blur(6px)' }
+            }
+            transition={{
+              duration: 0.75,
+              delay: 0.08,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="flex flex-col items-start lg:pb-2"
+          >
             <h2
-              className="w-full text-[38px] sm:text-[46px] md:text-[54px] lg:text-[clamp(44px,4.5vw,72px)] leading-[1] font-bold text-[#F8F5EC] flex items-start"
+              className="text-[44px] sm:text-[56px] md:text-[62px] lg:text-[clamp(56px,4.5vw,72px)] leading-[0.98] tracking-[-0.03em] font-bold text-[#F9F4EC] drop-shadow-[0_4px_24px_rgba(1,13,8,0.35)]"
               style={{ fontFamily: "'Averia Serif Libre', serif" }}
             >
-              <TypingText
-                text={`${t('donation.headline.1')} ${t('donation.headline.2')}`}
-                isTyping={revealStage >= 1}
+              <WaveLetterText
+                lines={[t('donation.headline.1'), t('donation.headline.2')]}
                 baseDelay={0.06}
-                charSpeed={0.018}
+                charStagger={0.028}
               />
             </h2>
+          </motion.div>
 
-            {/* Animated Stats */}
-            <div className="hidden md:flex flex-row items-start gap-8 lg:gap-[clamp(40px,4vw,80px)] mt-2">
-              {DONATION_STAT_IDS.map((id, i) => (
-                <AnimatedStatistic
-                  key={id}
-                  id={id}
-                  amount={stats[i]?.amount ?? ''}
-                  label={stats[i]?.label ?? ''}
-                  active={revealStage >= 2}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ==================== Donation Content Area ==================== */}
-        <div className="relative z-20 flex flex-col md:flex-row items-start md:items-start gap-8 lg:gap-12 mt-10 px-4 sm:px-6 lg:px-10 xl:px-[clamp(40px,8vw,128px)]">
-          {/* Left: Donation Plans (Stacked Cards) */}
-          <div className="flex flex-col items-start gap-[16px] w-full md:w-[clamp(280px,30vw,400px)]">
-            {/* Plan Selection Header */}
-            <div className="flex flex-col items-start gap-[6px]">
-              <span
-                className="text-[16px] font-bold text-[#F8F5EC] leading-[1.2]"
+          {/* ==================== RIGHT DONATION FORM CARD ==================== */}
+          <motion.form
+            onSubmit={handleCheckout}
+            initial={{ opacity: 0, y: 44, filter: 'blur(8px)' }}
+            animate={
+              isInView
+                ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                : { opacity: 0, y: 44, filter: 'blur(8px)' }
+            }
+            transition={{
+              duration: 0.8,
+              delay: 0.16,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(249, 244, 236, 0.05) 42%, rgba(249, 244, 236, 0.02) 68%, rgba(255, 255, 255, 0.14) 100%)',
+              backdropFilter: 'blur(5px) saturate(165%) brightness(1.04)',
+              WebkitBackdropFilter:
+                'blur(5px) saturate(165%) brightness(1.04)',
+              boxShadow:
+                '0 24px 56px rgba(1, 13, 8, 0.36), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65), inset 0 -1px 1.5px rgba(255, 255, 255, 0.28), inset 1px 0 1.5px rgba(255, 255, 255, 0.35), inset 0 0 28px rgba(249, 244, 236, 0.07)',
+            }}
+            className="w-full lg:w-[clamp(500px,43.5vw,696px)] rounded-[20px] border border-white/45 p-6 sm:p-8 lg:p-[42px] flex flex-col justify-between gap-7 lg:gap-[32px]"
+          >
+            {/* ---------- 1. CHOOSE A DONATION PLAN ---------- */}
+            <div className="flex flex-col items-start w-full">
+              <h3
+                className="text-[19px] sm:text-[21px] leading-[1.3] tracking-[-0.02em] font-normal text-[#F9F4EC] mb-[16px]"
                 style={{ fontFamily: "'Instrument Sans', sans-serif" }}
               >
                 {t('donation.plan.label')}
-              </span>
-            </div>
+              </h3>
 
-            {/* Plans */}
-            <div className="flex flex-col gap-[16px] w-full">
-              {DONATION_PLANS.map((plan) => (
-                <PlanCard
-                  key={plan.id}
-                  plan={plan}
-                  isSelected={selectedPlanId === plan.id}
-                  onSelect={() => {
-                    setSelectedPlanId(plan.id);
-                    setCustomAmountEnabled(false);
-                    setCustomAmount('');
+              {/* 3 Tier Option Cards */}
+              <div className="flex flex-col gap-[14px] w-full">
+                {plans.map((plan) => {
+                  const isSelected = !isCustomOpen && selectedPlanId === plan.id;
+
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      onClick={() => handleSelectPlan(plan.id)}
+                      className={`group w-full min-h-[82px] sm:min-h-[88px] rounded-[12px] px-5 sm:px-7 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6 text-left transition-all duration-300 cursor-pointer border ${
+                        isSelected
+                          ? 'bg-[#115334] border-[#F9F4EC]/45 shadow-[0_10px_28px_rgba(1,13,8,0.3)]'
+                          : 'bg-[#FDFBF2] border-[#115334]/15 hover:border-[#115334]/40'
+                      }`}
+                    >
+                      {/* Left: Radio Indicator + Price Amount */}
+                      <div className="flex flex-row items-center gap-4 shrink-0 min-w-[140px]">
+                        <span
+                          className={`w-[22px] h-[22px] rounded-full shrink-0 transition-all duration-200 ${
+                            isSelected
+                              ? 'border-[6px] border-[#F9F4EC] bg-[#115334]'
+                              : 'border-[1.8px] border-[#115334] bg-transparent group-hover:border-[#115334]'
+                          }`}
+                        />
+                        <span
+                          className={`text-[32px] sm:text-[38px] leading-[1] tracking-[-0.03em] font-normal transition-colors duration-200 ${
+                            isSelected ? 'text-[#F9F4EC]' : 'text-[#115334]'
+                          }`}
+                          style={{ fontFamily: "'Averia Serif Libre', serif" }}
+                        >
+                          {plan.label}
+                        </span>
+                      </div>
+
+                      {/* Right: Niche NGO Impact Description */}
+                      <p
+                        className={`w-full sm:max-w-[330px] text-[14px] sm:text-[15px] leading-[1.4] tracking-[-0.02em] font-normal transition-colors duration-200 ${
+                          isSelected
+                            ? 'text-[#F9F4EC]/90'
+                            : 'text-[#115334]/80'
+                        }`}
+                        style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+                      >
+                        {plan.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Custom Donation Option Toggle & Input */}
+              <div className="w-full flex flex-col items-end mt-[14px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCustomOpen((prev) => !prev);
+                    setIsSubmitted(false);
                   }}
-                />
-              ))}
+                  className="text-[14px] sm:text-[15px] leading-[1.3] tracking-[-0.02em] text-[#F9F4EC]/90 hover:text-[#F9F4EC] underline underline-offset-4 cursor-pointer transition-colors"
+                  style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+                >
+                  {t('donation.customToggle')}
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isCustomOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                      animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
+                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="w-full overflow-hidden"
+                    >
+                      <div className="w-full rounded-[12px] bg-[#115334] border border-[#F9F4EC]/45 px-5 py-3.5 flex items-center justify-between gap-4">
+                        <label
+                          htmlFor="custom-donation-input"
+                          className="text-[15px] text-[#F9F4EC]/90 font-medium whitespace-nowrap"
+                        >
+                          {t('donation.customLabel')}
+                        </label>
+                        <div className="flex items-center gap-2 bg-[#FDFBF2] rounded-[8px] px-3 py-1.5 w-full max-w-[200px]">
+                          <span
+                            className="text-[22px] text-[#115334]"
+                            style={{
+                              fontFamily: "'Averia Serif Libre', serif",
+                            }}
+                          >
+                            {t('donation.currency')}
+                          </span>
+                          <input
+                            id="custom-donation-input"
+                            type="number"
+                            min="1"
+                            placeholder="150"
+                            value={customAmount}
+                            onChange={(e) => {
+                              setCustomAmount(e.target.value);
+                              setIsSubmitted(false);
+                            }}
+                            className="w-full bg-transparent text-[20px] text-[#115334] focus:outline-none"
+                            style={{
+                              fontFamily: "'Averia Serif Libre', serif",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
-            {/* Custom Amount Toggle */}
-            <label className="flex items-center gap-[10px] cursor-pointer mt-2">
-              <input
-                type="checkbox"
-                checked={customAmountEnabled}
-                onChange={(e) => {
-                  setCustomAmountEnabled(e.target.checked);
-                  if (e.target.checked) setSelectedPlanId(null);
-                }}
-                className="accent-[#FE3F63] w-[16px] h-[16px]"
-              />
-              <span
-                className="text-[14px] text-[#F8F5EC]/90"
+            {/* ---------- 2. CHOOSE A DONATION FREQUENCY ---------- */}
+            <div className="flex flex-col items-start w-full">
+              <h3
+                className="text-[19px] sm:text-[21px] leading-[1.3] tracking-[-0.02em] font-normal text-[#F9F4EC] mb-[16px]"
                 style={{ fontFamily: "'Instrument Sans', sans-serif" }}
               >
-                {t('donation.customToggle')}
-              </span>
-            </label>
+                {t('donation.frequency.label')}
+              </h3>
 
-            {customAmountEnabled && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="overflow-hidden"
-              >
-                <div className="flex items-center gap-[8px] mt-2">
+              <div className="w-full h-[64px] sm:h-[68px] rounded-[12px] overflow-hidden border border-[#F9F4EC]/40 grid grid-cols-2">
+                {/* Monthly Option */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFrequency('monthly');
+                    setIsSubmitted(false);
+                  }}
+                  className={`flex flex-row items-center justify-center gap-3.5 h-full px-4 transition-all duration-200 cursor-pointer ${
+                    frequency === 'monthly'
+                      ? 'bg-[#115334] text-[#F9F4EC]'
+                      : 'bg-[#FDFBF2] text-[#115334] hover:bg-[#F9F4EC]'
+                  }`}
+                >
                   <span
-                    className="text-[14px] text-[#F8F5EC]/90"
+                    className={`w-[22px] h-[22px] rounded-full shrink-0 transition-all duration-200 ${
+                      frequency === 'monthly'
+                        ? 'border-[6px] border-[#F9F4EC] bg-[#115334]'
+                        : 'border-[1.8px] border-[#115334] bg-transparent'
+                    }`}
+                  />
+                  <span
+                    className="text-[15px] sm:text-[16px] leading-[1.3] tracking-[-0.02em] font-normal"
                     style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                   >
-                    {t('donation.customLabel')}
+                    {t('donation.monthly')}
                   </span>
-                  <div className="relative w-full">
-                    <span
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-[#F8F5EC]/60"
-                      style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                    >
-                      €
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={customAmount}
-                      onChange={(e) => setCustomAmount(e.target.value)}
-                      placeholder="50"
-                      className="w-full bg-[#F8F5EC]/10 border border-[#F8F5EC]/20 rounded-[10px] pl-8 pr-3 py-3 text-[14px] text-[#F8F5EC] placeholder-[#F8F5EC]/50 focus:outline-none focus:border-[#FE3F63] transition-colors"
-                      style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </div>
+                </button>
 
-          {/* Right: Donation Form */}
-          <div className="flex flex-col items-start gap-[20px] w-full md:w-[clamp(280px,30vw,400px)]">
-            <div className="w-full p-[24px] bg-[#F8F5EC] rounded-[18px] shadow-[0_20px_45px_rgba(1,13,8,0.22)] flex flex-col gap-[16px]">
-              {isCompleted ? (
-                <div className="flex flex-col items-center gap-[12px] text-center py-8">
-                  <motion.div
-                    initial={{ scale: 0, rotate: -20 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 200, damping: 12 }}
-                    className="w-16 h-16 rounded-full bg-[#105235] flex items-center justify-center"
+                {/* One Time Option */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFrequency('one-time');
+                    setIsSubmitted(false);
+                  }}
+                  className={`flex flex-row items-center justify-center gap-3.5 h-full px-4 transition-all duration-200 cursor-pointer ${
+                    frequency === 'one-time'
+                      ? 'bg-[#115334] text-[#F9F4EC]'
+                      : 'bg-[#FDFBF2] text-[#115334] hover:bg-[#F9F4EC]'
+                  }`}
+                >
+                  <span
+                    className={`w-[22px] h-[22px] rounded-full shrink-0 transition-all duration-200 ${
+                      frequency === 'one-time'
+                        ? 'border-[6px] border-[#F9F4EC] bg-[#115334]'
+                        : 'border-[1.8px] border-[#115334] bg-transparent'
+                    }`}
+                  />
+                  <span
+                    className="text-[15px] sm:text-[16px] leading-[1.3] tracking-[-0.02em] font-normal"
+                    style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                   >
-                    <svg
-                      width="32"
-                      height="32"
-                      viewBox="0 0 32 32"
+                    {t('donation.oneTime')}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* ---------- 3. CHECKOUT ACTION ROW ---------- */}
+            <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-1">
+              <div className="min-h-[24px]">
+                <AnimatePresence mode="wait">
+                  {isSubmitted && (
+                    <motion.p
+                      key="pledge-confirm"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      className="text-[14px] sm:text-[15px] text-[#F9F4EC] font-medium"
+                    >
+                      {t<string>('donation.thanksPrefix')} {finalAmount}{' '}
+                      {t<string>(
+                        frequency === 'monthly'
+                          ? 'donation.thanksMonthly'
+                          : 'donation.thanksOneTime',
+                      )}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <button
+                type="submit"
+                onMouseEnter={() => setCheckoutHoverTick((t) => t + 1)}
+                className="group w-full sm:w-[242px] sm:ml-auto flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[22px] gap-[14px] h-[52px] bg-[#F9F4EC] rounded-[12px] cursor-pointer transition-all duration-300 hover:bg-[#FDFBF2] hover:shadow-lg active:scale-[0.98] shrink-0"
+              >
+                <span
+                  className="relative overflow-hidden py-0.5 text-[22px] leading-[1] tracking-[-0.03em] font-normal text-[#115334] whitespace-nowrap flex items-center"
+                  style={{ fontFamily: "'Averia Serif Libre', serif" }}
+                >
+                  <motion.span
+                    key={checkoutHoverTick}
+                    initial={
+                      checkoutHoverTick > 0
+                        ? { y: '-105%', opacity: 0.3 }
+                        : false
+                    }
+                    animate={{ y: '0%', opacity: 1 }}
+                    transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                    className="inline-block will-change-transform"
+                  >
+                    {t('donation.checkout')}
+                  </motion.span>
+                  {checkoutHoverTick > 0 && (
+                    <motion.span
+                      key={`out-${checkoutHoverTick}`}
+                      initial={{ y: '0%', opacity: 1 }}
+                      animate={{ y: '105%', opacity: 0 }}
+                      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 inline-block py-0.5 will-change-transform"
+                    >
+                      {t('donation.checkout')}
+                    </motion.span>
+                  )}
+                </span>
+
+                <span className="relative overflow-hidden flex flex-row items-center justify-center px-[16px] py-[12px] w-[52px] h-[44px] bg-[#115334] rounded-[10px] shrink-0">
+                  <motion.svg
+                    key={checkoutHoverTick}
+                    initial={
+                      checkoutHoverTick > 0
+                        ? { x: '-115%', opacity: 0.3 }
+                        : false
+                    }
+                    animate={{ x: '0%', opacity: 1 }}
+                    transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-[20px] h-[20px] shrink-0 will-change-transform"
+                  >
+                    <path
+                      d="M4.167 10H15.833M15.833 10L10.833 5M15.833 10L10.833 15"
+                      stroke="#F9F4EC"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </motion.svg>
+                  {checkoutHoverTick > 0 && (
+                    <motion.svg
+                      key={`out-icon-${checkoutHoverTick}`}
+                      initial={{ x: '0%', opacity: 1 }}
+                      animate={{ x: '115%', opacity: 0 }}
+                      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                      aria-hidden="true"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 20 20"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"
+                      className="pointer-events-none absolute w-[20px] h-[20px] shrink-0 will-change-transform"
                     >
                       <path
-                        d="M6 16l8 8 12-14"
-                        stroke="#F8F5EC"
-                        strokeWidth="3"
+                        d="M4.167 10H15.833M15.833 10L10.833 5M15.833 10L10.833 15"
+                        stroke="#F9F4EC"
+                        strokeWidth="2.2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
-                    </svg>
-                  </motion.div>
-                  <div className="flex flex-col items-center gap-[6px]">
-                    <span
-                      className="text-[20px] font-bold text-[#105235]"
-                      style={{ fontFamily: "'Averia Serif Libre', serif" }}
-                    >
-                      {t('donation.thanksTitle')}
-                    </span>
-                    <span
-                      className="text-[14px] text-[#105235]/80"
-                      style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                    >
-                      {t('donation.thanksPrefix')} {finalAmount} €{' '}
-                      {frequency === 'monthly'
-                        ? t('donation.thanksMonthly')
-                        : t('donation.thanksOneTime')}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="mt-2 px-6 py-3 bg-[#105235] text-[#F8F5EC] rounded-[10px] text-[14px] font-medium hover:bg-[#105235]/90 transition-colors"
-                    style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                  >
-                    {t('donation.again')}
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* Frequency Toggle */}
-                  <div className="flex flex-col gap-[8px]">
-                    <span
-                      className="text-[13px] font-medium text-[#105235]/80 uppercase tracking-[0.08em]"
-                      style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                    >
-                      {t('donation.frequency.label')}
-                    </span>
-                    <div className="flex p-[4px] bg-[#FDFAF3] rounded-[10px] gap-[4px]">
-                      <button
-                        type="button"
-                        onClick={() => setFrequency('monthly')}
-                        className={`px-4 py-2 rounded-[7px] text-[13px] font-medium transition-all ${
-                          frequency === 'monthly'
-                            ? 'bg-[#105235] text-[#F8F5EC]'
-                            : 'text-[#105235]/70 hover:bg-[#F8F5EC]/60'
-                        }`}
-                        style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                      >
-                        {t('donation.monthly')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFrequency('oneTime')}
-                        className={`px-4 py-2 rounded-[7px] text-[13px] font-medium transition-all ${
-                          frequency === 'oneTime'
-                            ? 'bg-[#105235] text-[#F8F5EC]'
-                            : 'text-[#105235]/70 hover:bg-[#F8F5EC]/60'
-                        }`}
-                        style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                      >
-                        {t('donation.oneTime')}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Donation Summary */}
-                  <div className="flex items-center justify-between bg-[#FDFAF3] rounded-[12px] p-4">
-                    <div className="flex flex-col gap-[2px]">
-                      <span
-                        className="text-[11px] uppercase tracking-[0.08em] text-[#105235]/60"
-                        style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                      >
-                        {t('donation.amountLabel')}
-                      </span>
-                      <span
-                        className="text-[11px] text-[#105235]/70"
-                        style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                      >
-                        {frequency === 'monthly'
-                          ? t('donation.monthly')
-                          : t('donation.oneTime')}
-                      </span>
-                    </div>
-                    <span
-                      className="text-[28px] font-bold text-[#105235]"
-                      style={{ fontFamily: "'Averia Serif Libre', serif" }}
-                    >
-                      {finalAmount > 0 ? `${finalAmount} €` : '— €'}
-                    </span>
-                  </div>
-
-                  {formError && (
-                    <div className="text-[12px] text-[#B91C1C] bg-[#FEE2E2]/60 rounded-[8px] px-3 py-2">
-                      {formError}
-                    </div>
+                    </motion.svg>
                   )}
-
-                  {/* Submit Button */}
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    disabled={isSubmitting || finalAmount <= 0}
-                    className="w-full py-3.5 bg-[#105235] text-[#F8F5EC] rounded-[10px] text-[15px] font-medium transition-all hover:bg-[#105235]/90 disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                  >
-                    {t('donation.checkout')} {finalAmount > 0 ? `${finalAmount} €` : ''}
-                  </button>
-
-                  <p
-                    className="text-[11px] text-[#105235]/60 text-center"
-                    style={{ fontFamily: "'Instrument Sans', sans-serif" }}
-                  >
-                    {t('donation.secureNote')}
-                  </p>
-                </>
-              )}
+                </span>
+              </button>
             </div>
-          </div>
+          </motion.form>
         </div>
       </section>
     </>

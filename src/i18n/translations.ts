@@ -229,7 +229,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
 
 
     'donation.headline.1': 'Nous pouvons',
-    'donation.headline.2': 'sauver des avenirs',
+    'donation.headline.2': 'sauver le futur',
     'donation.plan.label': 'Choisissez un plan de don',
     'donation.plan.1.label': '20 €',
     'donation.plan.1.description':
@@ -240,8 +240,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'donation.plan.3.label': '100 €',
     'donation.plan.3.description':
       'Finance des cliniques mobiles, une aide médicale d’urgence et des soins maternels pour une famille rurale.',
-    'donation.customToggle': 'Saisir un montant de don personnalisé',
-    'donation.customLabel': 'Montant personnalisé',
+    'donation.customToggle': 'Saisir une option de don personnalisée',
+    'donation.customLabel': 'Montant personnalisé (€):',
+    'donation.currency': '€',
     'donation.frequency.label': 'Choisissez la fréquence du don',
     'donation.monthly': 'Mensuel',
     'donation.oneTime': 'Unique',
@@ -642,7 +643,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.alt.portrait': 'Portrait of a committed volunteer',
 
     'donation.headline.1': 'We can',
-    'donation.headline.2': 'save futures',
+    'donation.headline.2': 'Save the Future',
     'donation.plan.label': 'Choose a donation plan',
     'donation.plan.1.label': '€20',
     'donation.plan.1.description':
@@ -653,8 +654,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'donation.plan.3.label': '€100',
     'donation.plan.3.description':
       'Funds mobile healthcare clinics, emergency medical aid and maternal care for a rural family.',
-    'donation.customToggle': 'Enter a custom donation amount',
-    'donation.customLabel': 'Custom amount',
+    'donation.customToggle': 'Enter a custom donation option',
+    'donation.customLabel': 'Custom amount (€):',
+    'donation.currency': '€',
     'donation.frequency.label': 'Choose a donation frequency',
     'donation.monthly': 'Monthly',
     'donation.oneTime': 'One time',
@@ -1057,7 +1059,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.alt.portrait': 'Porträt eines engagierten Ehrenamtlichen',
 
     'donation.headline.1': 'Wir können',
-    'donation.headline.2': 'Zukünfte retten',
+    'donation.headline.2': 'die Zukunft retten',
     'donation.plan.label': 'Ein Spendenplan wählen',
     'donation.plan.1.label': '20 €',
     'donation.plan.1.description':
@@ -1068,8 +1070,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'donation.plan.3.label': '100 €',
     'donation.plan.3.description':
       'Finanziert mobile Gesundheitskliniken, medizinische Nothilfe und Mutterversorgung für eine ländliche Familie.',
-    'donation.customToggle': 'Ein individuellen Spendenbetrag eingeben',
-    'donation.customLabel': 'Individueller Betrag',
+    'donation.customToggle': 'Eine eigene Spendenoption eingeben',
+    'donation.customLabel': 'Eigener Betrag (€):',
+    'donation.currency': '€',
     'donation.frequency.label': 'Spendenhäufigkeit wählen',
     'donation.monthly': 'Monatlich',
     'donation.oneTime': 'Einmalig',
@@ -1470,7 +1473,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.alt.portrait': 'Retrato de un voluntario comprometido',
 
     'donation.headline.1': 'Podemos',
-    'donation.headline.2': 'salvar futuros',
+    'donation.headline.2': 'salvar el futuro',
     'donation.plan.label': 'Elige un plan de donación',
     'donation.plan.1.label': '20 €',
     'donation.plan.1.description':
@@ -1481,8 +1484,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'donation.plan.3.label': '100 €',
     'donation.plan.3.description':
       'Financia clínicas móviles, ayuda médica de urgencia y atención materna para una familia rural.',
-    'donation.customToggle': 'Introduce una cantidad de donación personalizada',
-    'donation.customLabel': 'Cantidad personalizada',
+    'donation.customToggle': 'Ingresar una opción de donación personalizada',
+    'donation.customLabel': 'Monto personalizado (€):',
+    'donation.currency': '€',
     'donation.frequency.label': 'Elige la frecuencia de la donación',
     'donation.monthly': 'Mensual',
     'donation.oneTime': 'Única',
