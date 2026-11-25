@@ -46,14 +46,20 @@ export default function Login() {
 
   return (
     <div className="min-h-screen w-full flex bg-[#F9F4EC]">
-      {/* ===== Panneau marque (gauche) ===== */}
-      <div className="hidden lg:flex lg:w-[46%] lg:flex-col justify-between p-12 xl:p-16 bg-[#115334] text-[#F9F4EC] relative overflow-hidden">
-        {/* Décor gradient */}
+      {/* ===== Panneau marque (gauche) : image de fond + overlay vert ===== */}
+      <div className="hidden lg:flex lg:w-[46%] lg:flex-col justify-between p-12 xl:p-16 text-[#F9F4EC] relative overflow-hidden">
+        {/* Image de fond (illustration NGO) */}
+        <img
+          src="/images/login-panel.jpg"
+          alt={t('auth.heroTitle')}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        {/* Overlay vert pour la lisibilité et l'harmonie de la palette */}
         <div
-          className="absolute inset-0 opacity-30"
+          className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 20% 20%, rgba(250,78,43,0.35) 0%, transparent 45%), radial-gradient(circle at 80% 70%, rgba(249,244,236,0.18) 0%, transparent 40%)',
+              'linear-gradient(150deg, rgba(6,34,21,0.94) 0%, rgba(17,83,52,0.80) 55%, rgba(6,34,21,0.94) 100%)',
           }}
         />
         <div className="relative z-10">
