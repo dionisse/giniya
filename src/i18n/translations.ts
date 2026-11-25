@@ -274,8 +274,8 @@ export const translations: Record<Lang, Record<string, string | { amount: string
 
 
     'cta.label': 'Passons à l’action',
-    'cta.headline.1': 'Rejoignez une',
-    'cta.headline.2': 'cause qui a du sens',
+    'cta.headline.1': 'Faites partie de quelque chose',
+    'cta.headline.2': 'qui a du sens',
     'cta.card.1.line1': 'Rejoignez-nous en tant',
     'cta.card.1.line2': 'que bénévole',
     'cta.card.1.description':
@@ -689,8 +689,8 @@ export const translations: Record<Lang, Record<string, string | { amount: string
 
 
     'cta.label': 'Take action',
-    'cta.headline.1': 'Join a',
-    'cta.headline.2': 'cause that matters',
+    'cta.headline.1': 'Be Part of Something',
+    'cta.headline.2': 'Meaningful',
     'cta.card.1.line1': 'Join us as a',
     'cta.card.1.line2': 'volunteer',
     'cta.card.1.description':
@@ -1104,8 +1104,8 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'donation.error.submit': 'Ein Fehler ist aufgetreten: ',
 
     'cta.label': 'Handlen wir',
-    'cta.headline.1': 'Sei Teil einer',
-    'cta.headline.2': 'Sache mit Sinn',
+    'cta.headline.1': 'Seien Sie Teil von etwas',
+    'cta.headline.2': 'Sinnvollem',
     'cta.card.1.line1': 'Werden Sie',
     'cta.card.1.line2': 'Freiwilliger',
     'cta.card.1.description':
@@ -1518,8 +1518,8 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'donation.error.submit': 'Se ha producido un error: ',
 
     'cta.label': 'Pasemos a la acción',
-    'cta.headline.1': 'Únete a una',
-    'cta.headline.2': 'causa con sentido',
+    'cta.headline.1': 'Forma parte de algo',
+    'cta.headline.2': 'con sentido',
     'cta.card.1.line1': 'Únete como',
     'cta.card.1.line2': 'voluntario',
     'cta.card.1.description':
