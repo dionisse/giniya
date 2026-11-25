@@ -478,7 +478,7 @@ export default function Joinus() {
             }}
           >
             <a
-              href="#join-volunteer"
+              href="/connexion"
               onMouseEnter={() => setVolunteerHoverTick((t) => t + 1)}
               className="group flex flex-row justify-center items-center py-[4px] pr-[4px] pl-[16px] gap-[14px] w-[264px] h-[52px] bg-[#115334] rounded-[12px] transition-all duration-300 hover:bg-[#0d4326] hover:shadow-lg active:scale-[0.98]"
             >

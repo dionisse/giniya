@@ -35,7 +35,7 @@ const CTA_CARDS: {
     headlineLinesKeys: ['cta.card.1.line1', 'cta.card.1.line2'],
     descriptionKey: 'cta.card.1.description',
     buttonTextKey: 'cta.card.1.button',
-    href: '#join-us',
+    href: '/connexion',
   },
   {
     id: 'cta-donation',

@@ -92,7 +92,7 @@ const RIGHT_NAV_LINKS = [
   { labelKey: 'footer.nav.stories', href: '#testimonials' },
   { labelKey: 'footer.nav.volunteer', href: '#join-us' },
   { labelKey: 'footer.nav.donate', href: '#donate' },
-  { labelKey: 'footer.nav.faqs', href: '#faqs' },
+  { labelKey: 'footer.nav.adminSpace', href: '/connexion' },
 ];
 
 /**

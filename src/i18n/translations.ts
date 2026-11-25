@@ -41,7 +41,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'hero.donorCount': 'Accompagnés par plus de 500 donateur·rice·s (4,9/5)',
     'hero.donorAlt': 'Donateur',
     'hero.ctaDonate': 'Faire un don',
-    'hero.ctaVolunteer': 'Devenir bénévole',
+    'hero.ctaVolunteer': 'Votre espace',
 
     'modal.donateTitle': 'Soutenir les actions d’Amour Solidarité Mondial',
     'modal.donateSubtitle':
@@ -225,7 +225,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.headline.2': 'des avenirs plus lumineux que nous avons aidé à créer',
     'joinus.subtitle.1': 'Explorez notre galerie d’histoires vraies du changement,',
     'joinus.subtitle.2': 'de l’aide d’urgence à l’éducation, l’eau potable et des communautés plus solides.',
-    'joinus.cta': 'Devenir bénévole',
+    'joinus.cta': 'Votre espace',
     'joinus.alt.portrait': 'Portrait d’un bénévole engagé',
 
 
@@ -287,7 +287,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.1.line2': 'que bénévole',
     'cta.card.1.description':
       'Rejoignez notre communauté engagée et offrez votre temps pour un impact concret.',
-    'cta.card.1.button': 'Devenir bénévole',
+    'cta.card.1.button': 'Votre espace',
 
     'cta.card.2.line1': 'Faites un don et',
     'cta.card.2.line2': 'transformez des vies',
@@ -316,7 +316,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'footer.nav.stories': 'Témoignages',
     'footer.nav.volunteer': 'Bénévolat',
     'footer.nav.donate': 'Don',
-    'footer.nav.faqs': 'FAQ',
+    'footer.nav.adminSpace': 'Espace Admin',
     'footer.copyright': '© 2026 Amour Solidarité Mondial. Tous droits réservés.',
     'footer.alt.1': 'Bénévole intervenant sur le terrain',
     'footer.alt.2': 'Deux enfants souriants se tenant par les bras',
@@ -463,7 +463,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'hero.donorCount': 'Supported by 500+ donors (4.9/5)',
     'hero.donorAlt': 'Donor',
     'hero.ctaDonate': 'Donate',
-    'hero.ctaVolunteer': 'Become a volunteer',
+    'hero.ctaVolunteer': 'Your space',
 
     'modal.donateTitle': 'Support Amour Solidarité Mondial’s actions',
     'modal.donateSubtitle':
@@ -646,7 +646,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.headline.2': 'Futures We’ve Helped Create',
     'joinus.subtitle.1': 'Explore our gallery showcasing real stories of change,',
     'joinus.subtitle.2': 'from emergency relief to education, clean water, and stronger communities!',
-    'joinus.cta': 'Join as a Volunteer',
+    'joinus.cta': 'Your space',
 
     'joinus.alt.portrait': 'Portrait of a committed volunteer',
 
@@ -709,7 +709,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.1.line2': 'volunteer',
     'cta.card.1.description':
       'Become part of our engaged community and dedicate your time to a concrete impact.',
-    'cta.card.1.button': 'Become a volunteer',
+    'cta.card.1.button': 'Your space',
     'cta.card.2.line1': 'Make a donation and',
     'cta.card.2.line2': 'transform lives',
     'cta.card.2.description':
@@ -738,7 +738,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'footer.nav.stories': 'Success stories',
     'footer.nav.volunteer': 'Volunteer',
     'footer.nav.donate': 'Donate',
-    'footer.nav.faqs': 'FAQs',
+    'footer.nav.adminSpace': 'Admin Space',
     'footer.copyright': '© 2026 Amour Solidarité Mondial. All rights reserved.',
     'footer.alt.1': 'Volunteer working in the field',
     'footer.alt.2': 'Two smiling children embracing',
@@ -884,7 +884,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'hero.donorCount': 'Unterstützt von über 500 Donateuren (4,9/5)',
     'hero.donorAlt': 'Donateur',
     'hero.ctaDonate': 'Spenden',
-    'hero.ctaVolunteer': 'Ehrenamtlich engagiert werden',
+    'hero.ctaVolunteer': 'Ihr Bereich',
 
     'modal.donateTitle': 'Die Aktionen von Amour Solidarité Mondial unterstützen',
     'modal.donateSubtitle':
@@ -1069,7 +1069,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.headline.2': 'eine hellere Zukunft, die wir mitgestaltet haben',
     'joinus.subtitle.1': 'Entdecken Sie unsere Galerie mit echten Geschichten des Wandels,',
     'joinus.subtitle.2': 'von der Nothilfe bis zu Bildung, sauberem Wasser und stärkeren Gemeinschaften!',
-    'joinus.cta': 'Als Ehrenamtlicher beitreten',
+    'joinus.cta': 'Ihr Bereich',
 
     'joinus.alt.portrait': 'Porträt eines engagierten Ehrenamtlichen',
 
@@ -1131,7 +1131,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.1.line2': 'Freiwilliger',
     'cta.card.1.description':
       'Werden Sie Teil unserer engagierten Gemeinde und widmen Sie Ihre Zeit einer konkreten Wirkung.',
-    'cta.card.1.button': 'Ehrenamtlich werden',
+    'cta.card.1.button': 'Ihr Bereich',
     'cta.card.2.line1': 'Schenken Sie und',
     'cta.card.2.line2': 'verändern Sie Leben',
     'cta.card.2.description':
@@ -1160,7 +1160,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'footer.nav.stories': 'Erfolgsgeschichten',
     'footer.nav.volunteer': 'Ehrenamt',
     'footer.nav.donate': 'Spenden',
-    'footer.nav.faqs': 'FAQ',
+    'footer.nav.adminSpace': 'Admin-Bereich',
     'footer.copyright': '© 2026 Amour Solidarité Mondial. Alle Rechte vorbehalten.',
     'footer.alt.1': 'Freiwilliger im Einsatz vor Ort',
     'footer.alt.2': 'Zwei lächelnde Kinder, die sich umarmen',
@@ -1305,7 +1305,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'hero.donorCount': 'Acompañados por más de 500 donantes (4,9/5)',
     'hero.donorAlt': 'Donante',
     'hero.ctaDonate': 'Hacer una donación',
-    'hero.ctaVolunteer': 'Voluntariado',
+    'hero.ctaVolunteer': 'Su espacio',
 
     'modal.donateTitle': 'Apoya las acciones de Amour Solidarité Mondial',
     'modal.donateSubtitle':
@@ -1490,7 +1490,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'joinus.headline.2': 'futuros más brillantes que hemos ayudado a crear',
     'joinus.subtitle.1': 'Descubra nuestra galería con historias reales de cambio,',
     'joinus.subtitle.2': 'desde la ayuda de emergencia hasta la educación, el agua potable y comunidades más fuertes.',
-    'joinus.cta': 'Únete como voluntario',
+    'joinus.cta': 'Su espacio',
 
     'joinus.alt.portrait': 'Retrato de un voluntario comprometido',
 
@@ -1552,7 +1552,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.1.line2': 'voluntario',
     'cta.card.1.description':
       'Forma parte de nuestra comunidad comprometida y dedica tu tiempo a un impacto concreto.',
-    'cta.card.1.button': 'Voluntariado',
+    'cta.card.1.button': 'Su espacio',
     'cta.card.2.line1': 'Haz una donación y',
     'cta.card.2.line2': 'transforma vidas',
     'cta.card.2.description':
@@ -1581,7 +1581,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'footer.nav.stories': 'Historias de éxito',
     'footer.nav.volunteer': 'Voluntariado',
     'footer.nav.donate': 'Donar',
-    'footer.nav.faqs': 'Preguntas frecuentes',
+    'footer.nav.adminSpace': 'Espacio Admin',
     'footer.copyright': '© 2026 Amour Solidarité Mondial. Todos los derechos reservados.',
     'footer.alt.1': 'Voluntario trabajando en el campo',
     'footer.alt.2': 'Dos niños sonrientes abrazándose',
