@@ -177,39 +177,39 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.item.1.role': 'Bénéficiaire',
     'testimonials.item.1.quote':
       '« Être accompagné par cette association m’a redonné de l’espoir. J’ai vu de véritables changements dans les communautés que nous servez. »',
-    'testimonials.item.1.name': 'Amina Diop',
+    'testimonials.item.1.name': 'Rafiq Ahmed',
     'testimonials.item.2.role': 'Étudiant',
     'testimonials.item.2.quote':
       '« Le programme de bourses et de mentorat m’a ouvert des portes que je n’aurais jamais imaginées. Aujourd’hui, je peux rendre à ma communauté. »',
-    'testimonials.item.2.name': 'Kofi Mensah',
+    'testimonials.item.2.name': 'Daniel Okoye',
     'testimonials.item.3.role': 'Donateur',
     'testimonials.item.3.quote':
       '« Voir des enfants entrer dans des classes neuves, le sourire aux lèvres, nous rappelle pourquoi chaque contribution compte. »',
-    'testimonials.item.3.name': 'Sophie Laurent',
+    'testimonials.item.3.name': 'James Miller',
     'testimonials.item.4.role': 'Coordinateur',
     'testimonials.item.4.quote':
       '« Des puits d’eau potable aux dispensaires de santé, notre association donne aux leaders locaux les moyens de bâtir des avenirs résilients. »',
-    'testimonials.item.4.name': 'Chen Wei',
+    'testimonials.item.4.name': 'Samuel',
     'testimonials.item.5.role': 'Bénévole',
     'testimonials.item.5.quote':
       '« Chaque mission sur le terrain renforce notre lien avec les familles que nous accompagnons. Le vrai changement naît quand on écoute et agit ensemble. »',
-    'testimonials.item.5.name': 'Maria Gomez',
+    'testimonials.item.5.name': 'Tariq',
     'testimonials.item.6.role': 'Partenaire',
     'testimonials.item.6.quote':
       '« Ce partenariat nous a permis d’apporter de l’eau potable et des soins de santé dans douze villages isolés cette année. »',
-    'testimonials.item.6.name': 'Ousmane Traoré',
+    'testimonials.item.6.name': 'Elena',
     'testimonials.item.7.role': 'Bénévole',
     'testimonials.item.7.quote':
       '« Travailler aux côtés des communautés locales m’a appris la force réelle de l’action collective et d’une éducation durable. »',
-    'testimonials.item.7.name': 'Anna Schmidt',
+    'testimonials.item.7.name': 'David',
     'testimonials.item.8.role': 'Donateur',
     'testimonials.item.8.quote':
       '« La transparence et l’impact de terrain sont les raisons pour lesquelles je soutiens cette cause. Son engagement auprès des familles démunies est exceptionnel. »',
-    'testimonials.item.8.name': 'David Okafor',
+    'testimonials.item.8.name': 'Marcus Vance',
     'testimonials.item.9.role': 'Donateur',
     'testimonials.item.9.quote':
       '« Soutenir cette association a été l’une des décisions les plus épanouissantes de ma vie. Chaque contribution crée un changement durable. »',
-    'testimonials.item.9.name': 'Lucia Rossi',
+    'testimonials.item.9.name': 'Michal Carter',
     'testimonials.alt.person': 'Portrait de témoin',
     'testimonials.supporters': 'Amina, Kofi, Sophie, Chen, Maria, Ousmane, Anna, David, Lucia et 85 000 soutiens engagés',
     'testimonials.donors': 'Rejoints par des milliers de donateurs et partenaires engagés',
@@ -590,39 +590,39 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.item.1.role': 'Beneficiary',
     'testimonials.item.1.quote':
       '"Being supported by this association has given me hope. I have seen real change in the communities we serve."',
-    'testimonials.item.1.name': 'Amina Diop',
+    'testimonials.item.1.name': 'Rafiq Ahmed',
     'testimonials.item.2.role': 'Student',
     'testimonials.item.2.quote':
       '"The scholarship and mentorship program opened doors I never imagined. Now I can give back to my community."',
-    'testimonials.item.2.name': 'Kofi Mensah',
+    'testimonials.item.2.name': 'Daniel Okoye',
     'testimonials.item.3.role': 'Donor',
     'testimonials.item.3.quote':
       '"Seeing children walk into newly built classrooms with bright smiles reminds us why every contribution matters."',
-    'testimonials.item.3.name': 'Sophie Laurent',
+    'testimonials.item.3.name': 'James Miller',
     'testimonials.item.4.role': 'Coordinator',
     'testimonials.item.4.quote':
       '"From clean water wells to maternal health clinics, our association empowers local leaders to build resilient futures."',
-    'testimonials.item.4.name': 'Chen Wei',
+    'testimonials.item.4.name': 'Samuel',
     'testimonials.item.5.role': 'Volunteer',
     'testimonials.item.5.quote':
       '"Every field mission strengthens our bond with the families we serve. Real change happens when we listen and act together."',
-    'testimonials.item.5.name': 'Maria Gomez',
+    'testimonials.item.5.name': 'Tariq',
     'testimonials.item.6.role': 'Partner',
     'testimonials.item.6.quote':
       '"This partnership brought clean water and healthcare to twelve remote villages this year."',
-    'testimonials.item.6.name': 'Ousmane Traore',
+    'testimonials.item.6.name': 'Elena',
     'testimonials.item.7.role': 'Volunteer',
     'testimonials.item.7.quote':
       '"Working alongside local communities taught me the true power of collective action and lasting education."',
-    'testimonials.item.7.name': 'Anna Schmidt',
+    'testimonials.item.7.name': 'David',
     'testimonials.item.8.role': 'Donor',
     'testimonials.item.8.quote':
       '"Transparency and grassroots impact are why I stand with this cause. Its dedication to underserved families is exceptional."',
-    'testimonials.item.8.name': 'David Okafor',
+    'testimonials.item.8.name': 'Marcus Vance',
     'testimonials.item.9.role': 'Donor',
     'testimonials.item.9.quote':
       '"Supporting this association has been one of the most fulfilling decisions of my life. Every contribution creates lasting change."',
-    'testimonials.item.9.name': 'Lucia Rossi',
+    'testimonials.item.9.name': 'Michal Carter',
     'testimonials.alt.person': 'Portrait of a witness',
     'testimonials.supporters': 'Amina, Kofi, Sophie, Chen, Maria, Ousmane, Anna, David, Lucia and 85,000 committed supporters',
     'testimonials.donors': 'Joined by thousands of committed donors and partners',
@@ -1002,39 +1002,39 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.item.1.role': 'Begünstigter',
     'testimonials.item.1.quote':
       '„Dieser Verein hat mir neue Hoffnung gegeben. Ich habe echte Veränderung in den Gemeinden gesehen, die wir unterstützen.“',
-    'testimonials.item.1.name': 'Amina Diop',
+    'testimonials.item.1.name': 'Rafiq Ahmed',
     'testimonials.item.2.role': 'Schüler',
     'testimonials.item.2.quote':
       '„Das Stipendien- und Mentoring-Programm hat mir Türen geöffnet, die ich mir nie erträumt hätte. Jetzt kann ich meiner Gemeinde etwas zurückgeben.“',
-    'testimonials.item.2.name': 'Kofi Mensah',
+    'testimonials.item.2.name': 'Daniel Okoye',
     'testimonials.item.3.role': 'Donateur',
     'testimonials.item.3.quote':
       '„Kinder mit strahlenden Gesichtern in neu gebaute Klassenräume zu sehen, erinnert uns daran, warum jede Spende zählt.“',
-    'testimonials.item.3.name': 'Sophie Laurent',
+    'testimonials.item.3.name': 'James Miller',
     'testimonials.item.4.role': 'Koordinator',
     'testimonials.item.4.quote':
       '„Von Trinkwasserbrunnen bis zu Mutter-Kind-Kliniken gibt dieser Verein lokalen Führungskräften die Mittel, um zukunftsfähige Leben aufzubauen.“',
-    'testimonials.item.4.name': 'Chen Wei',
+    'testimonials.item.4.name': 'Samuel',
     'testimonials.item.5.role': 'Freiwilliger',
     'testimonials.item.5.quote':
       '„Jede Einsatzfahrt stärkt unsere Verbindung zu den Familien, die wir begleiten. Echte Veränderung entsteht, wenn wir zusammen hören und handeln.“',
-    'testimonials.item.5.name': 'Maria Gomez',
+    'testimonials.item.5.name': 'Tariq',
     'testimonials.item.6.role': 'Partner',
     'testimonials.item.6.quote':
       '„Diese Partnerschaft hat in diesem Jahr Trinkwasser und medizinische Versorgung in zwölf abgelegene Dörfer gebracht.“',
-    'testimonials.item.6.name': 'Ousmane Traoré',
+    'testimonials.item.6.name': 'Elena',
     'testimonials.item.7.role': 'Freiwilliger',
     'testimonials.item.7.quote':
       '„Das Arbeiten an der Seite der lokalen Gemeinden hat mir die wahre Stärke kollektiven Handelns und durabler Bildung gezeigt.“',
-    'testimonials.item.7.name': 'Anna Schmidt',
+    'testimonials.item.7.name': 'David',
     'testimonials.item.8.role': 'Donateur',
     'testimonials.item.8.quote':
       '„Transparenz und Wirkung vor Ort sind die Gründe, warum ich diese Sache unterstützte. Das Engagement für bedürftige Familien ist herausragend.“',
-    'testimonials.item.8.name': 'David Okafor',
+    'testimonials.item.8.name': 'Marcus Vance',
     'testimonials.item.9.role': 'Donateur',
     'testimonials.item.9.quote':
       '„Diesen Verein zu unterstützen, war eine der erfülltesten Entscheidungen meines Lebens. Jede Spende schafft nachhaltige Veränderung.“',
-    'testimonials.item.9.name': 'Lucia Rossi',
+    'testimonials.item.9.name': 'Michal Carter',
     'testimonials.alt.person': 'Porträt eines Zeitzeugen',
     'testimonials.supporters': 'Amina, Kofi, Sophie, Chen, Maria, Ousmane, Anna, David, Lucia und 85 000 engagierte Unterstützer',
     'testimonials.donors': 'Unterstützt von tausenden engagierten Donatoren und Partnern',
@@ -1414,39 +1414,39 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.item.1.role': 'Beneficiario',
     'testimonials.item.1.quote':
       '« Ser acompañado por esta asociación me ha devuelto la esperanza. He visto un cambio real en las comunidades que atendemos. »',
-    'testimonials.item.1.name': 'Amina Diop',
+    'testimonials.item.1.name': 'Rafiq Ahmed',
     'testimonials.item.2.role': 'Estudiante',
     'testimonials.item.2.quote':
       '« La beca y el programa de mentoría me abrieron puertas que nunca imaginaba. Ahora puedo retribuir a mi comunidad. »',
-    'testimonials.item.2.name': 'Kofi Mensah',
+    'testimonials.item.2.name': 'Daniel Okoye',
     'testimonials.item.3.role': 'Donante',
     'testimonials.item.3.quote':
       '« Ver a niños entrar en aulas recién construidas con sonrisas brillantes nos recuerda por qué cada contribución cuenta. »',
-    'testimonials.item.3.name': 'Sophie Laurent',
+    'testimonials.item.3.name': 'James Miller',
     'testimonials.item.4.role': 'Coordinador',
     'testimonials.item.4.quote':
       '« Desde pozos de agua potable hasta clínicas de salud materna, nuestra asociación da a los líderes locales los medios para construir futuros resilientes. »',
-    'testimonials.item.4.name': 'Chen Wei',
+    'testimonials.item.4.name': 'Samuel',
     'testimonials.item.5.role': 'Voluntario',
     'testimonials.item.5.quote':
       '« Cada misión en el terreno fortalece nuestro vínculo con las familias que acompañamos. El cambio real ocurre cuando escuchamos y actuamos juntos. »',
-    'testimonials.item.5.name': 'Maria Gomez',
+    'testimonials.item.5.name': 'Tariq',
     'testimonials.item.6.role': 'Partenario',
     'testimonials.item.6.quote':
       '« Esta colaboración nos permitió llevar agua potable y atención sanitaria a doce pueblos aislados este año. »',
-    'testimonials.item.6.name': 'Ousmane Traoré',
+    'testimonials.item.6.name': 'Elena',
     'testimonials.item.7.role': 'Voluntario',
     'testimonials.item.7.quote':
       '« Trabajar junto a las comunidades locales me enseñó el poder real de la acción colectiva y una educación duradera. »',
-    'testimonials.item.7.name': 'Anna Schmidt',
+    'testimonials.item.7.name': 'David',
     'testimonials.item.8.role': 'Donante',
     'testimonials.item.8.quote':
       '« La transparencia y el impacto en el terreno son las razones por las que apoyo esta causa. Su dedicación a las familias desfavorecidas es excepcional. »',
-    'testimonials.item.8.name': 'David Okafor',
+    'testimonials.item.8.name': 'Marcus Vance',
     'testimonials.item.9.role': 'Donante',
     'testimonials.item.9.quote':
       '« Apoyar esta asociación ha sido una de las decisiones más satisfactorias de mi vida. Cada contribución crea un cambio duradero. »',
-    'testimonials.item.9.name': 'Lucia Rossi',
+    'testimonials.item.9.name': 'Michal Carter',
     'testimonials.alt.person': 'Retrato de un testigo',
     'testimonials.supporters': 'Amina, Kofi, Sophie, Chen, Maria, Ousmane, Anna, David, Lucia y 85 000 seguidores comprometidos',
     'testimonials.donors': 'Se suman miles de donantes y socios comprometidos',
