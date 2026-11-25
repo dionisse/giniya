@@ -374,7 +374,7 @@ export default function Testimonials() {
       <section
         id="testimonials"
         ref={scrollRef}
-        className="relative w-full bg-[#105235] flex flex-col items-stretch py-12 lg:py-16 xl:py-[clamp(70px,7vw,112px)] select-none"
+        className="relative w-full bg-[#105235] flex flex-col items-stretch py-12 lg:py-16 xl:py-[clamp(70px,7vw,112px)] select-none overflow-hidden"
         style={{ fontFamily: "'Instrument Sans', sans-serif" }}
       >
         {/* Top section: Slogan + Typing Rotation Section 1 */}
@@ -535,7 +535,7 @@ export default function Testimonials() {
 
           {/* Viewport window decoration framing the middle column */}
           <div
-            className="pointer-events-none absolute top-[150px] left-1/2 -translate-x-1/2 w-[clamp(260px,30vw,400px)] h-[440px] rounded-[24px] border border-[#05190E]/60 opacity-60"
+            className="pointer-events-none absolute top-[30px] left-1/2 -translate-x-1/2 w-[clamp(260px,30vw,400px)] h-[430px] rounded-[24px] border border-[#05190E]/60 opacity-60"
             style={{
               background: 'linear-gradient(180deg, rgba(5,25,14,0.35) 0%, rgba(5,25,14,0.1) 100%)',
             }}
