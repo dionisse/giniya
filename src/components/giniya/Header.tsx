@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
+import { sendAccountConfirmationEmail } from '@/lib/mail';
+import { useAuth } from '@/auth/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
 
@@ -169,6 +172,8 @@ export default function Header() {
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const { t, lang, setLang } = useLanguage();
+  const navigate = useNavigate();
+  const { createDonorAccount } = useAuth();
 
   useEffect(() => {
     document.title = 'Amour Solidarité Mondial — ' + t('hero.tagline');
@@ -228,17 +233,46 @@ export default function Header() {
       return;
     }
 
-    setFormSubmitting(true);
     const isDonate = activeActionModal === 'donate';
-    const { error } = await supabase.from(isDonate ? 'donations' : 'volunteer_applications').insert(
-      isDonate
-        ? {
-            full_name: formFullName.trim(),
-            email: formEmail.trim(),
-            amount: formAmount ? parseFloat(formAmount.replace(/[^0-9.]/g, '')) || 0 : 0,
-          }
-        : { full_name: formFullName.trim(), email: formEmail.trim() }
-    );
+    setFormSubmitting(true);
+
+    if (isDonate) {
+      // Flux don : 1) paiement simule, 2) creation automatique du compte
+      // (espace admin), 3) email de confirmation
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+
+      const created = await createDonorAccount({
+        name: formFullName,
+        email: formEmail,
+      });
+      if (!created.ok) {
+        setFormSubmitting(false);
+        setFormError(created.error || t('modal.error'));
+        return;
+      }
+
+      await sendAccountConfirmationEmail({
+        email: formEmail.trim(),
+        name: formFullName.trim(),
+        amount: formAmount
+          ? parseFloat(formAmount.replace(/[^0-9.]/g, '')) || 0
+          : 0,
+        frequency: 'don',
+      });
+
+      setFormSubmitting(false);
+      setFormSubmitted(true);
+      setFormFullName('');
+      setFormEmail('');
+      setFormAmount(null);
+      return;
+    }
+
+    // Bénévolat : comportement existant (Supabase)
+    const { error } = await supabase.from('volunteer_applications').insert({
+      full_name: formFullName.trim(),
+      email: formEmail.trim(),
+    });
     setFormSubmitting(false);
 
     if (error) {
@@ -1102,14 +1136,28 @@ export default function Header() {
                         ? t('modal.successDonateText')
                         : t('modal.successVolunteerText')}
                     </p>
-                    <button
-                      type="button"
-                      onClick={handleCloseModal}
-                      className="w-full h-[48px] bg-[#115334] text-[#F9F4EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95"
-                      style={{ fontFamily: "'Averia Serif Libre', serif" }}
-                    >
-                      {t('modal.close')}
-                    </button>
+                    {activeActionModal === 'donate' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleCloseModal();
+                          navigate('/admin');
+                        }}
+                        className="w-full h-[48px] bg-[#115334] text-[#F9F4EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95"
+                        style={{ fontFamily: "'Averia Serif Libre', serif" }}
+                      >
+                        {t('modal.goAdmin')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleCloseModal}
+                        className="w-full h-[48px] bg-[#115334] text-[#F9F4EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95"
+                        style={{ fontFamily: "'Averia Serif Libre', serif" }}
+                      >
+                        {t('modal.close')}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <form

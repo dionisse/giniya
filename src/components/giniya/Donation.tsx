@@ -1,5 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthContext';
+import { sendAccountConfirmationEmail } from '@/lib/mail';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 /**
@@ -123,6 +126,8 @@ function WaveLetterText({
 
 export default function Donation() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
+  const { createDonorAccount } = useAuth();
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: false, amount: 0.2 });
 
@@ -133,6 +138,11 @@ export default function Donation() {
   const [customAmount, setCustomAmount] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [checkoutHoverTick, setCheckoutHoverTick] = useState<number>(0);
+  // Coordonnées du donateur (creation automatique du compte)
+  const [formName, setFormName] = useState<string>('');
+  const [formEmail, setFormEmail] = useState<string>('');
+  const [paying, setPaying] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Plans with i18n-translated labels and descriptions
   const plans: DonationPlan[] = DONATION_PLANS.map((plan, idx) => ({
@@ -142,10 +152,6 @@ export default function Donation() {
   }));
 
   const activePlan = plans.find((p) => p.id === selectedPlanId);
-  const finalAmount =
-    isCustomOpen && customAmount.trim() !== ''
-      ? `${t('donation.currency')}${customAmount}`
-      : activePlan?.label || t('donation.plan.3.label');
 
   const handleSelectPlan = (planId: string) => {
     setSelectedPlanId(planId);
@@ -153,9 +159,48 @@ export default function Donation() {
     setIsSubmitted(false);
   };
 
-  const handleCheckout = (e: React.FormEvent) => {
+  const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
+    if (!formName.trim() || !formEmail.trim()) {
+      setFormError(t('donation.errorRequired'));
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formEmail.trim())) {
+      setFormError(t('donation.errorEmail'));
+      return;
+    }
+
+    setPaying(true);
+    // 1) Paiement simule
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+
+    // 2) Creation automatique du compte (espace admin)
+    const created = await createDonorAccount({
+      name: formName,
+      email: formEmail,
+    });
+    if (!created.ok) {
+      setPaying(false);
+      setFormError(created.error || t('donation.error'));
+      return;
+    }
+
+    // 3) Email de confirmation
+    await sendAccountConfirmationEmail({
+      email: formEmail.trim(),
+      name: formName.trim(),
+      amount: activePlan?.amount || 0,
+      frequency: frequency === 'monthly' ? 'mensuel' : 'unique',
+    });
+
+    setPaying(false);
     setIsSubmitted(true);
+    // Redirection vers l'espace admin apres la confirmation
+    setTimeout(() => {
+      navigate('/admin');
+    }, 1400);
   };
 
   return (
@@ -439,9 +484,49 @@ export default function Donation() {
               </div>
             </div>
 
-            {/* ---------- 3. CHECKOUT ACTION ROW ---------- */}
+            {/* ---------- 3. DONATEUR INFO (CREATION AUTOMATIQUE DU COMPTE) ---------- */}
+            <div className="flex flex-col items-start w-full">
+              <h3
+                className="text-[19px] sm:text-[21px] leading-[1.3] tracking-[-0.02em] font-normal text-[#F9F4EC] mb-[16px]"
+                style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+              >
+                {t('donation.contactLabel')}
+              </h3>
+
+              <div className="w-full flex flex-col gap-3">
+                <input
+                  type="text"
+                  required
+                  value={formName}
+                  onChange={(e) => {
+                    setFormName(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  placeholder={t('modal.name')}
+                  className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] text-[15px] focus:outline-none focus:border-[#115334]"
+                  style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+                />
+                <input
+                  type="email"
+                  required
+                  value={formEmail}
+                  onChange={(e) => {
+                    setFormEmail(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  placeholder={t('modal.email')}
+                  className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] text-[15px] focus:outline-none focus:border-[#115334]"
+                  style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+                />
+              </div>
+            </div>
+
+            {/* ---------- 4. CHECKOUT ACTION ROW ---------- */}
             <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-1">
               <div className="min-h-[24px]">
+                {formError && (
+                  <p className="text-[13px] text-red-700">{formError}</p>
+                )}
                 <AnimatePresence mode="wait">
                   {isSubmitted && (
                     <motion.p
@@ -451,12 +536,7 @@ export default function Donation() {
                       exit={{ opacity: 0, y: -6 }}
                       className="text-[14px] sm:text-[15px] text-[#F9F4EC] font-medium"
                     >
-                      {t<string>('donation.thanksPrefix')} {finalAmount}{' '}
-                      {t<string>(
-                        frequency === 'monthly'
-                          ? 'donation.thanksMonthly'
-                          : 'donation.thanksOneTime',
-                      )}
+                      {t<string>('donation.success')}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -480,10 +560,10 @@ export default function Donation() {
                     }
                     animate={{ y: '0%', opacity: 1 }}
                     transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                    className="inline-block will-change-transform"
-                  >
-                    {t('donation.checkout')}
-                  </motion.span>
+                      className="inline-block will-change-transform"
+                    >
+                      {paying ? t('donation.paying') : t('donation.checkout')}
+                    </motion.span>
                   {checkoutHoverTick > 0 && (
                     <motion.span
                       key={`out-${checkoutHoverTick}`}
@@ -493,7 +573,7 @@ export default function Donation() {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 inline-block py-0.5 will-change-transform"
                     >
-                      {t('donation.checkout')}
+                      {paying ? t('donation.paying') : t('donation.checkout')}
                     </motion.span>
                   )}
                 </span>

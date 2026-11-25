@@ -68,12 +68,23 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
 ];
 
 const STORAGE_KEY = 'asm-session';
+// Comptes crees automatiquement apres un don (pour detecter les doublons et
+// permettre la relance d'email de confirmation plus tard)
+const ACCOUNTS_KEY = 'asm-accounts';
 
 interface AuthContextValue {
   user: AppUser | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
+  /**
+   * Cree automatiquement un compte (espace admin) apres un don :
+   * la session est ouverte et le compte est stocke pour les accès futurs.
+   */
+  createDonorAccount: (input: {
+    name: string;
+    email: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -135,9 +146,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Cree un compte donateur (espace admin) apres un don :
+  // verifie les doublons, ouvre la session et stocke le compte.
+  const createDonorAccount = useCallback(
+    async (input: { name: string; email: string }) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const email = input.email.trim().toLowerCase();
+      const name = input.name.trim();
+      if (!email || !name) {
+        return { ok: false, error: 'Informations invalides.' };
+      }
+
+      // Verifie les doublons : comptes demo + comptes deja crees
+      const existingEmails = new Set(
+        DEMO_ACCOUNTS.map((a) => a.email.toLowerCase())
+      );
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        if (raw) {
+          const created = JSON.parse(raw) as AppUser[];
+          created.forEach((u) => existingEmails.add(u.email.toLowerCase()));
+        }
+      } catch {
+        // ignore
+      }
+      if (existingEmails.has(email)) {
+        return { ok: false, error: 'Un compte existe deja avec cet email.' };
+      }
+
+      const appUser: AppUser = {
+        id: 'donor-' + Date.now(),
+        email: input.email.trim(),
+        name,
+        space: 'admin',
+        role: 'Donateur · Espace admin',
+      };
+      setUser(appUser);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appUser));
+        const created = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]') as AppUser[];
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...created, appUser]));
+      } catch {
+        // ignore
+      }
+      return { ok: true };
+    },
+    []
+  );
+
   const value = useMemo(
-    () => ({ user, isAuthenticated: user !== null, login, logout }),
-    [user, login, logout]
+    () => ({ user, isAuthenticated: user !== null, login, logout, createDonorAccount }),
+    [user, login, logout, createDonorAccount]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
