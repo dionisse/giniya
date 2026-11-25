@@ -25,7 +25,13 @@ import CommercialSpace from '@/pages/spaces/CommercialSpace';
 function PublicSite() {
   return (
     <main className="bg-[#F9F4EC]">
-      <Header />
+      {/* Conteneur de hauteur identique au Header : le Header est sticky,
+          il reste épinglé seulement pendant sa propre section (le hero)
+          puis se décolle. Sans ce wrapper, le sticky s'étendrait sur
+          toutes les sections jusqu'au footer. */}
+      <div className="h-auto md:h-screen md:min-h-[760px]">
+        <Header />
+      </div>
       <AboutUs />
       <Campaigns />
       <ImpactStatistics />
