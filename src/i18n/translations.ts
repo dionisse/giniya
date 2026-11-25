@@ -219,11 +219,12 @@ export const translations: Record<Lang, Record<string, string | { amount: string
       { amount: '68', label: 'Projets en cours' },
     ],
 
-    'joinus.label': 'Galerie d’impact',
-    'joinus.headline.1': 'Des vies réelles,',
-    'joinus.headline.2': 'des avenirs que nous bâtissons',
-    'joinus.subtitle':
-      'Explorez notre galerie d’histoires vraies : aide d’urgence, éducation, eau potable et communautés plus fortes.',
+    'joinus.label': 'Notre galerie d’impact',
+    'joinus.headline.1': 'Des vraies personnes,',
+    'joinus.headline.2': 'des avenirs plus lumineux que nous avons aidé à créer',
+    'joinus.subtitle.1': 'Explorez notre galerie d’histoires vraies du changement,',
+    'joinus.subtitle.2': 'de l’aide d’urgence à l’éducation, l’eau potable et des communautés plus solides.',
+    'joinus.cta': 'Devenir bénévole',
     'joinus.alt.portrait': 'Portrait d’un bénévole engagé',
 
 
@@ -631,11 +632,12 @@ export const translations: Record<Lang, Record<string, string | { amount: string
       { amount: '12', label: 'Countries of action' },
       { amount: '68', label: 'Active projects' },
     ],
-    'joinus.label': 'Impact gallery',
-    'joinus.headline.1': 'Real lives,',
-    'joinus.headline.2': 'futures we build together',
-    'joinus.subtitle':
-      'Explore our gallery of real stories: emergency relief, education, clean water and stronger communities.',
+    'joinus.label': 'Our Impact Gallery',
+    'joinus.headline.1': 'Real People, Brighter',
+    'joinus.headline.2': 'Futures We’ve Helped Create',
+    'joinus.subtitle.1': 'Explore our gallery showcasing real stories of change,',
+    'joinus.subtitle.2': 'from emergency relief to education, clean water, and stronger communities!',
+    'joinus.cta': 'Join as a Volunteer',
 
     'joinus.alt.portrait': 'Portrait of a committed volunteer',
 
@@ -1045,11 +1047,12 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     ],
 
 
-    'joinus.label': 'Wirkungsgalerie',
-    'joinus.headline.1': 'Echte Leben,',
-    'joinus.headline.2': 'Zukünfte, die wir gemeinsam bauen',
-    'joinus.subtitle':
-      'Entdecken Sie unsere Galerie echter Geschichten: Nothilfe, Bildung, Trinkwasser und stärklere Gemeinden.',
+    'joinus.label': 'Unsere Wirkungsgalerie',
+    'joinus.headline.1': 'Echte Menschen,',
+    'joinus.headline.2': 'eine hellere Zukunft, die wir mitgestaltet haben',
+    'joinus.subtitle.1': 'Entdecken Sie unsere Galerie mit echten Geschichten des Wandels,',
+    'joinus.subtitle.2': 'von der Nothilfe bis zu Bildung, sauberem Wasser und stärkeren Gemeinschaften!',
+    'joinus.cta': 'Als Ehrenamtlicher beitreten',
 
     'joinus.alt.portrait': 'Porträt eines engagierten Ehrenamtlichen',
 
@@ -1457,11 +1460,12 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     ],
 
 
-    'joinus.label': 'Galería de impacto',
+    'joinus.label': 'Nuestra galería de impacto',
     'joinus.headline.1': 'Vidas reales,',
-    'joinus.headline.2': 'futuros que construimos juntos',
-    'joinus.subtitle':
-      'Explora nuestra galería de historias reales: ayuda de urgencia, educación, agua potable y comunidades más fuertes.',
+    'joinus.headline.2': 'futuros más brillantes que hemos ayudado a crear',
+    'joinus.subtitle.1': 'Descubra nuestra galería con historias reales de cambio,',
+    'joinus.subtitle.2': 'desde la ayuda de emergencia hasta la educación, el agua potable y comunidades más fuertes.',
+    'joinus.cta': 'Únete como voluntario',
 
     'joinus.alt.portrait': 'Retrato de un voluntario comprometido',
 
