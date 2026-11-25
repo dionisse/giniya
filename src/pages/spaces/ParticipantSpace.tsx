@@ -78,21 +78,21 @@ export default function ParticipantSpace() {
           label={t('participant.stat.sessions')}
           value="12"
           delta="+3 ce mois"
-          accent="#FA4E2B"
+          accent="#F59E0B"
         />
         <StatCard
           icon={Sprout}
           label={t('participant.stat.impact')}
           value="480"
           delta="+24"
-          accent="#059669"
+          accent="#10B981"
         />
         <StatCard
           icon={Award}
           label={t('participant.stat.rewards')}
           value="2"
           delta={t('participant.stat.rewardsDelta')}
-          accent="#B91C1C"
+          accent="#E11D48"
         />
       </div>
 
@@ -107,24 +107,24 @@ export default function ParticipantSpace() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.06 }}
-                  className="flex flex-col gap-2 py-3.5 border-b border-[#115334]/8 last:border-b-0"
+                  className="flex flex-col gap-2 py-3.5 border-b border-[#EFF1F6] last:border-b-0"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-col min-w-0">
-                      <span className="text-[14px] font-medium text-[#115334] truncate">
+                      <span className="text-[14px] font-medium text-[#111827] truncate">
                         {c.name}
                       </span>
-                      <span className="text-[12px] text-[#115334]/55">
+                      <span className="text-[12px] text-[#111827]/55">
                         {c.role}
                       </span>
                     </div>
                     <Badge
                       color={
                         c.status === 'active'
-                          ? '#115334'
+                          ? '#111827'
                           : c.status === 'completed'
-                            ? '#059669'
-                            : '#FA4E2B'
+                            ? '#10B981'
+                            : '#F59E0B'
                       }
                     >
                       {t(`status.${c.status}`)}
@@ -132,7 +132,7 @@ export default function ParticipantSpace() {
                   </div>
                   <div className="flex items-center gap-3">
                     <ProgressBar value={c.raised} max={c.goal} />
-                    <span className="text-[12px] font-medium text-[#115334]/70 whitespace-nowrap">
+                    <span className="text-[12px] font-medium text-[#111827]/70 whitespace-nowrap">
                       {Math.round((c.raised / c.goal) * 100)} %
                     </span>
                   </div>
@@ -153,16 +153,16 @@ export default function ParticipantSpace() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.06 }}
-                  className="flex items-start gap-3 py-3.5 border-b border-[#115334]/8 last:border-b-0"
+                  className="flex items-start gap-3 py-3.5 border-b border-[#EFF1F6] last:border-b-0"
                 >
-                  <div className="w-9 h-9 rounded-[10px] bg-[#FA4E2B]/12 text-[#FA4E2B] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#6E62E5]/10 text-[#6E62E5] flex items-center justify-center shrink-0">
                     <Icon className="w-[17px] h-[17px]" />
                   </div>
                   <div className="flex flex-col gap-0.5 min-w-0">
-                    <span className="text-[14px] font-medium text-[#115334]">
+                    <span className="text-[14px] font-medium text-[#111827]">
                       {u.title}
                     </span>
-                    <span className="text-[12px] text-[#115334]/55">
+                    <span className="text-[12px] text-[#111827]/55">
                       {u.meta}
                     </span>
                   </div>
@@ -187,15 +187,15 @@ export default function ParticipantSpace() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
-              className="bg-[#115334]/5 rounded-[12px] p-4 flex flex-col gap-1.5"
+              className="bg-[#F3F4F6] rounded-[12px] p-4 flex flex-col gap-1.5"
             >
               <span
-                className="text-[24px] font-bold text-[#115334] leading-none"
+                className="text-[24px] font-bold text-[#111827] leading-none"
                 style={{ fontFamily: "'Averia Serif Libre', serif" }}
               >
                 {s.value}
               </span>
-              <span className="text-[12px] text-[#115334]/65">{s.label}</span>
+              <span className="text-[12px] text-[#111827]/65">{s.label}</span>
             </motion.div>
           ))}
         </div>

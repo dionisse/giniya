@@ -65,14 +65,14 @@ export default function AdminSpace() {
           label={t('admin.stat.participants')}
           value="1 284"
           delta="+86"
-          accent="#FA4E2B"
+          accent="#F59E0B"
         />
         <StatCard
           icon={Heart}
           label={t('admin.stat.donors')}
           value="85k+"
           delta="+320"
-          accent="#B91C1C"
+          accent="#E11D48"
         />
         <StatCard
           icon={Wallet}
@@ -89,7 +89,7 @@ export default function AdminSpace() {
             title={t('admin.campaignsTitle')}
             subtitle={t('admin.campaignsSubtitle')}
             action={
-              <button className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#FA4E2B] hover:underline">
+              <button className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6E62E5] hover:underline">
                 <Plus className="w-4 h-4" />
                 {t('admin.newCampaign')}
               </button>
@@ -102,19 +102,19 @@ export default function AdminSpace() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.06 }}
-                  className="flex flex-col gap-2 py-3.5 border-b border-[#115334]/8 last:border-b-0"
+                  className="flex flex-col gap-2 py-3.5 border-b border-[#EFF1F6] last:border-b-0"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[14px] font-medium text-[#115334] truncate">
+                    <span className="text-[14px] font-medium text-[#111827] truncate">
                       {c.name}
                     </span>
                     <Badge
                       color={
                         c.status === 'active'
-                          ? '#115334'
+                          ? '#111827'
                           : c.status === 'completed'
-                            ? '#059669'
-                            : '#FA4E2B'
+                            ? '#10B981'
+                            : '#F59E0B'
                       }
                     >
                       {t(`status.${c.status}`)}
@@ -122,11 +122,11 @@ export default function AdminSpace() {
                   </div>
                   <div className="flex items-center gap-3">
                     <ProgressBar value={c.raised} max={c.goal} />
-                    <span className="text-[12px] font-medium text-[#115334]/70 whitespace-nowrap">
+                    <span className="text-[12px] font-medium text-[#111827]/70 whitespace-nowrap">
                       {Math.round((c.raised / c.goal) * 100)} %
                     </span>
                   </div>
-                  <div className="flex justify-between text-[12px] text-[#115334]/50">
+                  <div className="flex justify-between text-[12px] text-[#111827]/50">
                     <span>{c.raised.toLocaleString()} €</span>
                     <span>{c.goal.toLocaleString()} €</span>
                   </div>
@@ -147,11 +147,11 @@ export default function AdminSpace() {
                 transition={{ delay: i * 0.06 }}
               >
                 <ListRow
-                  avatar={<Avatar name={d.name} color="#B91C1C" />}
+                  avatar={<Avatar name={d.name} color="#E11D48" />}
                   title={d.name}
                   meta={d.meta}
                   right={
-                    <span className="text-[13px] font-semibold text-[#115334] whitespace-nowrap">
+                    <span className="text-[13px] font-semibold text-[#111827] whitespace-nowrap">
                       {d.amount}
                     </span>
                   }
@@ -178,12 +178,12 @@ export default function AdminSpace() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.06 }}
-                className="flex items-center gap-3 py-3 border-b border-[#115334]/8 last:border-b-0"
+                className="flex items-center gap-3 py-3 border-b border-[#EFF1F6] last:border-b-0"
               >
-                <div className="w-9 h-9 rounded-[10px] bg-[#115334]/8 flex items-center justify-center text-[#115334]">
+                <div className="w-9 h-9 rounded-[10px] bg-[#6E62E5]/10 flex items-center justify-center text-[#6E62E5]">
                   <Icon className="w-[17px] h-[17px]" />
                 </div>
-                <span className="text-[14px] text-[#115334]/85">{a.text}</span>
+                <span className="text-[14px] text-[#111827]/85">{a.text}</span>
               </motion.div>
             );
           })}

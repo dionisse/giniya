@@ -82,21 +82,21 @@ export default function CommercialSpace() {
           label={t('commercial.stat.revenue')}
           value="39 600 €"
           delta="+14 %"
-          accent="#115334"
+          accent="#10B981"
         />
         <StatCard
           icon={Target}
           label={t('commercial.stat.target')}
           value="82 %"
           delta="+6 %"
-          accent="#FA4E2B"
+          accent="#F59E0B"
         />
         <StatCard
           icon={CalendarCheck}
           label={t('commercial.stat.meetings')}
           value="14"
           delta="+4"
-          accent="#059669"
+          accent="#10B981"
         />
       </div>
 
@@ -113,21 +113,21 @@ export default function CommercialSpace() {
                   transition={{ delay: i * 0.06 }}
                 >
                   <ListRow
-                    avatar={<Avatar name={p.name} color="#115334" />}
+                    avatar={<Avatar name={p.name} color="#111827" />}
                     title={p.name}
                     meta={p.sector}
                     right={
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="text-[13px] font-semibold text-[#115334] whitespace-nowrap">
+                        <span className="text-[13px] font-semibold text-[#111827] whitespace-nowrap">
                           {p.value}
                         </span>
                         <Badge
                           color={
                             p.status === 'active'
-                              ? '#115334'
+                              ? '#111827'
                               : p.status === 'negotiation'
-                                ? '#FA4E2B'
-                                : '#0EA5E9'
+                                ? '#F59E0B'
+                                : '#3B82F6'
                           }
                         >
                           {t(`commercial.status.${p.status}`)}
@@ -153,15 +153,15 @@ export default function CommercialSpace() {
                 className="flex flex-col gap-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-medium text-[#115334]">
+                  <span className="text-[14px] font-medium text-[#111827]">
                     {p.stage}
                   </span>
-                  <span className="text-[13px] font-semibold text-[#115334]">
+                  <span className="text-[13px] font-semibold text-[#111827]">
                     {p.value}
                   </span>
                 </div>
                 <ProgressBar value={p.pct} max={100} />
-                <span className="text-[12px] text-[#115334]/50">
+                <span className="text-[12px] text-[#111827]/50">
                   {p.pct} % {t('commercial.ofTarget')}
                 </span>
               </motion.div>
@@ -174,15 +174,15 @@ export default function CommercialSpace() {
       <Card title={t('commercial.goal')} subtitle={t('commercial.goalSub')}>
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-[14px] text-[#115334]/70">
+            <span className="text-[14px] text-[#111827]/70">
               {t('commercial.goalProgress')}
             </span>
-            <span className="text-[14px] font-semibold text-[#115334]">
+            <span className="text-[14px] font-semibold text-[#111827]">
               32 400 € / 40 000 €
             </span>
           </div>
-          <ProgressBar value={32400} max={40000} color="#FA4E2B" />
-          <div className="flex items-center gap-2 text-[12px] text-[#115334]/55">
+          <ProgressBar value={32400} max={40000} color="#F59E0B" />
+          <div className="flex items-center gap-2 text-[12px] text-[#111827]/55">
             <TrendingUp className="w-4 h-4" />
             {t('commercial.goalRemaining')}
           </div>
@@ -203,15 +203,15 @@ export default function CommercialSpace() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
-              className="bg-[#115334]/5 rounded-[12px] p-4 flex flex-col gap-1.5"
+              className="bg-[#F3F4F6] rounded-[12px] p-4 flex flex-col gap-1.5"
             >
               <span
-                className="text-[24px] font-bold text-[#115334] leading-none"
+                className="text-[24px] font-bold text-[#111827] leading-none"
                 style={{ fontFamily: "'Averia Serif Libre', serif" }}
               >
                 {s.value}
               </span>
-              <span className="text-[12px] text-[#115334]/65">{s.label}</span>
+              <span className="text-[12px] text-[#111827]/65">{s.label}</span>
             </motion.div>
           ))}
         </div>

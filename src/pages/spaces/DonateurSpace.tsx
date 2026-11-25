@@ -74,7 +74,7 @@ export default function DonateurSpace() {
           label={t('donateur.stat.total')}
           value="2 340 €"
           delta="+240 € ce mois"
-          accent="#B91C1C"
+          accent="#E11D48"
         />
         <StatCard
           icon={FolderKanban}
@@ -87,7 +87,7 @@ export default function DonateurSpace() {
           label={t('donateur.stat.impact')}
           value="1 020"
           delta="+120"
-          accent="#059669"
+          accent="#10B981"
         />
         <StatCard
           icon={TrendingUp}
@@ -111,35 +111,35 @@ export default function DonateurSpace() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.06 }}
-                  className="flex flex-col gap-2 py-3.5 border-b border-[#115334]/8 last:border-b-0"
+                  className="flex flex-col gap-2 py-3.5 border-b border-[#EFF1F6] last:border-b-0"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[14px] font-medium text-[#115334] truncate">
+                    <span className="text-[14px] font-medium text-[#111827] truncate">
                       {c.name}
                     </span>
                     <Badge
                       color={
                         c.status === 'active'
-                          ? '#115334'
+                          ? '#111827'
                           : c.status === 'completed'
-                            ? '#059669'
-                            : '#FA4E2B'
+                            ? '#10B981'
+                            : '#F59E0B'
                       }
                     >
                       {t(`status.${c.status}`)}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3">
-                    <ProgressBar value={c.raised} max={c.goal} color="#B91C1C" />
-                    <span className="text-[12px] font-medium text-[#115334]/70 whitespace-nowrap">
+                    <ProgressBar value={c.raised} max={c.goal} color="#E11D48" />
+                    <span className="text-[12px] font-medium text-[#111827]/70 whitespace-nowrap">
                       {Math.round((c.raised / c.goal) * 100)} %
                     </span>
                   </div>
                   <div className="flex justify-between text-[12px]">
-                    <span className="text-[#115334]/50">
+                    <span className="text-[#111827]/50">
                       {c.raised.toLocaleString()} € / {c.goal.toLocaleString()} €
                     </span>
-                    <span className="font-medium text-[#B91C1C]">
+                    <span className="font-medium text-[#E11D48]">
                       {t('donateur.youSupported', { amount: c.supported })}
                     </span>
                   </div>
@@ -162,11 +162,11 @@ export default function DonateurSpace() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06 }}
-                className="flex items-center justify-between gap-3 bg-[#115334]/5 rounded-[12px] px-4 py-3"
+                className="flex items-center justify-between gap-3 bg-[#F3F4F6] rounded-[12px] px-4 py-3"
               >
-                <span className="text-[13px] text-[#115334]/70">{s.label}</span>
+                <span className="text-[13px] text-[#111827]/70">{s.label}</span>
                 <span
-                  className="text-[20px] font-bold text-[#115334]"
+                  className="text-[20px] font-bold text-[#111827]"
                   style={{ fontFamily: "'Averia Serif Libre', serif" }}
                 >
                   {s.value}
@@ -188,11 +188,11 @@ export default function DonateurSpace() {
               transition={{ delay: i * 0.06 }}
             >
               <ListRow
-                avatar={<Avatar name={h.name} color="#B91C1C" />}
+                avatar={<Avatar name={h.name} color="#E11D48" />}
                 title={h.name}
                 meta={h.meta}
                 right={
-                  <span className="text-[13px] font-semibold text-[#B91C1C] whitespace-nowrap">
+                  <span className="text-[13px] font-semibold text-[#E11D48] whitespace-nowrap">
                     − {h.amount}
                   </span>
                 }
