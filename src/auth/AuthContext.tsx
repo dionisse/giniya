@@ -2,7 +2,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -80,20 +79,21 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AppUser | null>(null);
-
-  // Restauration de la session au chargement
-  useEffect(() => {
+  // Restauration synchrone de la session au chargement : la session persistée
+  // est disponible dès le premier rendu, pour que RequireAuth ne redirige pas
+  // vers /connexion avant que la session ne soit chargée.
+  const [user, setUser] = useState<AppUser | null>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as AppUser;
-        if (parsed && parsed.email) setUser(parsed);
+        if (parsed && parsed.email) return parsed;
       }
     } catch {
       // ignore
     }
-  }, []);
+    return null;
+  });
 
   const login = useCallback(
     async (email: string, password: string) => {
