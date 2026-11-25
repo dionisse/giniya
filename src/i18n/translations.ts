@@ -170,6 +170,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.headline.2': 'qui inscrivent l’action',
     'testimonials.support':
       'Nous accompagnons les personnes et les communautés vers un soutien durable, concret et adapté à leurs besoins.',
+    'testimonials.trusted': 'Approuvée par plus de 500 donateurs (4,9/5)',
+    'testimonials.prev': 'Précédent',
+    'testimonials.next': 'Suivant',
     'testimonials.donorAlt': 'Donateur',
     'testimonials.item.1.role': 'Bénéficiaire',
     'testimonials.item.1.quote':
@@ -580,6 +583,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.headline.2': 'that drive action',
     'testimonials.support':
       'We support people and communities toward lasting, concrete help tailored to their needs.',
+    'testimonials.trusted': 'Trusted by 500+ Donors (4.9/5)',
+    'testimonials.prev': 'Previous',
+    'testimonials.next': 'Next',
     'testimonials.donorAlt': 'Donor',
     'testimonials.item.1.role': 'Beneficiary',
     'testimonials.item.1.quote':
@@ -989,6 +995,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.headline.2': 'die zum Handeln anregen',
     'testimonials.support':
       'Wir begleiten Menschen und Gemeinden zu dauerhafter, konkreter Unterstützung, zugeschnitten auf ihre Bedürfnisse.',
+    'testimonials.trusted': 'Vertraut von über 500 Donateuren (4,9/5)',
+    'testimonials.prev': 'Zurück',
+    'testimonials.next': 'Weiter',
     'testimonials.donorAlt': 'Donateur',
     'testimonials.item.1.role': 'Begünstigter',
     'testimonials.item.1.quote':
@@ -1398,6 +1407,9 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'testimonials.headline.2': 'que impulsan la acción',
     'testimonials.support':
       'Acompañamos a las personas y comunidades hacia un apoyo duradero, concreto y adaptado a sus necesidades.',
+    'testimonials.trusted': 'Confiada por más de 500 donantes (4,9/5)',
+    'testimonials.prev': 'Anterior',
+    'testimonials.next': 'Siguiente',
     'testimonials.donorAlt': 'Donante',
     'testimonials.item.1.role': 'Beneficiario',
     'testimonials.item.1.quote':
