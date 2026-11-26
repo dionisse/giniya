@@ -71,6 +71,29 @@ const STORAGE_KEY = 'asm-session';
 // Comptes crees automatiquement apres un don (pour detecter les doublons et
 // permettre la relance d'email de confirmation plus tard)
 const ACCOUNTS_KEY = 'asm-accounts';
+// Inscriptions soumis via le formulaire « s'inscrire » de la page de connexion,
+// en attente de validation par l'administration
+const REGISTRATIONS_KEY = 'asm-registrations';
+
+export type RegistrationStatus = 'pending' | 'approved' | 'rejected';
+
+export interface Registration {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  space: Space;
+  status: RegistrationStatus;
+  createdAt: string;
+}
+
+/** Rôle associé à chaque espace pour les comptes créés après validation. */
+const ROLE_BY_SPACE: Record<Space, string> = {
+  admin: 'Administrateur',
+  participant: 'Bénéficiaire',
+  donateur: 'Donatrice',
+  commercial: 'Responsable partenariats',
+};
 
 interface AuthContextValue {
   user: AppUser | null;
@@ -85,6 +108,19 @@ interface AuthContextValue {
     name: string;
     email: string;
   }) => Promise<{ ok: boolean; error?: string }>;
+  /** Soumet une inscription en attente de validation par l'administration. */
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    space: Space;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  /** Liste les inscriptions (tableau de bord admin). */
+  listRegistrations: () => Registration[];
+  /** Valide une inscription : crée le compte et le passe à approuvé. */
+  approveRegistration: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Refuse une inscription et la passe à refusée. */
+  rejectRegistration: (id: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -110,22 +146,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string) => {
       // Simule une latence réseau
       await new Promise((resolve) => setTimeout(resolve, 450));
+      const emailLower = email.trim().toLowerCase();
       const account = DEMO_ACCOUNTS.find(
-        (a) => a.email.toLowerCase() === email.trim().toLowerCase()
+        (a) => a.email.toLowerCase() === emailLower
       );
-      if (!account) {
-        return { ok: false, error: 'Compte introuvable.' };
+      let appUser: AppUser;
+      if (account) {
+        if (account.password !== password) {
+          return { ok: false, error: 'Mot de passe incorrect.' };
+        }
+        appUser = {
+          id: account.id,
+          email: account.email,
+          name: account.name,
+          space: account.space,
+          role: account.role,
+        };
+      } else {
+        // Compte créé après validation d'une inscription
+        const reg = readRegistrations().find(
+          (r) => r.email.toLowerCase() === emailLower && r.status === 'approved'
+        );
+        if (!reg) {
+          return { ok: false, error: 'Compte introuvable.' };
+        }
+        if (reg.password !== password) {
+          return { ok: false, error: 'Mot de passe incorrect.' };
+        }
+        appUser = {
+          id: reg.id,
+          email: reg.email,
+          name: reg.name,
+          space: reg.space,
+          role: ROLE_BY_SPACE[reg.space],
+        };
       }
-      if (account.password !== password) {
-        return { ok: false, error: 'Mot de passe incorrect.' };
-      }
-      const appUser: AppUser = {
-        id: account.id,
-        email: account.email,
-        name: account.name,
-        space: account.space,
-        role: account.role,
-      };
       setUser(appUser);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appUser));
@@ -194,9 +249,144 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  // Lecture/écriture des inscriptions en attente de validation
+  const readRegistrations = (): Registration[] => {
+    try {
+      const raw = localStorage.getItem(REGISTRATIONS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as Registration[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      // ignore
+      return [];
+    }
+  };
+
+  const writeRegistrations = (regs: Registration[]) => {
+    try {
+      localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(regs));
+    } catch {
+      // ignore
+    }
+  };
+
+  // Soumet une inscription en attente de validation par l'administration
+  const register = useCallback(
+    async (input: {
+      name: string;
+      email: string;
+      password: string;
+      space: Space;
+    }) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const name = input.name.trim();
+      const email = input.email.trim().toLowerCase();
+      if (!name || !email || !input.password) {
+        return { ok: false, error: 'Informations invalides.' };
+      }
+
+      // Vérifie les doublons : comptes démo + inscriptions déjà traitées
+      const existingEmails = new Set(
+        DEMO_ACCOUNTS.map((a) => a.email.toLowerCase())
+      );
+      readRegistrations().forEach((r) => {
+        if (r.status !== 'rejected') existingEmails.add(r.email.toLowerCase());
+      });
+      if (existingEmails.has(email)) {
+        return { ok: false, error: 'Un compte existe déjà avec cet email.' };
+      }
+
+      const reg: Registration = {
+        id: 'reg-' + Date.now(),
+        name,
+        email: input.email.trim(),
+        password: input.password,
+        space: input.space,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      };
+      writeRegistrations([...readRegistrations(), reg]);
+      return { ok: true };
+    },
+    []
+  );
+
+  // Valide une inscription : crée le compte (pour la connexion) et approuve
+  const approveRegistration = useCallback(
+    async (id: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const regs = readRegistrations();
+      const reg = regs.find((r) => r.id === id);
+      if (!reg) {
+        return { ok: false, error: 'Inscription introuvable.' };
+      }
+      if (reg.status !== 'pending') {
+        return { ok: false, error: 'Cette inscription a déjà été traitée.' };
+      }
+
+      const appUser: AppUser = {
+        id: reg.id,
+        email: reg.email,
+        name: reg.name,
+        space: reg.space,
+        role: ROLE_BY_SPACE[reg.space],
+      };
+      // Crée le compte pour permettre la connexion ultérieure
+      const created = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]') as AppUser[];
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...created, appUser]));
+      // Passe l'inscription à approuvée
+      writeRegistrations(
+        regs.map((r) => (r.id === id ? { ...r, status: 'approved' as const } : r))
+      );
+      return { ok: true };
+    },
+    []
+  );
+
+  // Refuse une inscription
+  const rejectRegistration = useCallback(
+    async (id: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const regs = readRegistrations();
+      const reg = regs.find((r) => r.id === id);
+      if (!reg) {
+        return { ok: false, error: 'Inscription introuvable.' };
+      }
+      if (reg.status !== 'pending') {
+        return { ok: false, error: 'Cette inscription a déjà été traitée.' };
+      }
+      writeRegistrations(
+        regs.map((r) => (r.id === id ? { ...r, status: 'rejected' as const } : r))
+      );
+      return { ok: true };
+    },
+    []
+  );
+
+  const listRegistrations = useCallback(() => readRegistrations(), []);
+
   const value = useMemo(
-    () => ({ user, isAuthenticated: user !== null, login, logout, createDonorAccount }),
-    [user, login, logout, createDonorAccount]
+    () => ({
+      user,
+      isAuthenticated: user !== null,
+      login,
+      logout,
+      createDonorAccount,
+      register,
+      listRegistrations,
+      approveRegistration,
+      rejectRegistration,
+    }),
+    [
+      user,
+      login,
+      logout,
+      createDonorAccount,
+      register,
+      listRegistrations,
+      approveRegistration,
+      rejectRegistration,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
