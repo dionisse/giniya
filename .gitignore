@@ -22,3 +22,5 @@ dist-ssr
 *.sw?
 .env
 image-search/
+
+google_drive/
