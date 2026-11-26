@@ -3,9 +3,10 @@ import { motion } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 
 /**
- * Design des espaces (dashboards) — palette issue du design fourni :
- * fond clair #F5F7FB, cartes blanches, accent indigo #6E62E5,
- * gris de lisibilité #6B7280 / #9CA3AF, bordures #E8EAF0 / #EFF1F6.
+ * Design des espaces (dashboards) — fidèle au design fourni :
+ * fond page gris #B9BFC6, sidebar blanc, bandeau d'accueil indigo
+ * #6E62E5, cartes blanches #FFFFFF sur fond de contenu #F5F7FB,
+ * accents indigo, textes #111827 / #6B7280 / #9CA3AF, bordures légères.
  */
 export const SPACE_PRIMARY = '#6E62E5';
 
@@ -51,6 +52,103 @@ export function StatCard({
           {value}
         </span>
         <span className="text-[13px] text-[#6B7280]">{label}</span>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Bandeau d'accueil indigo (titre + description en texte blanc) */
+export function HeroBanner({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="relative overflow-hidden rounded-[20px] p-6 sm:p-8 flex flex-col gap-2 text-white"
+      style={{ backgroundColor: SPACE_PRIMARY }}
+    >
+      {/* Décor subtil : halo clair en haut à droite */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 88% 12%, rgba(255,255,255,0.14) 0%, transparent 42%)',
+        }}
+      />
+      <div className="relative flex flex-col gap-2">
+        <h2
+          className="text-[24px] sm:text-[28px] font-bold leading-tight"
+          style={{ fontFamily: "'Averia Serif Libre', serif" }}
+        >
+          {title}
+        </h2>
+        <p className="text-[14px] text-white/75">{description}</p>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Carte profil (avatar + rôle + mini-statistiques) à placer à droite du bandeau */
+export function ProfileCard({
+  name,
+  role,
+  spaceLabel,
+  stats,
+}: {
+  name: string;
+  role: string;
+  spaceLabel: string;
+  stats: { value: string; label: string }[];
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="bg-white border border-[#E8EAF0] rounded-[16px] p-5 sm:p-6 flex flex-col gap-5"
+    >
+      <div className="flex items-center gap-3">
+        <div
+          className="w-12 h-12 rounded-full flex items-center justify-center text-white text-[18px] font-semibold shrink-0"
+          style={{ backgroundColor: SPACE_PRIMARY }}
+        >
+          {name.charAt(0).toUpperCase()}
+        </div>
+        <div className="flex flex-col min-w-0">
+          <span className="text-[16px] font-bold text-[#111827] truncate">
+            {name}
+          </span>
+          <span className="text-[12px] text-[#6B7280] truncate">{role}</span>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1 border-t border-[#EFF1F6] pt-4">
+        <span className="text-[11px] uppercase tracking-[0.1em] text-[#9CA3AF]">
+          {spaceLabel}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            className="bg-[#F5F7FB] border border-[#EFF1F6] rounded-[12px] px-3.5 py-3 flex flex-col gap-1"
+          >
+            <span
+              className="text-[20px] font-bold text-[#6E62E5] leading-none"
+              style={{ fontFamily: "'Averia Serif Libre', serif" }}
+            >
+              {s.value}
+            </span>
+            <span className="text-[11px] text-[#6B7280]">{s.label}</span>
+          </div>
+        ))}
       </div>
     </motion.div>
   );
@@ -172,31 +270,5 @@ export function Avatar({ name, color = SPACE_PRIMARY }: { name: string; color?: 
     >
       {name.charAt(0).toUpperCase()}
     </div>
-  );
-}
-
-/** En-tête de page (titre + description) */
-export function PageHeader({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="flex flex-col gap-1 mb-6"
-    >
-      <h2
-        className="text-[24px] sm:text-[28px] font-bold text-[#111827] leading-tight"
-        style={{ fontFamily: "'Averia Serif Libre', serif" }}
-      >
-        {title}
-      </h2>
-      <p className="text-[14px] text-[#6B7280]">{description}</p>
-    </motion.div>
   );
 }

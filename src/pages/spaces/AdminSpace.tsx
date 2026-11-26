@@ -17,7 +17,8 @@ import {
   Badge,
   ListRow,
   Avatar,
-  PageHeader,
+  HeroBanner,
+  ProfileCard,
 } from './spaceUi';
 
 interface CampaignRow {
@@ -47,10 +48,23 @@ export default function AdminSpace() {
 
   return (
     <div className="max-w-[1200px] mx-auto flex flex-col gap-6">
-      <PageHeader
-        title={t('admin.welcome', { name: user?.name ?? '' })}
-        description={t('admin.welcomeDesc')}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <HeroBanner
+            title={t('admin.welcome', { name: user?.name ?? '' })}
+            description={t('admin.welcomeDesc')}
+          />
+        </div>
+        <ProfileCard
+            name={user?.name ?? ''}
+            role={user?.role ?? ''}
+            spaceLabel={t('space.admin.label')}
+            stats={[
+              { value: '4', label: t('admin.stat.campaigns') },
+              { value: '144 700 €', label: t('admin.stat.funds') },
+            ]}
+          />
+      </div>
 
       {/* Statistiques */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

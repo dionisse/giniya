@@ -13,7 +13,8 @@ import {
   Card,
   ProgressBar,
   Badge,
-  PageHeader,
+  HeroBanner,
+  ProfileCard,
 } from './spaceUi';
 
 interface MyCampaign {
@@ -60,10 +61,23 @@ export default function ParticipantSpace() {
 
   return (
     <div className="max-w-[1200px] mx-auto flex flex-col gap-6">
-      <PageHeader
-        title={t('participant.welcome', { name: user?.name ?? '' })}
-        description={t('participant.welcomeDesc')}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <HeroBanner
+            title={t('participant.welcome', { name: user?.name ?? '' })}
+            description={t('participant.welcomeDesc')}
+          />
+        </div>
+        <ProfileCard
+            name={user?.name ?? ''}
+            role={user?.role ?? ''}
+            spaceLabel={t('space.participant.label')}
+            stats={[
+              { value: '3', label: t('participant.stat.campaigns') },
+              { value: '12', label: t('participant.stat.sessions') },
+            ]}
+          />
+      </div>
 
       {/* Statistiques */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

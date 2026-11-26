@@ -98,7 +98,7 @@ export default function SpaceLayout({
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 px-3 py-3 rounded-[12px] transition-all ${
                 isActive
-                  ? 'bg-[#6E62E5] text-white font-semibold'
+                  ? 'bg-[#6E62E5]/10 text-[#6E62E5] font-semibold'
                   : 'text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827]'
               }`}
             >
@@ -131,7 +131,7 @@ export default function SpaceLayout({
   );
 
   return (
-    <div className="min-h-screen w-full flex bg-[#F5F7FB]">
+    <div className="min-h-screen w-full flex bg-[#B9BFC6]">
       {/* Sidebar desktop */}
       <aside className="hidden lg:block w-[260px] shrink-0 sticky top-0 h-screen">
         <SidebarContent />
@@ -162,7 +162,7 @@ export default function SpaceLayout({
       </AnimatePresence>
 
       {/* Zone principale */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F5F7FB]">
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex items-center gap-4 px-5 sm:px-8 py-4 bg-white/90 backdrop-blur border-b border-[#E8EAF0]">
           <button
