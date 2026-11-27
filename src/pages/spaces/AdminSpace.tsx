@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Bell,
@@ -363,12 +364,13 @@ export default function AdminSpace() {
                     {t('admin.continueSubtitle')}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className="text-[13px] font-medium text-[#6C5CE7] hover:underline"
+                <Link
+                  to="/campagnes"
+                  className="inline-flex items-center gap-1.5 rounded-[14px] bg-[#6C5CE7]/10 px-4 py-2 text-[13px] font-semibold text-[#6C5CE7] hover:bg-[#6C5CE7]/20 transition-colors"
                 >
-                  {t('admin.viewAll')}
-                </button>
+                  {t('campaigns.explore')}
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -406,7 +408,7 @@ export default function AdminSpace() {
                     </div>
 
                     {/* Info carte */}
-                    <div className="p-5">
+                    <div className="p-5 flex flex-col gap-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <h4 className="text-[14px] font-semibold text-[#111827] truncate">
                           {c.name}
@@ -421,7 +423,7 @@ export default function AdminSpace() {
                         )}
                       </div>
 
-                      <div className="mt-3 flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5">
                         <div className="flex-1 h-2 rounded-full bg-[#F0F1F6] overflow-hidden">
                           <div
                             className="h-full rounded-full"
@@ -436,7 +438,7 @@ export default function AdminSpace() {
                         </span>
                       </div>
 
-                      <div className="mt-3.5 flex items-center gap-2">
+                      <div className="flex items-center gap-2">
                         <div
                           className="w-7 h-7 rounded-[10px] flex items-center justify-center text-white text-[11px] font-semibold"
                           style={{ backgroundColor: VIOLET_CLAIR }}
@@ -446,6 +448,34 @@ export default function AdminSpace() {
                         <span className="text-[12px] text-[#6B7280]">
                           {t('admin.mentor')} · {c.mentor}
                         </span>
+                      </div>
+
+                      {/* Boutons : Reprendre + Favori */}
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-[12px] px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:opacity-90 flex-1"
+                          style={{ backgroundColor: VIOLET }}
+                        >
+                          <Play className="w-4 h-4 fill-white" />
+                          {t('campaigns.resume')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(c.name)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-[12px] px-3.5 py-2 text-[12px] font-semibold transition-colors flex-1"
+                          style={{
+                            backgroundColor: favorites.includes(c.name) ? '#FDE7EC' : '#F3F4F6',
+                            color: favorites.includes(c.name) ? '#F43F5E' : '#6B7280',
+                          }}
+                          aria-label={t('campaigns.favorite')}
+                        >
+                          <Heart
+                            className="w-4 h-4"
+                            style={{ fill: favorites.includes(c.name) ? '#F43F5E' : 'none' }}
+                          />
+                          {t('campaigns.favorite')}
+                        </button>
                       </div>
                     </div>
                   </motion.div>

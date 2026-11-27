@@ -14,8 +14,11 @@ import Donation from '@/components/giniya/Donation';
 import CTA from '@/components/giniya/CTA';
 import Footer from '@/components/giniya/Footer';
 
-// Espaces
+// Pages
 import Login from '@/pages/Login';
+import CampaignsPage from '@/pages/CampaignsPage';
+
+// Espaces
 import SpaceLayout from '@/pages/SpaceLayout';
 import AdminSpace from '@/pages/spaces/AdminSpace';
 import ParticipantSpace from '@/pages/spaces/ParticipantSpace';
@@ -51,6 +54,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<PublicSite />} />
+            <Route path="/campagnes" element={<CampaignsPage />} />
             <Route path="/connexion" element={<Login />} />
             <Route
               path="/admin"

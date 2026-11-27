@@ -398,6 +398,26 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'admin.action.campaign': 'Objectif atteint pour {what}',
     'admin.action.goal': 'Campagne ouverte : {what}',
 
+    'campaigns.heading1': 'NOS CAMPAGNES ENGAGÉES.',
+    'campaigns.heading2': 'UN IMPACT SOLIDAIRE.',
+    'campaigns.ctaMore': 'EN SAVOIR PLUS',
+    'campaigns.viewAllDetails': 'VOIR TOUS LES DÉTAILS',
+    'campaigns.resume': 'Reprendre',
+    'campaigns.favorite': 'Favori',
+    'campaigns.support': 'Soutenir le programme',
+    'campaigns.supportDesc': 'Votre soutien finance directement cette campagne et ses actions sur le terrain.',
+    'campaigns.collected': 'Collecté',
+    'campaigns.goal': 'Objectif',
+    'campaigns.date': 'Lancement',
+    'campaigns.mentor': 'Référent',
+    'campaigns.category': 'Catégorie',
+    'campaigns.description': 'Description',
+    'campaigns.close': 'Fermer',
+    'campaigns.supportSuccess': 'Merci pour votre soutien !',
+    'campaigns.supportSuccessText': 'Votre compte donateur a été créé et un email de confirmation vous a été envoyé.',
+    'campaigns.signInToSupport': 'Connectez-vous pour soutenir',
+    'campaigns.backHome': 'Retour au site',
+
     'admin.nav.dashboard': 'Tableau de bord',
     'admin.nav.inbox': 'Messagerie',
     'admin.nav.lesson': 'Cours',
@@ -507,6 +527,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'commercial.breakdown.grant': 'Subventions',
     'commercial.breakdown.donation': 'Donations',
     'commercial.breakdown.other': 'Autres',
+
 
 
 
@@ -886,6 +907,26 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'admin.action.campaign': 'Goal reached for {what}',
     'admin.action.goal': 'Campaign opened: {what}',
 
+    'campaigns.heading1': 'OUR ENGAGED CAMPAIGNS.',
+    'campaigns.heading2': 'A SOLIDARY IMPACT.',
+    'campaigns.ctaMore': 'LEARN MORE',
+    'campaigns.viewAllDetails': 'VIEW ALL DETAILS',
+    'campaigns.resume': 'Resume',
+    'campaigns.favorite': 'Favorite',
+    'campaigns.support': 'Support the program',
+    'campaigns.supportDesc': 'Your support directly funds this campaign and its field actions.',
+    'campaigns.collected': 'Raised',
+    'campaigns.goal': 'Goal',
+    'campaigns.date': 'Launched',
+    'campaigns.mentor': 'Mentor',
+    'campaigns.category': 'Category',
+    'campaigns.description': 'Description',
+    'campaigns.close': 'Close',
+    'campaigns.supportSuccess': 'Thank you for your support!',
+    'campaigns.supportSuccessText': 'Your donor account has been created and a confirmation email was sent to you.',
+    'campaigns.signInToSupport': 'Sign in to support',
+    'campaigns.backHome': 'Back to site',
+
     'admin.nav.dashboard': 'Dashboard',
     'admin.nav.inbox': 'Inbox',
     'admin.nav.lesson': 'Lesson',
@@ -992,6 +1033,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'commercial.breakdown.grant': 'Zuschüsse',
     'commercial.breakdown.donation': 'Spenden',
     'commercial.breakdown.other': 'Sonstige',
+
 
 
   },
@@ -1372,6 +1414,26 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'admin.action.campaign': 'Ziel erreicht für {what}',
     'admin.action.goal': 'Kampagne gestartet: {what}',
 
+    'campaigns.heading1': 'ENGAGIERTE KAMPAGNE.',
+    'campaigns.heading2': 'MIT SOLIDARISCHER WIRKING.',
+    'campaigns.ctaMore': 'MEHR ERFAHREN',
+    'campaigns.viewAllDetails': 'ALLE DETAILS ANSEHEN',
+    'campaigns.resume': 'Fortsetzen',
+    'campaigns.favorite': 'Favorit',
+    'campaigns.support': 'Programm unterstützen',
+    'campaigns.supportDesc': 'Ihre Unterstützung finanziert direkt diese Kampagne und ihre Aktionen vor Ort.',
+    'campaigns.collected': 'Gesammelt',
+    'campaigns.goal': 'Ziel',
+    'campaigns.date': 'Start',
+    'campaigns.mentor': 'Betreuer',
+    'campaigns.category': 'Kategorie',
+    'campaigns.description': 'Beschreibung',
+    'campaigns.close': 'Schließen',
+    'campaigns.supportSuccess': 'Vielen Dank für Ihre Unterstützung!',
+    'campaigns.supportSuccessText': 'Ihr Spenderkonto wurde erstellt und eine Bestätigungs-E-Mail wurde gesendet.',
+    'campaigns.signInToSupport': 'Anmelden, um zu unterstützen',
+    'campaigns.backHome': 'Zurück zur Website',
+
     'admin.nav.dashboard': 'Dashboard',
     'admin.nav.inbox': 'Inbox',
     'admin.nav.lesson': 'Lektion',
@@ -1478,6 +1540,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'commercial.breakdown.grant': 'Subvenciones',
     'commercial.breakdown.donation': 'Donaciones',
     'commercial.breakdown.other': 'Otros',
+
 
 
   },
@@ -1855,6 +1918,26 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'admin.action.campaign': 'Objetivo alcanzado para {what}',
     'admin.action.goal': 'Campaña abierta: {what}',
 
+    'campaigns.heading1': 'NUESTRAS CAMPAÑAS COMPROMETIDAS.',
+    'campaigns.heading2': 'UN IMPACTO SOLIDARIO.',
+    'campaigns.ctaMore': 'SABER MÁS',
+    'campaigns.viewAllDetails': 'VER TODOS LOS DETALLES',
+    'campaigns.resume': 'Reanudar',
+    'campaigns.favorite': 'Favorito',
+    'campaigns.support': 'Apoyar el programa',
+    'campaigns.supportDesc': 'Tu apoyo financia directamente esta campaña y sus acciones en el terreno.',
+    'campaigns.collected': 'Recaudado',
+    'campaigns.goal': 'Objetivo',
+    'campaigns.date': 'Lanzamiento',
+    'campaigns.mentor': 'Tutor',
+    'campaigns.category': 'Categoría',
+    'campaigns.description': 'Descripción',
+    'campaigns.close': 'Cerrar',
+    'campaigns.supportSuccess': '¡Gracias por tu apoyo!',
+    'campaigns.supportSuccessText': 'Tu cuenta de donante se ha creado y se ha enviado un correo de confirmación.',
+    'campaigns.signInToSupport': 'Inicia sesión para apoyar',
+    'campaigns.backHome': 'Volver al sitio',
+
     'admin.nav.dashboard': 'Panel',
     'admin.nav.inbox': 'Bandeja',
     'admin.nav.lesson': 'Lección',
@@ -1964,6 +2047,7 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'commercial.breakdown.grant': 'Subvenciones',
     'commercial.breakdown.donation': 'Donaciones',
     'commercial.breakdown.other': 'Otros',
+
 
 
   },
