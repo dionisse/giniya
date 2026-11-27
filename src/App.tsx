@@ -56,9 +56,7 @@ function App() {
               path="/admin"
               element={
                 <RequireAuth space="admin">
-                  <SpaceLayout space="admin">
-                    <AdminSpace />
-                  </SpaceLayout>
+                  <AdminSpace />
                 </RequireAuth>
               }
             />

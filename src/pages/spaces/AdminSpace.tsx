@@ -1,63 +1,101 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  FolderKanban,
-  Users,
+  Search,
+  Bell,
+  Mail,
+  LogOut,
+  Star,
   Heart,
-  Wallet,
-  TrendingUp,
-  Plus,
-  ArrowUpRight,
+  Play,
   Check,
   X,
+  LayoutDashboard,
+  Inbox as InboxIcon,
+  BookOpen,
+  CheckSquare,
+  Users,
+  Settings,
+  ChevronRight,
+  TrendingUp,
+  Plus,
+  Clock,
 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth, type Registration } from '@/auth/AuthContext';
 import { notifyRegistrationApproved, notifyRegistrationRejected } from '@/lib/mail';
-import {
-  StatCard,
-  Card,
-  ProgressBar,
-  Badge,
-  ListRow,
-  Avatar,
-  HeroBanner,
-  ProfileCard,
-} from './spaceUi';
 
-interface CampaignRow {
+/* -------------------------------------------------------------------------- */
+/*  Palette du design SaaS : violet #6C5CE7 / clair #A29BFE / fond #F5F6FA    */
+/* -------------------------------------------------------------------------- */
+const VIOLET = '#6C5CE7';
+const VIOLET_CLAIR = '#A29BFE';
+const FONDS = '#F5F6FA';
+
+interface CourseRow {
   name: string;
-  raised: number;
-  goal: number;
-  status: 'active' | 'completed' | 'pending';
+  category: string;
+  progress: number;
+  mentor: string;
+  gradient: string;
 }
 
-const CAMPAIGNS: CampaignRow[] = [
-  { name: 'Forêt verte — Reboisement', raised: 42500, goal: 60000, status: 'active' },
-  { name: 'Écoles du soleil', raised: 28800, goal: 45000, status: 'active' },
-  { name: 'Eau potable villages', raised: 61000, goal: 60000, status: 'completed' },
-  { name: 'Cliniques mobiles', raised: 12400, goal: 50000, status: 'pending' },
+const COURSES: CourseRow[] = [
+  {
+    name: 'Forêt verte — Reboisement',
+    category: 'Environnement',
+    progress: 71,
+    mentor: 'Camille Laurent',
+    gradient: 'linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%)',
+  },
+  {
+    name: 'Écoles du soleil',
+    category: 'Éducation',
+    progress: 64,
+    mentor: 'Kofi Mensah',
+    gradient: 'linear-gradient(135deg, #7C6CE0 0%, #B7AEF5 100%)',
+  },
+  {
+    name: 'Eau potable villages',
+    category: 'Solidarité',
+    progress: 100,
+    mentor: 'Amina Diop',
+    gradient: 'linear-gradient(135deg, #5B4BD6 0%, #9F8FE8 100%)',
+  },
 ];
 
-const DONORS = [
-  { name: 'Sophie Martin', meta: 'Donatrice régulière', amount: '1 240 €' },
-  { name: 'Marc Dubois', meta: 'Partenaire entreprise', amount: '5 000 €' },
-  { name: 'Amina Diop', meta: 'Donatrice', amount: '320 €' },
-  { name: 'Fondation Espoir', meta: 'Subvention', amount: '12 000 €' },
+const COURSE_PROGRESS = [
+  { label: 'Forêt verte', value: '71 %', delta: '+12 %' },
+  { label: 'Écoles du soleil', value: '64 %', delta: '+8 %' },
+  { label: 'Eau potable', value: '100 %', delta: 'Terminé' },
+  { label: 'Cliniques mobiles', value: '25 %', delta: '+3 %' },
 ];
+
+const MENTORS = [
+  { name: 'Camille Laurent', role: 'Responsable', initial: 'C' },
+  { name: 'Kofi Mensah', role: 'Coordinateur', initial: 'K' },
+  { name: 'Amina Diop', role: 'Référente', initial: 'A' },
+];
+
+const CHART_DATA = [38, 52, 44, 68, 58, 82, 74];
 
 export default function AdminSpace() {
   const { t } = useLanguage();
-  const { user, listRegistrations, approveRegistration, rejectRegistration } =
+  const { user, logout, listRegistrations, approveRegistration, rejectRegistration } =
     useAuth();
 
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [favorites, setFavorites] = useState<string[]>(['Écoles du soleil']);
 
   useEffect(() => {
     setRegistrations(listRegistrations());
   }, [listRegistrations]);
+
+  const pending = registrations
+    .filter((r) => r.status === 'pending')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const handleApprove = async (id: string) => {
     setBusyId(id);
@@ -70,7 +108,7 @@ export default function AdminSpace() {
         email: reg.email,
         space: t(`space.${reg.space}.label`),
       });
-      setFeedback(t('admin.registrationApproved'));
+      setFeedback(t('admin.registrationApprovedMsg'));
     } else {
       setFeedback(res.error ?? 'Erreur lors de la validation.');
     }
@@ -85,7 +123,7 @@ export default function AdminSpace() {
     const res = await rejectRegistration(id);
     if (res.ok && reg) {
       await notifyRegistrationRejected({ name: reg.name, email: reg.email });
-      setFeedback(t('admin.registrationRejected'));
+      setFeedback(t('admin.registrationRejectedMsg'));
     } else {
       setFeedback(res.error ?? 'Erreur lors du refus.');
     }
@@ -93,233 +131,567 @@ export default function AdminSpace() {
     setBusyId(null);
   };
 
+  const toggleFavorite = (name: string) => {
+    setFavorites((prev) =>
+      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
+    );
+  };
+
+  const navItems = [
+    { key: 'dashboard' as const, icon: LayoutDashboard, active: true },
+    { key: 'inbox' as const, icon: InboxIcon, active: false },
+    { key: 'lesson' as const, icon: BookOpen, active: false },
+    { key: 'task' as const, icon: CheckSquare, active: false },
+    { key: 'group' as const, icon: Users, active: false },
+  ];
+
+  const friends = [
+    { name: 'Sophie Martin', initial: 'S', color: '#6C5CE7' },
+    { name: 'Marc Dubois', initial: 'M', color: '#8B5CF6' },
+    { name: 'Amina Diop', initial: 'A', color: '#A29BFE' },
+    { name: 'Kofi Mensah', initial: 'K', color: '#7C6CE0' },
+  ];
+
   return (
-    <div className="max-w-[1200px] mx-auto flex flex-col gap-6">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2">
-          <HeroBanner
-            title={t('admin.welcome', { name: user?.name ?? '' })}
-            description={t('admin.welcomeDesc')}
-          />
-        </div>
-        <ProfileCard
-            name={user?.name ?? ''}
-            role={user?.role ?? ''}
-            spaceLabel={t('space.admin.label')}
-            stats={[
-              { value: '4', label: t('admin.stat.campaigns') },
-              { value: '144 700 €', label: t('admin.stat.funds') },
-            ]}
-          />
-      </div>
-
-      {/* Statistiques */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          icon={FolderKanban}
-          label={t('admin.stat.campaigns')}
-          value="4"
-          delta="+1 ce mois"
-        />
-        <StatCard
-          icon={Users}
-          label={t('admin.stat.participants')}
-          value="1 284"
-          delta="+86"
-          accent="#F59E0B"
-        />
-        <StatCard
-          icon={Heart}
-          label={t('admin.stat.donors')}
-          value="85k+"
-          delta="+320"
-          accent="#E11D48"
-        />
-        <StatCard
-          icon={Wallet}
-          label={t('admin.stat.funds')}
-          value="144 700 €"
-          delta="+12 %"
-        />
-      </div>
-
-      {/* Inscriptions à valider */}
-      {feedback && (
-        <div className="text-[13px] bg-[#6E62E5]/8 text-[#6E62E5] rounded-[10px] px-4 py-2.5">
-          {feedback}
-        </div>
-      )}
-      <Card title={t('admin.registrationsTitle')} subtitle={t('admin.registrationsSubtitle')}>
-        {registrations
-          .filter((r) => r.status === 'pending')
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-          .length === 0 ? (
-          <p className="text-[13px] text-[#6B7280] py-6 text-center">
-            {t('admin.registrationsEmpty')}
-          </p>
-        ) : (
-          <div className="flex flex-col">
-            {registrations
-              .filter((r) => r.status === 'pending')
-              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-              .map((r, i) => (
-                <motion.div
-                  key={r.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.06 }}
-                  className="flex flex-col gap-3 py-3.5 border-b border-[#EFF1F6] last:border-b-0"
-                >
-                  <div className="flex items-center gap-3">
-                    <Avatar name={r.name} />
-                    <div className="flex flex-col min-w-0 flex-1">
-                      <span className="text-[14px] font-medium text-[#111827] truncate">
-                        {r.name}
-                      </span>
-                      <span className="text-[12px] text-[#6B7280] truncate">
-                        {r.email}
-                      </span>
-                    </div>
-                    <Badge color="#6E62E5">{t('status.pending')}</Badge>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[12px] text-[#6B7280]">
-                      {t(`space.${r.space}.label`)}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleApprove(r.id)}
-                        disabled={busyId === r.id}
-                        className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#6E62E5]/10 text-[#6E62E5] px-3 py-2 text-[12px] font-medium hover:bg-[#6E62E5]/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <Check className="w-4 h-4" />
-                        {t('admin.approve')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleReject(r.id)}
-                        disabled={busyId === r.id}
-                        className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#F3F4F6] text-[#6B7280] px-3 py-2 text-[12px] font-medium hover:bg-[#E5E7EB] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <X className="w-4 h-4" />
-                        {t('admin.reject')}
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-          </div>
-        )}
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Campagnes */}
-        <div className="lg:col-span-2">
-          <Card
-            title={t('admin.campaignsTitle')}
-            subtitle={t('admin.campaignsSubtitle')}
-            action={
-              <button className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6E62E5] hover:underline">
-                <Plus className="w-4 h-4" />
-                {t('admin.newCampaign')}
-              </button>
-            }
+    <div
+      className="min-h-screen w-full flex"
+      style={{ backgroundColor: FONDS, fontFamily: 'Inter, sans-serif' }}
+    >
+      {/* ============================ SIDEBAR GAUCHE =========================== */}
+      <aside className="hidden lg:flex w-[260px] shrink-0 flex-col h-screen bg-white border-r border-[#EEF0F6]">
+        {/* Marque */}
+        <div className="flex items-center gap-3 px-6 py-6 border-b border-[#EEF0F6]">
+          <div
+            className="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0"
+            style={{ backgroundColor: `${VIOLET}1A`, color: VIOLET }}
           >
-            <div className="flex flex-col">
-              {CAMPAIGNS.map((c, i) => (
-                <motion.div
-                  key={c.name}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.06 }}
-                  className="flex flex-col gap-2 py-3.5 border-b border-[#EFF1F6] last:border-b-0"
+            <Star className="w-5 h-5 fill-current" />
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="text-[15px] font-bold text-[#111827] leading-tight truncate">
+              Amour Solidarité
+            </span>
+            <span className="text-[11px] text-[#9CA3AF]">Mondial · Admin</span>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 flex flex-col gap-1 px-4 py-5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-[14px] transition-all ${
+                  item.active
+                    ? 'bg-[#6C5CE7]/10 text-[#6C5CE7] font-semibold'
+                    : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#111827]'
+                }`}
+              >
+                <Icon className="w-[18px] h-[18px] shrink-0" />
+                <span className="text-[14px]">{t(`admin.nav.${item.key}`)}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Amis */}
+        <div className="px-4 py-4 border-t border-[#EEF0F6]">
+          <span className="px-3 block text-[11px] uppercase tracking-[0.12em] text-[#9CA3AF]">
+            {t('admin.nav.friends')}
+          </span>
+          <div className="flex items-center gap-2 mt-3">
+            {friends.map((f) => (
+              <div
+                key={f.name}
+                className="w-9 h-9 rounded-[12px] flex items-center justify-center text-white text-[12px] font-semibold"
+                style={{ backgroundColor: f.color }}
+                title={f.name}
+              >
+                {f.initial}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bas : settings + logout */}
+        <div className="px-4 py-4 border-t border-[#EEF0F6] flex flex-col gap-1">
+          <button
+            type="button"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#111827] transition-colors"
+          >
+            <Settings className="w-[18px] h-[18px]" />
+            <span className="text-[14px]">{t('admin.nav.settings')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={logout}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[#F97316] hover:bg-[#FFF3EC] transition-colors font-medium"
+          >
+            <LogOut className="w-[18px] h-[18px]" />
+            <span className="text-[14px]">{t('admin.nav.logout')}</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* ============================ ZONE PRINCIPALE ========================== */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header */}
+        <header className="sticky top-0 z-30 flex items-center gap-4 px-5 sm:px-8 py-4 bg-white/90 backdrop-blur border-b border-[#EEF0F6]">
+          {/* Pill recherche */}
+          <div className="relative w-full max-w-[420px]">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-[#9CA3AF]" />
+            <input
+              type="text"
+              placeholder={t('admin.search')}
+              className="w-full bg-[#F5F6FA] border border-transparent rounded-full pl-11 pr-4 py-2.5 text-[14px] text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C5CE7]/40 focus:ring-2 focus:ring-[#6C5CE7]/15 transition-all"
+            />
+          </div>
+
+          <div className="ml-auto flex items-center gap-2.5">
+            {/* Notification */}
+            <button
+              type="button"
+              className="relative w-10 h-10 rounded-[14px] bg-[#F5F6FA] flex items-center justify-center text-[#6B7280] hover:bg-[#EEF0F6] transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell className="w-[18px] h-[18px]" />
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F97316]" />
+            </button>
+            {/* Email */}
+            <button
+              type="button"
+              className="w-10 h-10 rounded-[14px] bg-[#F5F6FA] flex items-center justify-center text-[#6B7280] hover:bg-[#EEF0F6] transition-colors"
+              aria-label="Messages"
+            >
+              <Mail className="w-[18px] h-[18px]" />
+            </button>
+            {/* Profil */}
+            <div className="flex items-center gap-2.5 bg-[#F5F6FA] rounded-[14px] pl-1.5 pr-3 py-1.5">
+              <div
+                className="w-8 h-8 rounded-[10px] flex items-center justify-center text-white text-[13px] font-semibold"
+                style={{ backgroundColor: VIOLET }}
+              >
+                {user?.name?.charAt(0) ?? '?'}
+              </div>
+              <div className="flex flex-col leading-tight">
+                <span className="text-[13px] font-semibold text-[#111827] truncate max-w-[140px]">
+                  {user?.name}
+                </span>
+                <span className="text-[11px] text-[#9CA3AF]">{user?.role}</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Content : colonne centrale + panneau droit */}
+        <div className="flex-1 flex gap-6 p-5 sm:p-8 overflow-x-hidden">
+          {/* ============================ CONTENT CENTRAL ======================== */}
+          <main className="flex-1 flex flex-col gap-6 min-w-0">
+            {/* Hero violet */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative overflow-hidden rounded-[24px] p-7 sm:p-9"
+              style={{ background: `linear-gradient(120deg, ${VIOLET} 0%, ${VIOLET_CLAIR} 100%)` }}
+            >
+              {/* Étoiles glowing */}
+              <Star
+                className="absolute w-8 h-8 text-white/30"
+                style={{ top: '18%', left: '8%' }}
+              />
+              <Star
+                className="absolute w-5 h-5 text-white/40"
+                style={{ top: '55%', left: '16%' }}
+              />
+              <Star
+                className="absolute w-6 h-6 text-white/25"
+                style={{ top: '22%', right: '14%' }}
+              />
+              <Star
+                className="absolute w-4 h-4 text-white/50"
+                style={{ bottom: '16%', right: '30%' }}
+              />
+
+              <div className="relative max-w-[560px]">
+                <h2 className="text-[22px] sm:text-[28px] font-bold text-white leading-tight">
+                  {t('admin.heroTitle')}
+                </h2>
+                <p className="mt-2.5 text-[14px] sm:text-[15px] text-white/85">
+                  {t('admin.heroText')}
+                </p>
+                <button
+                  type="button"
+                  className="mt-6 inline-flex items-center gap-2 rounded-[14px] bg-black text-white px-5 py-3 text-[14px] font-semibold hover:bg-black/85 transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[14px] font-medium text-[#111827] truncate">
-                      {c.name}
-                    </span>
-                    <Badge
-                      color={
-                        c.status === 'active'
-                          ? '#111827'
-                          : c.status === 'completed'
-                            ? '#10B981'
-                            : '#F59E0B'
-                      }
-                    >
-                      {t(`status.${c.status}`)}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <ProgressBar value={c.raised} max={c.goal} />
-                    <span className="text-[12px] font-medium text-[#111827]/70 whitespace-nowrap">
-                      {Math.round((c.raised / c.goal) * 100)} %
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-[12px] text-[#111827]/50">
-                    <span>{c.raised.toLocaleString()} €</span>
-                    <span>{c.goal.toLocaleString()} €</span>
-                  </div>
+                  {t('admin.heroCta')}
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Cartes progression des cours */}
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+              {COURSE_PROGRESS.map((c, i) => (
+                <motion.div
+                  key={c.label}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * i }}
+                  className="bg-white rounded-[20px] p-5 border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)]"
+                >
+                  <p className="text-[13px] text-[#6B7280] truncate">{c.label}</p>
+                  <p className="mt-2 text-[22px] font-bold text-[#111827]">
+                    {c.value}
+                  </p>
+                  <p className="mt-1.5 text-[12px] font-medium" style={{ color: VIOLET }}>
+                    {c.delta}
+                  </p>
                 </motion.div>
               ))}
             </div>
-          </Card>
-        </div>
 
-        {/* Donateurs */}
-        <Card title={t('admin.donorsTitle')} subtitle={t('admin.donorsSubtitle')}>
-          <div className="flex flex-col">
-            {DONORS.map((d, i) => (
-              <motion.div
-                key={d.name}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06 }}
-              >
-                <ListRow
-                  avatar={<Avatar name={d.name} color="#E11D48" />}
-                  title={d.name}
-                  meta={d.meta}
-                  right={
-                    <span className="text-[13px] font-semibold text-[#111827] whitespace-nowrap">
-                      {d.amount}
-                    </span>
-                  }
-                />
-              </motion.div>
-            ))}
-          </div>
-        </Card>
+            {/* Continue Watching */}
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-[17px] font-bold text-[#111827]">
+                    {t('admin.continueTitle')}
+                  </h3>
+                  <p className="text-[13px] text-[#6B7280]">
+                    {t('admin.continueSubtitle')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="text-[13px] font-medium text-[#6C5CE7] hover:underline"
+                >
+                  {t('admin.viewAll')}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {COURSES.map((c, i) => (
+                  <motion.div
+                    key={c.name}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 * i }}
+                    className="bg-white rounded-[20px] overflow-hidden border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)]"
+                  >
+                    {/* Thumbnail 16:9 */}
+                    <div
+                      className="relative w-full aspect-video flex items-center justify-center"
+                      style={{ background: c.gradient }}
+                    >
+                      <span className="absolute top-3 left-3 rounded-[8px] bg-black/40 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1">
+                        {c.category}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(c.name)}
+                        className="absolute top-3 right-3 w-8 h-8 rounded-[10px] bg-white/90 flex items-center justify-center transition-colors"
+                        style={{ color: favorites.includes(c.name) ? '#F43F5E' : '#6B7280' }}
+                        aria-label={t('admin.favorite')}
+                      >
+                        <Heart
+                          className="w-[16px] h-[16px]"
+                          style={{ fill: favorites.includes(c.name) ? '#F43F5E' : 'none' }}
+                        />
+                      </button>
+                      <div className="w-11 h-11 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center">
+                        <Play className="w-5 h-5 text-white fill-white" />
+                      </div>
+                    </div>
+
+                    {/* Info carte */}
+                    <div className="p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-[14px] font-semibold text-[#111827] truncate">
+                          {c.name}
+                        </h4>
+                        {c.progress === 100 && (
+                          <span
+                            className="text-[11px] font-medium rounded-[8px] px-2 py-0.5 shrink-0"
+                            style={{ backgroundColor: '#6C5CE71A', color: VIOLET }}
+                          >
+                            {t('status.completed')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-3 flex items-center gap-2.5">
+                        <div className="flex-1 h-2 rounded-full bg-[#F0F1F6] overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${c.progress}%`,
+                              backgroundColor: VIOLET,
+                            }}
+                          />
+                        </div>
+                        <span className="text-[12px] font-semibold text-[#6B7280] whitespace-nowrap">
+                          {c.progress} %
+                        </span>
+                      </div>
+
+                      <div className="mt-3.5 flex items-center gap-2">
+                        <div
+                          className="w-7 h-7 rounded-[10px] flex items-center justify-center text-white text-[11px] font-semibold"
+                          style={{ backgroundColor: VIOLET_CLAIR }}
+                        >
+                          {c.mentor.charAt(0)}
+                        </div>
+                        <span className="text-[12px] text-[#6B7280]">
+                          {t('admin.mentor')} · {c.mentor}
+                        </span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+
+            {/* Tableau des inscriptions à valider */}
+            <section>
+              {feedback && (
+                <div
+                  className="mb-4 text-[13px] rounded-[14px] px-4 py-2.5"
+                  style={{ backgroundColor: `${VIOLET}14`, color: VIOLET }}
+                >
+                  {feedback}
+                </div>
+              )}
+
+              <div className="bg-white rounded-[20px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] overflow-hidden">
+                <div className="flex items-center justify-between gap-3 px-6 py-5 border-b border-[#EEF0F6]">
+                  <div>
+                    <h3 className="text-[16px] font-bold text-[#111827]">
+                      {t('admin.lessonTitle')}
+                    </h3>
+                    <p className="text-[13px] text-[#6B7280]">
+                      {t('admin.lessonSubtitle')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded-[14px] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors"
+                    style={{ backgroundColor: VIOLET }}
+                  >
+                    <Plus className="w-4 h-4" />
+                    {t('admin.newCampaign')}
+                  </button>
+                </div>
+
+                {pending.length === 0 ? (
+                  <div className="flex flex-col items-center gap-2 py-10 text-[#6B7280]">
+                    <Clock className="w-7 h-7 text-[#C3C6D0]" />
+                    <p className="text-[13px]">{t('admin.noRegistrations')}</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px]">
+                      <thead>
+                        <tr className="text-left">
+                          {[
+                            t('admin.col.name'),
+                            t('admin.col.email'),
+                            t('admin.col.space'),
+                            t('admin.col.status'),
+                            t('admin.col.actions'),
+                          ].map((h) => (
+                            <th
+                              key={h}
+                              className="px-6 py-3.5 text-[12px] font-medium text-[#9CA3AF] border-b border-[#EEF0F6]"
+                            >
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pending.map((r) => (
+                          <tr
+                            key={r.id}
+                            className="border-b border-[#EEF0F6] last:border-b-0 hover:bg-[#F9F9FC] transition-colors"
+                          >
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-3">
+                                <div
+                                  className="w-9 h-9 rounded-[12px] flex items-center justify-center text-white text-[13px] font-semibold shrink-0"
+                                  style={{ backgroundColor: VIOLET }}
+                                >
+                                  {r.name.charAt(0)}
+                                </div>
+                                <span className="text-[14px] font-medium text-[#111827]">
+                                  {r.name}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 text-[13px] text-[#6B7280]">
+                              {r.email}
+                            </td>
+                            <td className="px-6 py-4 text-[13px] text-[#6B7280]">
+                              {t(`space.${r.space}.label`)}
+                            </td>
+                            <td className="px-6 py-4">
+                              <span
+                                className="inline-block text-[12px] font-medium rounded-[10px] px-2.5 py-1"
+                                style={{ backgroundColor: '#F59E0B14', color: '#D97706' }}
+                              >
+                                {t('status.pending')}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleApprove(r.id)}
+                                  disabled={busyId === r.id}
+                                  className="inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-[12px] font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                  style={{ backgroundColor: VIOLET }}
+                                >
+                                  <Check className="w-4 h-4" />
+                                  {t('admin.approve')}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleReject(r.id)}
+                                  disabled={busyId === r.id}
+                                  className="inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-[12px] font-semibold text-[#6B7280] bg-[#F3F4F6] hover:bg-[#E5E7EB] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  <X className="w-4 h-4" />
+                                  {t('admin.reject')}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </section>
+          </main>
+
+          {/* ============================ PANNEAU DROIT =========================== */}
+          <aside className="hidden xl:flex w-[300px] shrink-0 flex-col gap-5">
+            {/* Stats ring */}
+            <div className="bg-white rounded-[20px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6 flex flex-col items-center text-center">
+              <div className="relative w-[120px] h-[120px]">
+                <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    fill="none"
+                    stroke="#F0F1F6"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="52"
+                    fill="none"
+                    stroke={VIOLET}
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 52 * 0.78} ${2 * Math.PI * 52}`}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div
+                    className="w-11 h-11 rounded-full flex items-center justify-center text-white text-[15px] font-bold"
+                    style={{ backgroundColor: VIOLET }}
+                  >
+                    {user?.name?.charAt(0) ?? '?'}
+                  </div>
+                  <span className="mt-1.5 text-[12px] font-semibold text-[#111827]">
+                    {t('admin.statsValue')}
+                  </span>
+                </div>
+              </div>
+              <h4 className="mt-4 text-[14px] font-bold text-[#111827]">
+                {t('admin.statsTitle')}
+              </h4>
+              <p className="mt-1 text-[12px] text-[#6B7280]">
+                {t('admin.statsDesc')}
+              </p>
+            </div>
+
+            {/* Analytics */}
+            <div className="bg-white rounded-[20px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="text-[15px] font-bold text-[#111827]">
+                  {t('admin.chartTitle')}
+                </h4>
+                <TrendingUp className="w-4 h-4" style={{ color: VIOLET }} />
+              </div>
+              <p className="text-[12px] text-[#6B7280] mb-5">
+                {t('admin.chartSubtitle')}
+              </p>
+              <div className="flex items-end justify-between gap-2 h-[120px]">
+                {CHART_DATA.map((v, i) => (
+                  <div
+                    key={i}
+                    className="flex-1 rounded-[10px] transition-all"
+                    style={{
+                      height: `${v}%`,
+                      backgroundColor: i === CHART_DATA.length - 1 ? VIOLET : `${VIOLET_CLAIR}B8`,
+                    }}
+                    title={`${v} %`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Mentors */}
+            <div className="bg-white rounded-[20px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h4 className="text-[15px] font-bold text-[#111827]">
+                    {t('admin.mentorsTitle')}
+                  </h4>
+                  <p className="text-[12px] text-[#6B7280]">
+                    {t('admin.mentorsSubtitle')}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                {MENTORS.map((m) => (
+                  <div
+                    key={m.name}
+                    className="flex items-center gap-3 rounded-[14px] p-2.5 hover:bg-[#F9F9FC] transition-colors"
+                  >
+                    <div
+                      className="w-9 h-9 rounded-[12px] flex items-center justify-center text-white text-[13px] font-semibold shrink-0"
+                      style={{ backgroundColor: VIOLET }}
+                    >
+                      {m.initial}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-semibold text-[#111827] truncate">
+                        {m.name}
+                      </p>
+                      <p className="text-[11px] text-[#9CA3AF] truncate">{m.role}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="rounded-[12px] px-3 py-1.5 text-[12px] font-semibold text-white transition-colors shrink-0"
+                      style={{ backgroundColor: VIOLET }}
+                    >
+                      {t('admin.follow')}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
 
-      {/* Activité récente */}
-      <Card title={t('admin.actionsTitle')} subtitle={t('admin.actionsSubtitle')}>
-        <div className="flex flex-col">
-          {[
-            { icon: Heart, text: t('admin.action.donation', { who: 'Sophie Martin', what: '240 €' }) },
-            { icon: Users, text: t('admin.action.participant', { who: 'Kofi Mensah' }) },
-            { icon: TrendingUp, text: t('admin.action.campaign', { what: 'Forêt verte' }) },
-            { icon: ArrowUpRight, text: t('admin.action.goal', { what: 'Cliniques mobiles' }) },
-          ].map((a, i) => {
-            const Icon = a.icon;
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.06 }}
-                className="flex items-center gap-3 py-3 border-b border-[#EFF1F6] last:border-b-0"
-              >
-                <div className="w-9 h-9 rounded-[10px] bg-[#6E62E5]/10 flex items-center justify-center text-[#6E62E5]">
-                  <Icon className="w-[17px] h-[17px]" />
-                </div>
-                <span className="text-[14px] text-[#111827]/85">{a.text}</span>
-              </motion.div>
-            );
-          })}
-        </div>
-      </Card>
     </div>
   );
 }
