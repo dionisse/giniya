@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 /**
@@ -665,6 +666,7 @@ function CampaignCardItem({
 
 export default function Campaigns() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const [scrollActiveIndex, setScrollActiveIndex] = useState<number>(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [exploreTick, setExploreTick] = useState<number>(0);
@@ -841,7 +843,7 @@ export default function Campaigns() {
             <button
               type="button"
               onMouseEnter={() => setExploreTick((t) => t + 1)}
-              onClick={() => setModalState({ type: 'explore' })}
+              onClick={() => navigate('/campagnes')}
               className="group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] gap-[14px] w-full max-w-[299px] h-[52px] bg-[#115334] hover:bg-[#0E4630] rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
             >
               <span
