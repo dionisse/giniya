@@ -8,7 +8,8 @@ import { sendAccountConfirmationEmail } from '@/lib/mail';
 
 /* -------------------------------------------------------------------------- */
 /*  Style de référence : fond blanc, noir #1B1A1B, orange #FC640F,           */
-/*  Bebas Neue, lignes pointillées, cartes hover/active étendues.             */
+/*  Bebas Neue, lignes pointillées, cartes hover/active étendues, motion     */
+/*  design identique au code fourni (slides d'entrée, stagger, layout).       */
 /* -------------------------------------------------------------------------- */
 const INK = '#1B1A1B';
 const ORANGE = '#FC640F';
@@ -31,7 +32,7 @@ const CAMPAIGNS: Campaign[] = [
     id: 1,
     name: 'FORÊT VERT — REBOISEMENT',
     category: 'Environnement',
-    role: 'Campagne de plantation',
+    role: "Campagne de plantation",
     image:
       'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80',
     quote:
@@ -45,7 +46,7 @@ const CAMPAIGNS: Campaign[] = [
     id: 2,
     name: 'ÉCOLES DU SOLEIL',
     category: 'Éducation',
-    role: 'Campagne de scolarisation',
+    role: "Campagne de scolarisation",
     image:
       'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80',
     quote:
@@ -73,7 +74,7 @@ const CAMPAIGNS: Campaign[] = [
     id: 4,
     name: 'CLINIQUES MOBILES',
     category: 'Santé',
-    role: 'Campagne de santé',
+    role: "Campagne de santé",
     image:
       'https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?auto=format&fit=crop&w=900&q=80',
     quote:
@@ -160,7 +161,6 @@ export default function CampaignsPage() {
       await sendAccountConfirmationEmail({
         email: user.email,
         name: user.name,
-        amount: active ? (active.raised / 100) * 0 : undefined,
       });
       setSupported(true);
     }
@@ -168,15 +168,16 @@ export default function CampaignsPage() {
   };
 
   return (
-    <main className="w-full bg-white text-[#1B1A1B] py-[72px] px-6 md:px-[48px] xl:px-[64px] overflow-hidden"
+    <main className="w-full bg-white text-[#1B1A1B] py-[96px] px-6 md:px-[48px] xl:px-[64px] overflow-hidden"
       style={{ fontFamily: 'Inter, sans-serif' }}>
-      <div className="w-full flex flex-col gap-[48px]">
-        {/* EN-TÊTE : titre, heading, bouton CTA */}
+      <div className="w-full flex flex-col gap-[64px]">
+        {/* EN-TÊTE : titre, heading, bouton CTA — animations identiques au code fourni */}
         <div className="w-full flex flex-col lg:flex-row justify-between items-start gap-8">
+          {/* Titre (slide gauche) */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: false, amount: 0.3 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className="flex-shrink-0 pt-2"
           >
@@ -185,10 +186,11 @@ export default function CampaignsPage() {
             </h2>
           </motion.div>
 
+          {/* Heading (slide droite) */}
           <motion.div
             initial={{ opacity: 0, x: 60 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: false, amount: 0.3 }}
             transition={{ duration: 0.7, ease: [0.215, 0.61, 0.355, 1] }}
             className="flex flex-col items-start font-['Bebas_Neue'] font-normal text-[38px] sm:text-[48px] md:text-[56px] leading-[42px] sm:leading-[50px] md:leading-[58px] tracking-[-1.12px] uppercase text-[#1B1A1B]"
           >
@@ -196,27 +198,41 @@ export default function CampaignsPage() {
             <span>{t('campaigns.heading2')}</span>
           </motion.div>
 
+          {/* Bouton CTA (slide droite + délai) */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: false, amount: 0.3 }}
             transition={{ duration: 0.6, delay: 0.25, ease: 'easeOut' }}
             className="self-start lg:self-center"
           >
             <button
               type="button"
-              onClick={() => document.getElementById('campaign-list')?.scrollIntoView({ behavior: 'smooth' })}
-              className="bg-[#1B1A1B] hover:bg-[#FC640F] text-white px-[24px] py-[14px] rounded-[8px] inline-flex items-center gap-[12px] font-['Bebas_Neue'] text-[20px] sm:text-[22px] leading-none tracking-[0.5px] uppercase transition-colors duration-300 cursor-pointer shadow-sm"
+              onClick={() =>
+                document
+                  .getElementById('campaign-list')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }
+              className="bg-[#1B1A1B] hover:bg-[#FC640F] text-white px-[24px] py-[14px] rounded-[8px] inline-flex items-center gap-[12px] font-['Bebas_Neue'] text-[20px] sm:text-[22px] leading-none tracking-[0.5px] uppercase transition-colors duration-300 cursor-pointer shadow-sm overflow-hidden"
             >
-              {t('campaigns.ctaMore')}
+              <span className="relative overflow-hidden inline-block h-[1.15em] leading-[1.15em]">
+                <span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2">
+                  <span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">
+                    {t('campaigns.ctaMore')}
+                  </span>
+                  <span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">
+                    {t('campaigns.ctaMore')}
+                  </span>
+                </span>
+              </span>
               <ArrowIcon size={20} />
             </button>
           </motion.div>
         </div>
 
-        {/* LISTE DES CAMPAGNES */}
+        {/* LISTE DES CAMPAGNES — stagger, layout, hover/active identiques au code fourni */}
         <div id="campaign-list" className="w-full flex flex-col items-start gap-0">
-          {CAMPAIGNS.map((c) => {
+          {CAMPAIGNS.map((c, idx) => {
             const isActive = activeId === c.id;
 
             return (
@@ -226,13 +242,25 @@ export default function CampaignsPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 50 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.6, delay: 0, ease: [0.215, 0.61, 0.355, 1] }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{
+                    duration: 0.6,
+                    delay: idx * 0.1,
+                    ease: [0.215, 0.61, 0.355, 1],
+                  }}
                   onClick={() => openDetails(c)}
-                  className="w-full cursor-pointer transition-colors duration-300 py-4"
+                  className="w-full cursor-pointer group/card transition-colors duration-300 py-4"
                 >
                   {isActive ? (
-                    <div className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 lg:gap-12">
+                    /* ÉTAT ACTIFF / EXPANDÉ — animation layout */
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.4, ease: 'easeOut' }}
+                      className="w-full flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 lg:gap-12"
+                    >
+                      {/* Bloc gauche : thumbnail étendu + quote + nom */}
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-8 xl:gap-[140px] flex-1">
                         <div className="relative w-[280px] sm:w-[332px] h-[300px] sm:h-[350px] flex-shrink-0 rounded-[20px] overflow-hidden shadow-md bg-gray-100">
                           <img
@@ -264,18 +292,27 @@ export default function CampaignsPage() {
                         </div>
                       </div>
 
+                      {/* Alignement droit : bouton détails actif */}
                       <div className="self-end lg:self-center flex-shrink-0 pt-4 lg:pt-0">
                         <DetailButton label={t('campaigns.viewAllDetails')} />
                       </div>
-                    </div>
+                    </motion.div>
                   ) : (
-                    <div className="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 py-2">
+                    /* ÉTAT REPLIÉ — animation layout */
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      className="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 py-2"
+                    >
+                      {/* Ligne gauche : thumbnail + nom */}
                       <div className="flex items-center gap-[32px] w-full sm:w-[500px]">
                         <div className="relative w-[120px] sm:w-[150px] h-[120px] sm:h-[150px] flex-shrink-0 rounded-[8px] overflow-hidden bg-gray-100">
                           <img
                             src={c.image}
                             alt={c.name}
-                            className="w-full h-full object-cover transition-transform duration-500"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                             referrerPolicy="no-referrer"
                           />
                         </div>
@@ -292,10 +329,11 @@ export default function CampaignsPage() {
                         </div>
                       </div>
 
+                      {/* Ligne droite : bouton détails */}
                       <div className="self-end sm:self-center flex-shrink-0 pt-2 sm:pt-0">
                         <DetailButton label={t('campaigns.viewAllDetails')} />
                       </div>
-                    </div>
+                    </motion.div>
                   )}
                 </motion.div>
               </div>
@@ -393,8 +431,10 @@ export default function CampaignsPage() {
 
                   {/* Référent */}
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[12px] flex items-center justify-center text-white font-semibold text-[13px]"
-                      style={{ backgroundColor: ORANGE }}>
+                    <div
+                      className="w-10 h-10 rounded-[12px] flex items-center justify-center text-white font-semibold text-[13px]"
+                      style={{ backgroundColor: ORANGE }}
+                    >
                       {active.mentor.charAt(0)}
                     </div>
                     <div className="flex flex-col leading-tight">
@@ -452,12 +492,12 @@ export default function CampaignsPage() {
   );
 }
 
-/** Bouton « VOIR TOUS LES DÉTAILS » avec animation de remonte au survol. */
+/** Bouton « VOIR TOUS LES DÉTAILS » — animation de remonte au survol (code fourni). */
 function DetailButton({ label }: { label: string }) {
   return (
     <div className="inline-flex items-center gap-[12px] text-[#1B1A1B]">
-      <span className="font-sans font-medium text-[18px] sm:text-[22px] leading-[1.25em] tracking-[-0.66px] uppercase underline decoration-1 underline-offset-4 relative overflow-hidden inline-block h-[1.25em]">
-        <span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2">
+      <span className="font-sans font-medium text-[18px] sm:text-[22px] leading-[1.25em] tracking-[-0.66px] uppercase underline decoration-1 underline-offset-4 group-hover/card:text-[#FC640F] transition-colors duration-300 relative overflow-hidden inline-block h-[1.25em]">
+        <span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:-translate-y-1/2">
           <span className="block whitespace-nowrap h-[1.25em] leading-[1.25em]">
             {label}
           </span>
@@ -466,7 +506,7 @@ function DetailButton({ label }: { label: string }) {
           </span>
         </span>
       </span>
-      <div className="w-[24px] h-[24px] flex items-center justify-center flex-shrink-0">
+      <div className="w-[24px] h-[24px] flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover/card:translate-x-1">
         <ArrowIcon size={24} />
       </div>
     </div>
