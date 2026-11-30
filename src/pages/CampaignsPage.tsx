@@ -3,9 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { X, Heart, CalendarDays, Users, Trophy, Share2 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { useAuth } from '@/auth/AuthContext';
-import { sendAccountConfirmationEmail } from '@/lib/mail';
 import { CAMPAIGNS, type Campaign } from '@/lib/campaigns';
+import SupportModal from '@/components/campaigns/SupportModal';
 
 /* -------------------------------------------------------------------------- */
 /*  Style de référence : fond blanc, noir #1B1A1B, orange #FC640F,           */
@@ -99,15 +98,12 @@ function ProgressBar({
 
 export default function CampaignsPage() {
   const { t } = useLanguage();
-  const { user, createDonorAccount } = useAuth();
   const navigate = useNavigate();
 
   const [activeFilter, setActiveFilter] = useState<'all' | Campaign['category']>(
     'all',
   );
   const [activeId, setActiveId] = useState<number | null>(null);
-  const [supporting, setSupporting] = useState(false);
-  const [supported, setSupported] = useState(false);
 
   const active = useMemo(
     () => CAMPAIGNS.find((c) => c.id === activeId) ?? null,
@@ -137,23 +133,13 @@ export default function CampaignsPage() {
   ];
 
   const openDetails = (c: Campaign) => {
-    setSupported(false);
     setActiveId(c.id);
   };
   const closeDetails = () => setActiveId(null);
 
-  const handleSupport = async () => {
-    if (!user) {
-      navigate('/connexion');
-      return;
-    }
-    setSupporting(true);
-    const res = await createDonorAccount({ name: user.name, email: user.email });
-    if (res.ok) {
-      await sendAccountConfirmationEmail({ email: user.email, name: user.name });
-      setSupported(true);
-    }
-    setSupporting(false);
+  const [supportCampaign, setSupportCampaign] = useState<Campaign | null>(null);
+  const handleSupport = () => {
+    if (active) setSupportCampaign(active);
   };
 
   const handleShare = () => {
@@ -671,50 +657,37 @@ export default function CampaignsPage() {
 
                   {/* Actions */}
                   <div className="flex flex-col gap-3">
-                    {supported ? (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="rounded-[14px] bg-[#1B1A1B]/5 p-4 text-center"
-                      >
-                        <p className="font-['Bebas_Neue'] text-[22px] uppercase text-[#1B1A1B]">
-                          {t('campaigns.supportSuccess')}
-                        </p>
-                        <p className="mt-1 text-[13px] text-[#1B1A1B]/70">
-                          {t('campaigns.supportSuccessText')}
-                        </p>
-                      </motion.div>
-                    ) : (
-                      <div className="flex flex-col gap-3">
-                        <button
-                          type="button"
-                          onClick={handleSupport}
-                          disabled={supporting}
-                          className="w-full bg-[#1B1A1B] hover:bg-[#FC640F] disabled:opacity-60 text-white px-[24px] py-[16px] rounded-[14px] inline-flex items-center justify-center gap-[12px] font-['Bebas_Neue'] text-[22px] leading-none tracking-[0.5px] uppercase transition-colors duration-300 cursor-pointer"
-                        >
-                          {supporting ? '…' : active.cta}
-                          <ArrowIcon size={20} />
-                        </button>
-                        {!user && (
-                          <p className="mt-1 text-center text-[12px] text-[#1B1A1B]/60">
-                            {t('campaigns.signInToSupport')}
-                          </p>
-                        )}
-                        <button
-                          type="button"
-                          onClick={handleShare}
-                          className="w-full border border-[#1B1A1B]/20 hover:border-[#1B1A1B]/60 text-[#1B1A1B] px-[24px] py-[12px] rounded-[14px] inline-flex items-center justify-center gap-[10px] font-['Bebas_Neue'] text-[16px] uppercase tracking-[0.5px] transition-colors duration-300 cursor-pointer"
-                        >
-                          <Share2 className="w-4 h-4" />
-                          {t('campaigns.share')}
-                        </button>
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      onClick={handleSupport}
+                      className="w-full bg-[#1B1A1B] hover:bg-[#FC640F] text-white px-[24px] py-[16px] rounded-[14px] inline-flex items-center justify-center gap-[12px] font-['Bebas_Neue'] text-[22px] leading-none tracking-[0.5px] uppercase transition-colors duration-300 cursor-pointer"
+                    >
+                      {active.cta}
+                      <ArrowIcon size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      className="w-full border border-[#1B1A1B]/20 hover:border-[#1B1A1B]/60 text-[#1B1A1B] px-[24px] py-[12px] rounded-[14px] inline-flex items-center justify-center gap-[10px] font-['Bebas_Neue'] text-[16px] uppercase tracking-[0.5px] transition-colors duration-300 cursor-pointer"
+                    >
+                      <Share2 className="w-4 h-4" />
+                      {t('campaigns.share')}
+                    </button>
                   </div>
                 </div>
               </motion.div>
             </motion.div>
           </>
+        )}
+      </AnimatePresence>
+
+      {/* Flux « Soutenir le programme » : inscription → paiement */}
+      <AnimatePresence>
+        {supportCampaign && (
+          <SupportModal
+            campaign={supportCampaign}
+            onClose={() => setSupportCampaign(null)}
+          />
         )}
       </AnimatePresence>
     </main>
