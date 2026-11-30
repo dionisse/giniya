@@ -17,6 +17,7 @@ import Footer from '@/components/giniya/Footer';
 // Pages
 import Login from '@/pages/Login';
 import CampaignsPage from '@/pages/CampaignsPage';
+import AllCampaignsPage from '@/pages/AllCampaignsPage';
 
 // Espaces
 import SpaceLayout from '@/pages/SpaceLayout';
@@ -55,6 +56,7 @@ function App() {
           <Routes>
             <Route path="/" element={<PublicSite />} />
             <Route path="/campagnes" element={<CampaignsPage />} />
+            <Route path="/tous-les-campagnes" element={<AllCampaignsPage />} />
             <Route path="/connexion" element={<Login />} />
             <Route
               path="/admin"
