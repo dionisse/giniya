@@ -336,7 +336,7 @@ export default function Campaigns() {
             <button
               type="button"
               onMouseEnter={() => setExploreTick((t) => t + 1)}
-              onClick={() => navigate('/tous-les-campagnes')}
+              onClick={() => navigate('/campagnes')}
               className="group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] gap-[14px] w-full max-w-[299px] h-[52px] bg-[#115334] hover:bg-[#0E4630] rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
             >
               <span
