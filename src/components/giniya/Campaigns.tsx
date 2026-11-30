@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { CAMPAIGNS } from '@/lib/campaigns';
 
 /**
  * Self-contained resources (Fonts, Colors, Free Image Links, SVGs, and Campaign Data)
@@ -21,70 +22,28 @@ const RESOURCES = {
 
 interface CampaignItem {
   id: string;
-  titleKey: string;
-  descriptionKey: string;
+  title: string;
+  description: string;
   categories: string[];
-  raisedKey: string;
-  goalTextKey: string;
+  raised: string;
+  goalText: string;
   percentage: number;
-  badgeKey: string;
+  badge: string;
   image: string;
 }
 
-const CAMPAIGNS_DATA: CampaignItem[] = [
-  {
-    id: 'campaign-1',
-    titleKey: 'campaign.1',
-    descriptionKey: 'campaign.1.description',
-    categories: [
-      'campaigns.cat.shelter',
-      'campaigns.cat.water',
-      'campaigns.cat.food',
-      'campaigns.cat.medical',
-    ],
-    raisedKey: 'campaign.1.raised',
-    goalTextKey: 'campaign.1.goal',
-    percentage: 75,
-    badgeKey: 'campaign.1.badge',
-    image:
-      'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 'campaign-2',
-    titleKey: 'campaign.2',
-    descriptionKey: 'campaign.2.description',
-    categories: [
-      'campaigns.cat.shelter',
-      'campaigns.cat.water',
-      'campaigns.cat.food',
-      'campaigns.cat.medical',
-    ],
-    raisedKey: 'campaign.2.raised',
-    goalTextKey: 'campaign.2.goal',
-    percentage: 68,
-    badgeKey: 'campaign.2.badge',
-    image:
-      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 'campaign-3',
-    titleKey: 'campaign.3',
-    descriptionKey: 'campaign.3.description',
-    categories: [
-      'campaigns.cat.shelter',
-      'campaigns.cat.water',
-      'campaigns.cat.food',
-      'campaigns.cat.medical',
-    ],
-    raisedKey: 'campaign.3.raised',
-    goalTextKey: 'campaign.3.goal',
-    percentage: 68,
-    badgeKey: 'campaign.3.badge',
-    image:
-      'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=85',
-  },
-];
-
+/** Les programmes de collecte (données partagées) affichés sur la page principale. */
+const CAMPAIGNS_DATA: CampaignItem[] = CAMPAIGNS.map((c) => ({
+  id: `campaign-${c.id}`,
+  title: c.name,
+  description: c.description,
+  categories: [`campaigns.cat.${c.category}`],
+  raised: `${c.raised.toLocaleString()} €`,
+  goalText: `sur ${c.goal.toLocaleString()} €`,
+  percentage: Math.round((c.raised / c.goal) * 100),
+  badge: `campaigns.cat.${c.category}`,
+  image: c.image,
+}));
 const AWWWARDS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const AWWWARDS_HOVER_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -315,11 +274,11 @@ function CampaignCardItem({
   const [detailsTick, setDetailsTick] = useState(0);
   const { t } = useLanguage();
 
-  const title = t(campaign.titleKey);
-  const description = t(campaign.descriptionKey);
-  const raised = t(campaign.raisedKey);
-  const goalText = t(campaign.goalTextKey);
-  const badge = t(campaign.badgeKey);
+  const title = campaign.title;
+  const description = campaign.description;
+  const raised = campaign.raised;
+  const goalText = campaign.goalText;
+  const badge = t(campaign.badge);
   const percentageText = `${campaign.percentage}%`;
 
   const setRefs = (el: HTMLDivElement | null) => {
@@ -953,10 +912,10 @@ export default function Campaigns() {
                       modalState.campaign &&
                       (t('campaigns.modalDonate') +
                         ' : ' +
-                        t(modalState.campaign.titleKey))}
+                        modalState.campaign.title)}
                     {modalState.type === 'details' &&
                       modalState.campaign &&
-                      t(modalState.campaign.titleKey)}
+                      modalState.campaign.title}
                     {modalState.type === 'explore' &&
                       t('campaigns.modalExplore')}
                   </h3>
@@ -975,7 +934,7 @@ export default function Campaigns() {
                   style={{ fontFamily: "'Instrument Sans', sans-serif" }}
                 >
                   {modalState.campaign
-                    ? t(modalState.campaign.descriptionKey)
+                    ? modalState.campaign.description
                     : t('campaigns.modalExploreDesc')}
                 </p>
 
@@ -983,9 +942,9 @@ export default function Campaigns() {
                   <div className="flex items-center justify-between py-2 border-y border-[#115334]/10 text-[16px]">
                     <span className="font-medium">
                       {t('campaigns.modalRaised')}:{' '}
-                      {t(modalState.campaign.raisedKey)}{' '}
+                      {modalState.campaign.raised}{' '}
                       <span className="text-[#115334]/70">
-                        ({t(modalState.campaign.goalTextKey)})
+                        ({modalState.campaign.goalText})
                       </span>
                     </span>
                     <span
