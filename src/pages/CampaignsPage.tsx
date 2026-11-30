@@ -17,7 +17,7 @@ const ORANGE = '#FC640F';
 interface Campaign {
   id: number;
   name: string;
-  category: 'environment' | 'education' | 'water' | 'health';
+  category: 'environment' | 'education' | 'water' | 'health' | 'solidarity';
   role: string;
   image: string;
   quote: string;
@@ -28,6 +28,7 @@ interface Campaign {
   daysLeft: number;
   date: string;
   mentor: string;
+  cta: string;
   featured: boolean;
 }
 
@@ -49,6 +50,7 @@ const CAMPAIGNS: Campaign[] = [
     daysLeft: 21,
     date: '12 mars 2026',
     mentor: 'Camille Laurent',
+    cta: 'Soutenir le programme',
     featured: false,
   },
   {
@@ -68,6 +70,7 @@ const CAMPAIGNS: Campaign[] = [
     daysLeft: 34,
     date: '4 février 2026',
     mentor: 'Kofi Mensah',
+    cta: 'Soutenir le programme',
     featured: false,
   },
   {
@@ -87,6 +90,7 @@ const CAMPAIGNS: Campaign[] = [
     daysLeft: 12,
     date: '20 janvier 2026',
     mentor: 'Amina Diop',
+    cta: 'Soutenir le programme',
     featured: true,
   },
   {
@@ -106,6 +110,61 @@ const CAMPAIGNS: Campaign[] = [
     daysLeft: 40,
     date: '15 avril 2026',
     mentor: 'David Okoye',
+    cta: 'Soutenir le programme',
+    featured: false,
+  },
+  {
+    id: 5,
+    name: "CAGNOTTE D'URGENCE — QUINTO",
+    category: 'health',
+    role: "Collecte d'urgence médicale",
+    image: '/images/campaigns/quinto-medical.jpg',
+    quote: 'URGENCE MÉDICALE — QUINTO',
+    description:
+      "Quinto souffre de douleurs persistantes en Équateur et n'a plus les moyens de financer ses soins. L'association Amour Solidarité Mondial gère directement cette collecte en toute transparence pour couvrir ses examens, ses traitements et soulager son quotidien. Chaque geste compte.",
+    raised: 8200,
+    goal: 15000,
+    supporters: 143,
+    daysLeft: 18,
+    date: '8 novembre 2026',
+    mentor: 'Amour Solidarité Mondial',
+    cta: 'Faire un don maintenant',
+    featured: false,
+  },
+  {
+    id: 6,
+    name: 'URGENCE HIVER — FAMILLES EN DIFFICULTÉ',
+    category: 'solidarity',
+    role: 'Collecte générale',
+    image: '/images/campaigns/hiver-familles.jpg',
+    quote: 'SOLIDARITÉ HIVER — AIDE AUX FAMILLES',
+    description:
+      "L'hiver approche et des milliers de familles peinent à se nourrir et à se protéger du froid. Aujourd'hui, votre don permet à Amour Solidarité Mondial de fournir une aide alimentaire et des produits de première nécessité aux foyers en situation d'urgence.",
+    raised: 34600,
+    goal: 50000,
+    supporters: 268,
+    daysLeft: 25,
+    date: '18 novembre 2026',
+    mentor: 'Amour Solidarité Mondial',
+    cta: 'Aider maintenant',
+    featured: false,
+  },
+  {
+    id: 7,
+    name: "FÊTES DE FIN D'ANNÉE — ORPHELINS",
+    category: 'solidarity',
+    role: 'Collecte générale',
+    image: '/images/campaigns/noel-orphelins.jpg',
+    quote: 'NOËL SOLIDAIRE — ENFANTS & ORPHELINS',
+    description:
+      "À l'approche des fêtes de fin d'année, mobilisons-nous pour les enfants privés de famille. Votre contribution offre des repas festifs, des vêtements et un soutien concret aux orphelins à travers le monde.",
+    raised: 19800,
+    goal: 40000,
+    supporters: 176,
+    daysLeft: 30,
+    date: '22 novembre 2026',
+    mentor: 'Amour Solidarité Mondial',
+    cta: 'Offrir un soutien',
     featured: false,
   },
 ];
@@ -227,6 +286,7 @@ export default function CampaignsPage() {
     { key: 'education', label: t('campaigns.cat.education') },
     { key: 'water', label: t('campaigns.cat.water') },
     { key: 'health', label: t('campaigns.cat.health') },
+    { key: 'solidarity', label: t('campaigns.cat.solidarity') },
   ];
 
   const openDetails = (c: Campaign) => {
@@ -785,7 +845,7 @@ export default function CampaignsPage() {
                           disabled={supporting}
                           className="w-full bg-[#1B1A1B] hover:bg-[#FC640F] disabled:opacity-60 text-white px-[24px] py-[16px] rounded-[14px] inline-flex items-center justify-center gap-[12px] font-['Bebas_Neue'] text-[22px] leading-none tracking-[0.5px] uppercase transition-colors duration-300 cursor-pointer"
                         >
-                          {supporting ? '…' : t('campaigns.support')}
+                          {supporting ? '…' : active.cta}
                           <ArrowIcon size={20} />
                         </button>
                         {!user && (

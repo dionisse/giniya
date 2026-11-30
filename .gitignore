@@ -24,3 +24,5 @@ dist-ssr
 image-search/
 
 google_drive/
+
+.bolt/
