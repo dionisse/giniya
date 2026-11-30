@@ -43,7 +43,7 @@ export interface PaymentConfig {
 export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   bankTransfer: {
     enabled: true,
-    bankName: 'Banque Solidaire (fictive)',
+    bankName: 'Banque Solidaire',
     accountHolder: 'Amour Solidarité Mondial',
     iban: 'FR76 3000 4000 0300 0000 0000 000',
     bic: 'AGRIFRPP',

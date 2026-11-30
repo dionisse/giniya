@@ -10,6 +10,9 @@ import {
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
+  Paperclip,
+  FileText,
+  XCircle,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { sendAccountConfirmationEmail } from '@/lib/mail';
@@ -49,6 +52,10 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   const [cardCvv, setCardCvv] = useState('');
   const [paying, setPaying] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  /* Preuve de confirmation : fichier image ou PDF requis avant validation. */
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [proofName, setProofName] = useState('');
+  const [proofError, setProofError] = useState('');
 
   const availableMethods: { key: Method; label: string; icon: typeof Banknote; enabled: boolean }[] = [
     { key: 'virement', label: 'Virement bancaire', icon: Banknote, enabled: config.bankTransfer.enabled },
@@ -91,6 +98,10 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   };
 
   const handlePay = () => {
+    if (!proofFile) {
+      setProofError('Une preuve de confirmation (image ou PDF) est requise.');
+      return;
+    }
     setPaying(true);
     // Simulation du paiement (pas de traitement réel)
     setTimeout(() => {
@@ -257,23 +268,36 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                       .filter((m) => m.enabled)
                       .map((m) => {
                         const Icon = m.icon;
+                        const selected = method === m.key;
                         return (
                           <button
                             key={m.key}
                             type="button"
                             onClick={() => setMethod(m.key)}
-                            className="flex items-center gap-4 p-4 rounded-[16px] border-2 border-[#1B1A1B]/10 bg-white hover:border-[#FC640F] hover:bg-[#FC640F]/5 transition-colors cursor-pointer text-left"
+                            className={`flex items-center gap-4 p-4 rounded-[16px] border-2 transition-all cursor-pointer text-left ${
+                              selected
+                                ? 'border-[#FC640F] bg-[#FC640F]/10 shadow-[0_0_0_3px_rgba(252,100,15,0.12)]'
+                                : 'border-[#1B1A1B]/10 bg-white hover:border-[#FC640F] hover:bg-[#FC640F]/5'
+                            }`}
                           >
                             <div
-                              className="w-11 h-11 rounded-[12px] flex items-center justify-center text-white shrink-0"
-                              style={{ backgroundColor: INK }}
+                              className="w-11 h-11 rounded-[12px] flex items-center justify-center text-white shrink-0 transition-colors"
+                              style={{ backgroundColor: selected ? ORANGE : INK }}
                             >
                               <Icon className="w-5 h-5" />
                             </div>
-                            <span className="text-[16px] font-semibold text-[#1B1A1B] flex-1">
+                            <span
+                              className={`text-[16px] font-semibold flex-1 transition-colors ${
+                                selected ? 'text-[#FC640F]' : 'text-[#1B1A1B]'
+                              }`}
+                            >
                               {m.label}
                             </span>
-                            <ArrowRight className="w-4 h-4 text-[#1B1A1B]/40" />
+                            {selected ? (
+                              <Check className="w-4 h-4 text-[#FC640F]" />
+                            ) : (
+                              <ArrowRight className="w-4 h-4 text-[#1B1A1B]/40" />
+                            )}
                           </button>
                         );
                       })}
@@ -413,6 +437,98 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                       </div>
                     </>
                   )}
+
+                  {/* ---------- PREUVE DE CONFIRMATION (requise) ---------- */}
+                  <div className="rounded-[16px] border-2 border-dashed border-[#FC640F]/40 bg-[#FC640F]/5 p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Paperclip className="w-4 h-4 text-[#FC640F]" />
+                      <h4 className="text-[15px] font-bold text-[#1B1A1B]">
+                        Preuve de confirmation
+                      </h4>
+                      <span className="ml-auto text-[11px] font-medium text-[#FC640F] uppercase tracking-wide">
+                        Obligatoire
+                      </span>
+                    </div>
+                    <p className="text-[13px] text-[#1B1A1B]/70 mb-3">
+                      Fournissez une capture d'écran ou un document PDF prouvant le
+                      paiement (virement, reçu, transaction crypto). Le bouton de
+                      confirmation ne s'activera qu'après upload.
+                    </p>
+
+                    {proofFile ? (
+                      <div className="flex items-center gap-3 rounded-[12px] bg-white border border-[#FC640F]/30 px-3 py-2.5">
+                        <div
+                          className="w-9 h-9 rounded-[10px] flex items-center justify-center text-white shrink-0"
+                          style={{ backgroundColor: ORANGE }}
+                        >
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[13px] font-medium text-[#1B1A1B] truncate">
+                            {proofName}
+                          </p>
+                          <p className="text-[11px] text-[#1B1A1B]/50">
+                            Preuve attachée — prêt à valider
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProofFile(null);
+                            setProofName('');
+                            setProofError('');
+                          }}
+                          className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[#9CA3AF] hover:bg-[#1B1A1B]/5 hover:text-[#EF4444] transition-colors"
+                          aria-label="Retirer la preuve"
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="block cursor-pointer">
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] ?? null;
+                            setProofError('');
+                            if (!file) return;
+                            const isImg = file.type.startsWith('image/');
+                            const isPdf =
+                              file.type === 'application/pdf' ||
+                              /\.pdf$/i.test(file.name);
+                            if (!isImg && !isPdf) {
+                              setProofError(
+                                'Format non accepté : veuillez fournir une image (JPG, PNG…) ou un PDF.'
+                              );
+                              setProofFile(null);
+                              setProofName('');
+                              return;
+                            }
+                            setProofFile(file);
+                            setProofName(file.name);
+                          }}
+                          className="hidden"
+                        />
+                        <div className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] bg-white border border-[#1B1A1B]/15 px-4 py-6 text-center hover:border-[#FC640F] transition-colors">
+                          <Paperclip className="w-5 h-5 text-[#FC640F]" />
+                          <span className="text-[13px] font-semibold text-[#1B1A1B]">
+                            Cliquez pour joindre un fichier
+                          </span>
+                          <span className="text-[11px] text-[#1B1A1B]/50">
+                            Image (JPG, PNG) ou PDF
+                          </span>
+                        </div>
+                      </label>
+                    )}
+
+                    {proofError && (
+                      <p className="mt-2 text-[12px] text-red-600 flex items-center gap-1">
+                        <XCircle className="w-3.5 h-3.5" />
+                        {proofError}
+                      </p>
+                    )}
+                  </div>
                 </motion.div>
               )}
 
@@ -483,11 +599,25 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   <button
                     type="button"
                     onClick={handlePay}
-                    disabled={paying || (method === 'card' && (!cardNumber || !cardExpiry || !cardCvv))}
-                    className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                    disabled={
+                      paying ||
+                      !proofFile ||
+                      (method === 'card' &&
+                        (!cardNumber || !cardExpiry || !cardCvv))
+                    }
+                    title={
+                      !proofFile
+                        ? 'Joindre une preuve de confirmation (image ou PDF)'
+                        : undefined
+                    }
+                    className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ backgroundColor: ORANGE }}
                   >
-                    {paying ? 'Traitement…' : method === 'card' ? 'Payer' : 'Confirmer le paiement'}
+                    {paying
+                      ? 'Traitement…'
+                      : method === 'card'
+                        ? 'Payer'
+                        : 'Confirmer le paiement'}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
