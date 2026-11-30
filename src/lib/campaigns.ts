@@ -221,8 +221,7 @@ export const CAMPAIGNS: Campaign[] = [
       de: 'Gesundheitsaktion',
       es: 'Campaña de salud',
     },
-    image:
-      'https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/campaigns/clinique-mobile.jpg',
     quote: {
       fr: "DÉPLACEMENT DE CLINIQUES MOBILES POUR AMENER DES SOINS DE SANTÉ GRATUITS AU CŒUR DES COMMUNAUTÉS.",
       en: 'DEPLOYING MOBILE CLINICS TO DELIVER FREE HEALTH CARE TO THE HEART OF COMMUNITIES.',
