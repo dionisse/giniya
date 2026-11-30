@@ -8,7 +8,12 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/auth/AuthContext';
 import { sendAccountConfirmationEmail } from '@/lib/mail';
-import { CAMPAIGNS } from '@/lib/campaigns';
+import {
+  CAMPAIGNS,
+  campaignField,
+  type Lang,
+  type Localized,
+} from '@/lib/campaigns';
 import { CampaignCard, type CampaignItem } from '@/components/giniya/CampaignCard';
 
 /* -------------------------------------------------------------------------- */
@@ -22,22 +27,26 @@ const GOOGLE_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter+Tight:wght@400;500;600&display=swap';
 
 /** Programmes de collecte (données partagées) → shape de la carte CampaignCard. */
-const CAMPAIGNS_DATA: CampaignItem[] = CAMPAIGNS.map((c) => ({
-  id: `campaign-${c.id}`,
-  title: c.name,
-  description: c.description,
-  categories: [`campaigns.cat.${c.category}`],
-  raised: `${c.raised.toLocaleString()} €`,
-  goalText: `sur ${c.goal.toLocaleString()} €`,
-  percentage: Math.round((c.raised / c.goal) * 100),
-  badge: `campaigns.cat.${c.category}`,
-  image: c.image,
-}));
+function buildCampaignsData(lang: Lang): CampaignItem[] {
+  const text = (field: Localized) => campaignField(field, lang);
+  return CAMPAIGNS.map((c) => ({
+    id: `campaign-${c.id}`,
+    title: text(c.name),
+    description: text(c.description),
+    categories: [`campaigns.cat.${c.category}`],
+    raised: `${c.raised.toLocaleString()} €`,
+    goalText: `sur ${c.goal.toLocaleString()} €`,
+    percentage: Math.round((c.raised / c.goal) * 100),
+    badge: `campaigns.cat.${c.category}`,
+    image: c.image,
+  }));
+}
 
 export default function AllCampaignsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user, createDonorAccount } = useAuth();
   const navigate = useNavigate();
+  const CAMPAIGNS_DATA = buildCampaignsData(lang);
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [modalState, setModalState] = useState<{

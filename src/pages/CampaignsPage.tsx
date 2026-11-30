@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { X, Heart, CalendarDays, Users, Trophy, Share2 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { CAMPAIGNS, type Campaign } from '@/lib/campaigns';
+import {
+  CAMPAIGNS,
+  campaignField,
+  type Campaign,
+  type Localized,
+} from '@/lib/campaigns';
 import SupportModal from '@/components/campaigns/SupportModal';
 
 /* -------------------------------------------------------------------------- */
@@ -68,12 +73,13 @@ function ProgressBar({
   goal: number;
   reached: boolean;
 }) {
+  const { t } = useLanguage();
   const pct = Math.min(100, Math.round((raised / goal) * 100));
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
         <span className="text-[12px] uppercase tracking-[0.48px] text-[#1B1A1B]/60">
-          {reached ? 'Objectif atteint' : 'Collecté'}
+          {reached ? t('campaigns.progress.reached') : t('campaigns.progress.raised')}
         </span>
         <span
           className={`text-[13px] font-semibold ${
@@ -97,8 +103,11 @@ function ProgressBar({
 }
 
 export default function CampaignsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const navigate = useNavigate();
+
+  /** Traduction d'un champ de campagne selon la langue active. */
+  const L = (field: Localized) => campaignField(field, lang);
 
   const [activeFilter, setActiveFilter] = useState<'all' | Campaign['category']>(
     'all',
@@ -144,7 +153,10 @@ export default function CampaignsPage() {
 
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({ title: active?.name, url: window.location.href }).catch(
+      navigator.share({
+        title: active ? L(active.name) : undefined,
+        url: window.location.href,
+      }).catch(
         () => {},
       );
     } else if (typeof navigator !== 'undefined') {
@@ -292,7 +304,7 @@ export default function CampaignsPage() {
             <div className="w-full md:w-[46%] aspect-[4/3] md:aspect-auto bg-gray-900">
               <img
                 src={featured.image}
-                alt={featured.name}
+                alt={L(featured.name)}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover/featured:scale-105"
                 referrerPolicy="no-referrer"
               />
@@ -303,10 +315,10 @@ export default function CampaignsPage() {
                   <Trophy className="w-4 h-4" /> {t('campaigns.featured')}
                 </span>
                 <h3 className="font-['Bebas_Neue'] font-normal text-[30px] sm:text-[34px] md:text-[40px] leading-[110%] tracking-[-0.72px] uppercase text-white">
-                  {featured.name}
+                  {L(featured.name)}
                 </h3>
                 <p className="text-[15px] leading-relaxed text-white/70 max-w-[560px]">
-                  {featured.description}
+                  {L(featured.description)}
                 </p>
 
                 <div className="w-full max-w-[440px]">
@@ -328,7 +340,7 @@ export default function CampaignsPage() {
 
               <div className="flex items-center justify-between">
                 <span className="text-[13px] text-white/60">
-                  {featured.mentor} · {t('campaigns.daysLeft')} : {featured.daysLeft}
+                  {L(featured.mentor)} · {t('campaigns.daysLeft')} : {featured.daysLeft}
                 </span>
                 <div className="inline-flex items-center gap-[12px] text-white group-hover/featured:text-[#FC640F] transition-colors duration-300">
                   <span className="font-sans font-medium text-[18px] uppercase underline decoration-1 underline-offset-4">
@@ -414,7 +426,7 @@ export default function CampaignsPage() {
                       <div className="relative w-[120px] sm:w-[150px] h-[120px] sm:h-[150px] flex-shrink-0 rounded-[12px] overflow-hidden bg-gray-100">
                         <img
                           src={c.image}
-                          alt={c.name}
+                          alt={L(c.name)}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                           referrerPolicy="no-referrer"
                         />
@@ -437,11 +449,11 @@ export default function CampaignsPage() {
                         </div>
 
                         <h3 className="font-['Bebas_Neue'] font-normal text-[26px] sm:text-[30px] leading-[120%] tracking-[-0.6px] text-[#1B1A1B] uppercase mt-1">
-                          {c.name}
+                          {L(c.name)}
                         </h3>
 
                         <span className="font-sans font-medium text-[15px] leading-none tracking-[-0.48px] uppercase text-[#1B1A1B]/60">
-                          {c.role} · {c.mentor}
+                          {L(c.role)} · {L(c.mentor)}
                         </span>
 
                         <div className="w-full max-w-[360px] mt-2">
@@ -551,7 +563,7 @@ export default function CampaignsPage() {
                 <div className="relative w-full aspect-[16/9] flex-shrink-0 bg-gray-100">
                   <img
                     src={active.image}
-                    alt={active.name}
+                    alt={L(active.name)}
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -572,16 +584,16 @@ export default function CampaignsPage() {
                 <div className="flex-1 overflow-y-auto p-6 sm:p-7 flex flex-col gap-6">
                   <div>
                     <h3 className="font-['Bebas_Neue'] font-normal text-[32px] sm:text-[36px] leading-[110%] tracking-[-0.72px] uppercase text-[#1B1A1B]">
-                      {active.name}
+                      {L(active.name)}
                     </h3>
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px]">
                       <span className="font-medium text-[#1B1A1B]/80">
-                        {active.role}
+                        {L(active.role)}
                       </span>
                       <span className="text-[#1B1A1B]/40">·</span>
                       <span className="flex items-center gap-1 text-[#1B1A1B]/60">
                         <CalendarDays className="w-3.5 h-3.5" />
-                        {t('campaigns.date')} : {active.date}
+                        {t('campaigns.date')} : {L(active.date)}
                       </span>
                       <span className="text-[#1B1A1B]/40">·</span>
                       <span className="flex items-center gap-1 text-[#1B1A1B]/60">
@@ -592,7 +604,7 @@ export default function CampaignsPage() {
                   </div>
 
                   <p className="text-[15px] leading-relaxed text-[#1B1A1B]/85">
-                    {active.description}
+                    {L(active.description)}
                   </p>
 
                   {/* Objectifs / champs d'action */}
@@ -643,11 +655,11 @@ export default function CampaignsPage() {
                       className="w-10 h-10 rounded-[12px] flex items-center justify-center text-white font-semibold text-[13px]"
                       style={{ backgroundColor: ORANGE }}
                     >
-                      {active.mentor.charAt(0)}
+                      {L(active.mentor).charAt(0)}
                     </div>
                     <div className="flex flex-col leading-tight">
                       <span className="text-[13px] font-semibold text-[#1B1A1B]">
-                        {active.mentor}
+                        {L(active.mentor)}
                       </span>
                       <span className="text-[12px] text-[#1B1A1B]/60">
                         {t('campaigns.mentor')}
@@ -662,7 +674,7 @@ export default function CampaignsPage() {
                       onClick={handleSupport}
                       className="w-full bg-[#1B1A1B] hover:bg-[#FC640F] text-white px-[24px] py-[16px] rounded-[14px] inline-flex items-center justify-center gap-[12px] font-['Bebas_Neue'] text-[22px] leading-none tracking-[0.5px] uppercase transition-colors duration-300 cursor-pointer"
                     >
-                      {active.cta}
+                      {L(active.cta)}
                       <ArrowIcon size={20} />
                     </button>
                     <button

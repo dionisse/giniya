@@ -17,7 +17,8 @@ import {
 import { useAuth } from '@/auth/AuthContext';
 import { sendAccountConfirmationEmail } from '@/lib/mail';
 import { getPaymentConfig, type PaymentConfig } from '@/lib/paymentConfig';
-import type { Campaign } from '@/lib/campaigns';
+import { campaignField, type Campaign } from '@/lib/campaigns';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 /* -------------------------------------------------------------------------- */
 /*  Flux « Soutenir le programme » : inscription → choix du paiement →        */
@@ -37,6 +38,7 @@ interface SupportModalProps {
 
 export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   const { user, createDonorAccount } = useAuth();
+  const { t, lang } = useLanguage();
   const config: PaymentConfig = getPaymentConfig();
 
   const [step, setStep] = useState<Step>(user ? 'method' : 'register');
@@ -58,9 +60,9 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   const [proofError, setProofError] = useState('');
 
   const availableMethods: { key: Method; label: string; icon: typeof Banknote; enabled: boolean }[] = [
-    { key: 'virement', label: 'Virement bancaire', icon: Banknote, enabled: config.bankTransfer.enabled },
-    { key: 'card', label: 'Carte de crédit', icon: CreditCard, enabled: config.card.enabled },
-    { key: 'crypto', label: 'Cryptomonnaies', icon: Coins, enabled: config.cryptos.length > 0 },
+    { key: 'virement', label: t('support.method.virement'), icon: Banknote, enabled: config.bankTransfer.enabled },
+    { key: 'card', label: t('support.method.card'), icon: CreditCard, enabled: config.card.enabled },
+    { key: 'crypto', label: t('support.method.crypto'), icon: Coins, enabled: config.cryptos.length > 0 },
   ];
 
   const copyText = async (text: string, id: string) => {
@@ -76,16 +78,16 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   const handleRegister = async () => {
     setError('');
     const amt = parseFloat(amount);
-    if (!name.trim()) return setError('Merci de saisir votre nom.');
+    if (!name.trim()) return setError(t('support.err.nom'));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      return setError('Merci de saisir une adresse email valide.');
-    if (!amt || amt <= 0) return setError('Merci de saisir un montant valide.');
+      return setError(t('support.err.email'));
+    if (!amt || amt <= 0) return setError(t('support.err.montant'));
 
     setRegistering(true);
     const res = await createDonorAccount({ name, email });
     if (!res.ok) {
       setRegistering(false);
-      return setError(res.error ?? 'Impossible de créer le compte.');
+      return setError(res.error ?? t('support.err.compte'));
     }
     await sendAccountConfirmationEmail({
       email,
@@ -99,7 +101,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
 
   const handlePay = () => {
     if (!proofFile) {
-      setProofError('Une preuve de confirmation (image ou PDF) est requise.');
+      setProofError(t('support.err.preuve'));
       return;
     }
     setPaying(true);
@@ -134,18 +136,18 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
           <div className="flex items-center justify-between px-6 sm:px-7 py-5 border-b border-[#1B1A1B]/10">
             <div className="flex flex-col">
               <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#FC640F]">
-                Soutenir
+                {t('support.soutenir')}
               </span>
               <h3
                 className="font-['Bebas_Neue'] text-[26px] leading-none tracking-[-0.5px] text-[#1B1A1B] mt-1"
               >
-                {campaign.name}
+                {campaignField(campaign.name, lang)}
               </h3>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fermer"
+              aria-label={t('support.fermer')}
               className="w-9 h-9 rounded-full bg-[#1B1A1B]/5 flex items-center justify-center text-[#1B1A1B] hover:bg-[#1B1A1B]/10 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -154,7 +156,11 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
 
           {/* Étape progress */}
           <div className="px-6 sm:px-7 py-3 flex items-center gap-2">
-            {['Inscription', 'Paiement', 'Confirmation'].map((label, i) => (
+            {[
+              t('support.inscription'),
+              t('support.paiement'),
+              t('support.confirmation'),
+            ].map((label, i) => (
               <div key={label} className="flex items-center gap-2 flex-1">
                 <div
                   className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-semibold transition-colors shrink-0"
@@ -190,34 +196,34 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                 >
                   <div>
                     <h4 className="text-[18px] font-bold text-[#1B1A1B] mb-1">
-                      Créez votre compte donateur
+                      {t('support.creerCompte')}
                     </h4>
                     <p className="text-[14px] text-[#1B1A1B]/70">
-                      Une inscription est requise pour poursuivre vers le paiement.
+                      {t('support.inscriptionRequise')}
                     </p>
                   </div>
 
-                  <Field label="Nom complet">
+                  <Field label={t('support.nom')}>
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Jean Dupont"
+                      placeholder={t('support.nomExemple')}
                       className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors"
                     />
                   </Field>
 
-                  <Field label="Email">
+                  <Field label={t('support.email')}>
                     <input
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="jean.dupont@email.com"
+                      placeholder={t('support.emailExemple')}
                       type="email"
                       className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors"
                     />
                   </Field>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Montant (€)">
+                    <Field label={t('support.montant')}>
                       <input
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
@@ -225,14 +231,14 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                         className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors"
                       />
                     </Field>
-                    <Field label="Fréquence">
+                    <Field label={t('support.frequence')}>
                       <select
                         value={frequency}
                         onChange={(e) => setFrequency(e.target.value as 'oneTime' | 'monthly')}
                         className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors cursor-pointer"
                       >
-                        <option value="oneTime">Don ponctuel</option>
-                        <option value="monthly">Don mensuel</option>
+                        <option value="oneTime">{t('support.donPonctuel')}</option>
+                        <option value="monthly">{t('support.donMensuel')}</option>
                       </select>
                     </Field>
                   </div>
@@ -256,10 +262,10 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                 >
                   <div>
                     <h4 className="text-[18px] font-bold text-[#1B1A1B] mb-1">
-                      Choisissez un mode de paiement
+                      {t('support.choisirMode')}
                     </h4>
                     <p className="text-[14px] text-[#1B1A1B]/70">
-                      Les coordonnées affichées sont fictives — à remplacer par l'administrateur.
+                      {t('support.coordonneesFictives')}
                     </p>
                   </div>
 
@@ -318,19 +324,19 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   {method === 'virement' && (
                     <>
                       <h4 className="text-[18px] font-bold text-[#1B1A1B] flex items-center gap-2">
-                        <Banknote className="w-5 h-5 text-[#FC640F]" /> Virement bancaire
+                        <Banknote className="w-5 h-5 text-[#FC640F]" /> {t('support.method.virement')}
                       </h4>
-                      <DetailRow label="Banque" value={config.bankTransfer.bankName} />
-                      <DetailRow label="Titulaire" value={config.bankTransfer.accountHolder} />
+                      <DetailRow label={t('support.banque')} value={config.bankTransfer.bankName} />
+                      <DetailRow label={t('support.titulaire')} value={config.bankTransfer.accountHolder} />
                       <DetailRow
-                        label="IBAN"
+                        label={t('support.iban')}
                         value={config.bankTransfer.iban}
                         copyable
                         copied={copied === 'iban'}
                         onCopy={() => copyText(config.bankTransfer.iban, 'iban')}
                       />
                       <DetailRow
-                        label="BIC"
+                        label={t('support.bic')}
                         value={config.bankTransfer.bic}
                         copyable
                         copied={copied === 'bic'}
@@ -346,38 +352,38 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   {method === 'card' && (
                     <>
                       <h4 className="text-[18px] font-bold text-[#1B1A1B] flex items-center gap-2">
-                        <CreditCard className="w-5 h-5 text-[#FC640F]" /> Paiement par carte
+                        <CreditCard className="w-5 h-5 text-[#FC640F]" /> {t('support.paiementCarte')}
                       </h4>
                       <div className="rounded-[12px] bg-[#FC640F]/10 px-4 py-3 flex items-start gap-2 text-[13px] text-[#1B1A1B]/80">
                         <ShieldCheck className="w-4 h-4 text-[#FC640F] shrink-0 mt-0.5" />
                         <span>{config.card.notice}</span>
                       </div>
                       <p className="text-[13px] text-[#1B1A1B]/60">
-                        Passerelle : <span className="font-semibold text-[#1B1A1B]">{config.card.provider}</span>
+                        {t('support.passerelle')} : <span className="font-semibold text-[#1B1A1B]">{config.card.provider}</span>
                       </p>
-                      <Field label="Numéro de carte">
+                      <Field label={t('support.numeroCarte')}>
                         <input
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
-                          placeholder="4242 4242 4242 4242"
+                          placeholder={t('support.carteExemple')}
                           inputMode="numeric"
                           className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] tracking-[0.1em] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors"
                         />
                       </Field>
                       <div className="grid grid-cols-2 gap-3">
-                        <Field label="Expiration">
+                        <Field label={t('support.expiration')}>
                           <input
                             value={cardExpiry}
                             onChange={(e) => setCardExpiry(e.target.value)}
-                            placeholder="MM/AA"
+                            placeholder={t('support.expirationExemple')}
                             className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors"
                           />
                         </Field>
-                        <Field label="CVV">
+                        <Field label={t('support.cvv')}>
                           <input
                             value={cardCvv}
                             onChange={(e) => setCardCvv(e.target.value)}
-                            placeholder="123"
+                            placeholder={t('support.cvvExemple')}
                             inputMode="numeric"
                             className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors"
                           />
@@ -390,10 +396,10 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   {method === 'crypto' && (
                     <>
                       <h4 className="text-[18px] font-bold text-[#1B1A1B] flex items-center gap-2">
-                        <Coins className="w-5 h-5 text-[#FC640F]" /> Cryptomonnaies
+                        <Coins className="w-5 h-5 text-[#FC640F]" /> {t('support.method.crypto')}
                       </h4>
                       <p className="text-[13px] text-[#1B1A1B]/60">
-                        Transférez le montant en crypto vers l'adresse correspondante, puis confirmez.
+                        {t('support.cryptoInstruction')}
                       </p>
                       <div className="flex flex-col gap-3">
                         {config.cryptos.map((c) => (
@@ -426,7 +432,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
-                                {copied === c.id ? 'Copié' : 'Copier'}
+                                {copied === c.id ? t('support.copie') : t('support.copier')}
                               </button>
                             </div>
                             <code className="block text-[12px] font-mono text-[#1B1A1B]/70 break-all bg-[#1B1A1B]/5 rounded-[8px] px-3 py-2">
@@ -443,16 +449,14 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     <div className="flex items-center gap-2 mb-2">
                       <Paperclip className="w-4 h-4 text-[#FC640F]" />
                       <h4 className="text-[15px] font-bold text-[#1B1A1B]">
-                        Preuve de confirmation
+                        {t('support.preuveTitre')}
                       </h4>
                       <span className="ml-auto text-[11px] font-medium text-[#FC640F] uppercase tracking-wide">
-                        Obligatoire
+                        {t('support.preuveObligatoire')}
                       </span>
                     </div>
                     <p className="text-[13px] text-[#1B1A1B]/70 mb-3">
-                      Fournissez une capture d'écran ou un document PDF prouvant le
-                      paiement (virement, reçu, transaction crypto). Le bouton de
-                      confirmation ne s'activera qu'après upload.
+                      {t('support.preuveDescription')}
                     </p>
 
                     {proofFile ? (
@@ -468,7 +472,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                             {proofName}
                           </p>
                           <p className="text-[11px] text-[#1B1A1B]/50">
-                            Preuve attachée — prêt à valider
+                            {t('support.preuveAttachee')}
                           </p>
                         </div>
                         <button
@@ -479,7 +483,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                             setProofError('');
                           }}
                           className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[#9CA3AF] hover:bg-[#1B1A1B]/5 hover:text-[#EF4444] transition-colors"
-                          aria-label="Retirer la preuve"
+                          aria-label={t('support.preuveRetirer')}
                         >
                           <XCircle className="w-4 h-4" />
                         </button>
@@ -498,9 +502,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                               file.type === 'application/pdf' ||
                               /\.pdf$/i.test(file.name);
                             if (!isImg && !isPdf) {
-                              setProofError(
-                                'Format non accepté : veuillez fournir une image (JPG, PNG…) ou un PDF.'
-                              );
+                              setProofError(t('support.preuveErreurFormat'));
                               setProofFile(null);
                               setProofName('');
                               return;
@@ -513,10 +515,10 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                         <div className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] bg-white border border-[#1B1A1B]/15 px-4 py-6 text-center hover:border-[#FC640F] transition-colors">
                           <Paperclip className="w-5 h-5 text-[#FC640F]" />
                           <span className="text-[13px] font-semibold text-[#1B1A1B]">
-                            Cliquez pour joindre un fichier
+                            {t('support.preuveJoindre')}
                           </span>
                           <span className="text-[11px] text-[#1B1A1B]/50">
-                            Image (JPG, PNG) ou PDF
+                            {t('support.preuveFormats')}
                           </span>
                         </div>
                       </label>
@@ -547,11 +549,18 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     <Check className="w-8 h-8" />
                   </div>
                   <h4 className="font-['Bebas_Neue'] text-[32px] leading-none text-[#1B1A1B]">
-                    Merci pour votre soutien !
+                    {t('support.merciSoutien')}
                   </h4>
                   <p className="text-[14px] text-[#1B1A1B]/70 max-w-[380px] leading-relaxed">
-                    Votre inscription et votre paiement {method === 'card' ? 'par carte' : method === 'virement' ? 'par virement' : 'en crypto'} ont été enregistrés.
-                    Un email de confirmation a été envoyé à {email}.
+                    {t('support.enregistre', {
+                      method:
+                        method === 'card'
+                          ? t('support.parCarte')
+                          : method === 'virement'
+                            ? t('support.parVirement')
+                            : t('support.enCrypto'),
+                      email,
+                    })}
                   </p>
                 </motion.div>
               )}
@@ -568,7 +577,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     onClick={() => (step === 'details' ? setStep('method') : setStep('register'))}
                     className="px-5 py-3 rounded-[12px] border border-[#1B1A1B]/15 text-[15px] font-semibold text-[#1B1A1B] hover:bg-[#1B1A1B]/5 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    <ArrowLeft className="w-4 h-4" /> Retour
+                    <ArrowLeft className="w-4 h-4" /> {t('support.retour')}
                   </button>
                 )}
                 <div className="flex-1" />
@@ -580,7 +589,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
                     style={{ backgroundColor: INK }}
                   >
-                    {registering ? 'Inscription…' : 'Continuer'}
+                    {registering ? t('support.inscriptionEnCours') : t('support.continuer')}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
@@ -591,7 +600,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
                     style={{ backgroundColor: ORANGE }}
                   >
-                    Continuer
+                    {t('support.continuer')}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
@@ -606,18 +615,16 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                         (!cardNumber || !cardExpiry || !cardCvv))
                     }
                     title={
-                      !proofFile
-                        ? 'Joindre une preuve de confirmation (image ou PDF)'
-                        : undefined
+                      !proofFile ? t('support.preuveRequise') : undefined
                     }
                     className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ backgroundColor: ORANGE }}
                   >
                     {paying
-                      ? 'Traitement…'
+                      ? t('support.traitement')
                       : method === 'card'
-                        ? 'Payer'
-                        : 'Confirmer le paiement'}
+                        ? t('support.payer')
+                        : t('support.confirmer')}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
@@ -630,7 +637,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                 className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center transition-colors"
                 style={{ backgroundColor: INK }}
               >
-                Fermer
+                {t('support.fermer')}
               </button>
             )}
           </div>
@@ -654,6 +661,7 @@ function DetailRow({
   copied?: boolean;
   onCopy?: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
       <span className="text-[13px] font-medium text-[#1B1A1B]/60 whitespace-nowrap">{label}</span>
@@ -665,7 +673,7 @@ function DetailRow({
           <button
             type="button"
             onClick={onCopy}
-            aria-label={`Copier ${label}`}
+            aria-label={t('support.copierLabel', { label })}
             className="w-8 h-8 rounded-[10px] border border-[#1B1A1B]/15 flex items-center justify-center text-[#1B1A1B] hover:border-[#FC640F] hover:text-[#FC640F] transition-colors cursor-pointer shrink-0"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-[#FC640F]" /> : <Copy className="w-3.5 h-3.5" />}
