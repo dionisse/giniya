@@ -68,12 +68,19 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
 ];
 
 const STORAGE_KEY = 'asm-session';
-// Comptes crees automatiquement apres un don (pour detecter les doublons et
-// permettre la relance d'email de confirmation plus tard)
+// Comptes creables automatiquement apres un don (pour detecter les doublons)
 const ACCOUNTS_KEY = 'asm-accounts';
+// Comptes donateur crees apres un don : stockent le mot de passe pour permettre
+// la connexion ulterieure (espace « donateur »).
+const DONOR_ACCOUNTS_KEY = 'asm-donor-accounts';
 // Inscriptions soumis via le formulaire « s'inscrire » de la page de connexion,
 // en attente de validation par l'administration
 const REGISTRATIONS_KEY = 'asm-registrations';
+
+/** Compte donateur stocke avec son mot de passe (pour la connexion). */
+interface StoredDonorAccount extends AppUser {
+  password: string;
+}
 
 export type RegistrationStatus = 'pending' | 'approved' | 'rejected';
 
@@ -101,13 +108,15 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   /**
-   * Cree automatiquement un compte (espace admin) apres un don :
-   * la session est ouverte et le compte est stocke pour les accès futurs.
+   * Cree automatiquement un compte donateur (espace « donateur ») apres un don
+   * confirme : la session est ouverte et le compte (avec mot de passe) est
+   * stocke pour les accès futurs. Retourne le compte créé.
    */
   createDonorAccount: (input: {
     name: string;
     email: string;
-  }) => Promise<{ ok: boolean; error?: string }>;
+    password?: string;
+  }) => Promise<{ ok: boolean; user?: AppUser; error?: string }>;
   /** Soumet une inscription en attente de validation par l'administration. */
   register: (input: {
     name: string;
@@ -167,19 +176,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const reg = readRegistrations().find(
           (r) => r.email.toLowerCase() === emailLower && r.status === 'approved'
         );
-        if (!reg) {
-          return { ok: false, error: 'Compte introuvable.' };
+        if (reg) {
+          if (reg.password !== password) {
+            return { ok: false, error: 'Mot de passe incorrect.' };
+          }
+          appUser = {
+            id: reg.id,
+            email: reg.email,
+            name: reg.name,
+            space: reg.space,
+            role: ROLE_BY_SPACE[reg.space],
+          };
+        } else {
+          // Compte donateur créé automatiquement après un don
+          const donor = readDonorAccounts().find(
+            (a) => a.email.toLowerCase() === emailLower,
+          );
+          if (!donor) {
+            return { ok: false, error: 'Compte introuvable.' };
+          }
+          if (donor.password !== password) {
+            return { ok: false, error: 'Mot de passe incorrect.' };
+          }
+          appUser = {
+            id: donor.id,
+            email: donor.email,
+            name: donor.name,
+            space: donor.space,
+            role: donor.role,
+          };
         }
-        if (reg.password !== password) {
-          return { ok: false, error: 'Mot de passe incorrect.' };
-        }
-        appUser = {
-          id: reg.id,
-          email: reg.email,
-          name: reg.name,
-          space: reg.space,
-          role: ROLE_BY_SPACE[reg.space],
-        };
       }
       setUser(appUser);
       try {
@@ -201,30 +227,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Cree un compte donateur (espace admin) apres un don :
-  // verifie les doublons, ouvre la session et stocke le compte.
+  // Lecture des comptes donateur (avec mot de passe)
+  const readDonorAccounts = (): StoredDonorAccount[] => {
+    try {
+      const raw = localStorage.getItem(DONOR_ACCOUNTS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as StoredDonorAccount[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  // Cree un compte donateur (espace « donateur ») apres un don confirme :
+  // verifie les doublons, ouvre la session, stocke le compte avec son mot de
+  // passe pour permettre la connexion ulterieure.
   const createDonorAccount = useCallback(
-    async (input: { name: string; email: string }) => {
+    async (input: { name: string; email: string; password?: string }) => {
       await new Promise((resolve) => setTimeout(resolve, 300));
       const email = input.email.trim().toLowerCase();
       const name = input.name.trim();
+      const password = input.password ?? '';
       if (!email || !name) {
         return { ok: false, error: 'Informations invalides.' };
       }
+      if (password && password.length < 6) {
+        return { ok: false, error: 'Le mot de passe doit contenir au moins 6 caractères.' };
+      }
 
-      // Verifie les doublons : comptes demo + comptes deja crees
+      // Verifie les doublons : comptes demo + comptes donateur + inscriptions
       const existingEmails = new Set(
         DEMO_ACCOUNTS.map((a) => a.email.toLowerCase())
       );
-      try {
-        const raw = localStorage.getItem(ACCOUNTS_KEY);
-        if (raw) {
-          const created = JSON.parse(raw) as AppUser[];
-          created.forEach((u) => existingEmails.add(u.email.toLowerCase()));
-        }
-      } catch {
-        // ignore
-      }
+      readDonorAccounts().forEach((u) => existingEmails.add(u.email.toLowerCase()));
+      readRegistrations().forEach((r) => {
+        if (r.status !== 'rejected') existingEmails.add(r.email.toLowerCase());
+      });
       if (existingEmails.has(email)) {
         return { ok: false, error: 'Un compte existe deja avec cet email.' };
       }
@@ -233,18 +271,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: 'donor-' + Date.now(),
         email: input.email.trim(),
         name,
-        space: 'admin',
-        role: 'Donateur · Espace admin',
+        space: 'donateur',
+        role: ROLE_BY_SPACE.donateur,
       };
       setUser(appUser);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appUser));
-        const created = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]') as AppUser[];
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...created, appUser]));
+        // Stocke le compte avec le mot de passe pour la connexion future
+        localStorage.setItem(
+          DONOR_ACCOUNTS_KEY,
+          JSON.stringify([...readDonorAccounts(), { ...appUser, password }]),
+        );
       } catch {
         // ignore
       }
-      return { ok: true };
+      return { ok: true, user: appUser };
     },
     []
   );

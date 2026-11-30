@@ -46,7 +46,7 @@ function pushOutbox(entry: OutboxEntry): void {
 }
 
 /**
- * Envoie la confirmation de création de compte après un don.
+ * Envoie la confirmation de création de compte après un don confirmé.
  * Simule une latence réseau et stocke l'email dans la file d'envoi locale.
  */
 export async function sendAccountConfirmationEmail(
@@ -59,13 +59,14 @@ export async function sendAccountConfirmationEmail(
   const body = [
     `Bonjour ${params.name},`,
     '',
-    'Merci pour votre don ! Votre compte a été créé automatiquement :',
+    'Merci pour votre don ! Votre compte donateur a été créé automatiquement :',
     `  - Email : ${params.email}`,
-    `  - Espace : Admin`,
+    `  - Espace : Donateur`,
     `  - Don :${amount}${frequency}`,
     '',
-    'Vous pouvez désormais accéder à votre espace admin pour suivre',
-    'vos campagnes, vos dons et la transparence financière.',
+    'Le don a été enregistré dans votre compte. Vous pouvez désormais',
+    'accéder à votre espace donateur pour suivre vos campagnes, vos dons',
+    'et la transparence financière.',
     '',
     'Avec toute notre gratitude,',
     'L’équipe Amour Solidarité Mondial',
