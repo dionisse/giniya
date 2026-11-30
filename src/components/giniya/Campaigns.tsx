@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { CAMPAIGNS } from '@/lib/campaigns';
 import { CampaignCard, type CampaignItem } from './CampaignCard';
 
 /**
@@ -22,18 +21,63 @@ const RESOURCES = {
 };
 
 
-/** Les programmes de collecte (données partagées) affichés sur la page principale. */
-const CAMPAIGNS_DATA: CampaignItem[] = CAMPAIGNS.map((c) => ({
-  id: `campaign-${c.id}`,
-  title: c.name,
-  description: c.description,
-  categories: [`campaigns.cat.${c.category}`],
-  raised: `${c.raised.toLocaleString()} €`,
-  goalText: `sur ${c.goal.toLocaleString()} €`,
-  percentage: Math.round((c.raised / c.goal) * 100),
-  badge: `campaigns.cat.${c.category}`,
-  image: c.image,
-}));
+/** Les 3 campagnes génériques affichées sur la page principale. */
+const CAMPAIGNS_DATA: CampaignItem[] = [
+  {
+    id: 'campaign-1',
+    title: "Cagnotte d’urgence pour les familles en difficulté",
+    description:
+      "Soutenir concrètement les familles en difficulté grâce à une aide financière d’urgence, des dons matériels et un accompagnement au quotidien.",
+    categories: [
+      'campaigns.cat.shelter',
+      'campaigns.cat.water',
+      'campaigns.cat.food',
+      'campaigns.cat.medical',
+    ],
+    raised: '45 300 €',
+    goalText: 'sur 60 000 €',
+    percentage: 75,
+    badge: 'campaign.1.badge',
+    image:
+      'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'campaign-2',
+    title: 'Soutien matériel et alimentaire pour les communautés fragiles',
+    description:
+      'Apporter une aide matérielle et alimentaire aux communautés les plus fragiles, en France et à l’étranger, pour répondre aux besoins essentiels.',
+    categories: [
+      'campaigns.cat.shelter',
+      'campaigns.cat.water',
+      'campaigns.cat.food',
+      'campaigns.cat.medical',
+    ],
+    raised: '218 500 €',
+    goalText: 'sur 250 000 €',
+    percentage: 68,
+    badge: 'campaign.2.badge',
+    image:
+      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'campaign-3',
+    title: 'Solidarité internationale : accompagnement des personnes vulnérables',
+    description:
+      'Accompagner les personnes vulnérables dans nos zones d’intervention internationale par un soutien durable, des actions de solidarité et un appui concret.',
+    categories: [
+      'campaigns.cat.shelter',
+      'campaigns.cat.water',
+      'campaigns.cat.food',
+      'campaigns.cat.medical',
+    ],
+    raised: '218 500 €',
+    goalText: 'sur 250 000 €',
+    percentage: 68,
+    badge: 'campaign.3.badge',
+    image:
+      'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=85',
+  },
+];
 const AWWWARDS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const AWWWARDS_HOVER_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
