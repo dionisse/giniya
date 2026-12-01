@@ -113,11 +113,15 @@ export function ProfileCard({
   role,
   spaceLabel,
   stats,
+  avatar,
+  children,
 }: {
   name: string;
   role: string;
   spaceLabel: string;
   stats: { value: string; label: string }[];
+  avatar?: string | null;
+  children?: ReactNode;
 }) {
   return (
     <motion.div
@@ -138,7 +142,15 @@ export function ProfileCard({
             className="flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold text-white"
             style={{ backgroundColor: SPACE_PRIMARY }}
           >
-            {name.charAt(0).toUpperCase()}
+            {avatar ? (
+              <img
+                src={avatar}
+                alt={`Photo de profil de ${name}`}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              name.charAt(0).toUpperCase()
+            )}
           </div>
         </div>
         <h3 className="mt-4 max-w-full break-words text-base font-bold text-[#111827]">
@@ -156,6 +168,7 @@ export function ProfileCard({
         </span>
       </div>
 
+      {children}
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s) => (
           <div

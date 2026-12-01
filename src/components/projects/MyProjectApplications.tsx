@@ -11,7 +11,13 @@ import {
   type ProjectApplication,
 } from '@/lib/projectApplications';
 
-export default function MyProjectApplications() {
+export default function MyProjectApplications({
+  onApplicationsChange,
+  onApplicationsError,
+}: {
+  onApplicationsChange?: (applications: ProjectApplication[]) => void;
+  onApplicationsError?: (message: string) => void;
+} = {}) {
   const { user } = useAuth();
   const [applications, setApplications] = useState<ProjectApplication[]>([]);
   const [error, setError] = useState('');
@@ -46,6 +52,12 @@ export default function MyProjectApplications() {
     };
   }, [user]);
 
+  useEffect(() => {
+    if (!loading) {
+      onApplicationsError?.(error);
+      if (!error) onApplicationsChange?.(applications);
+    }
+  }, [applications, loading, error, onApplicationsChange, onApplicationsError]);
   const remove = async (application: ProjectApplication) => {
     if (
       !user ||

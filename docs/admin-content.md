@@ -76,7 +76,7 @@ Les erreurs de stockage ou de validation sont affichées, sans annoncer de succ�
 - Navigation : sections réelles du tableau de bord, gestion des contenus, inscriptions et équipe. Sélecteur équivalent sur mobile.
 - Recherche : filtre les campagnes de l’aperçu et la liste de gestion ; Entrée mène à la gestion.
 - Bandeau : ouvre la gestion ; « Nouvelle campagne » ouvre l’éditeur ; « Modifier » sur une carte ouvre le bon contenu.
-- Notifications : ouvre les demandes d’inscription en attente ; messages : ouvre un brouillon dans le logiciel de messagerie (`mailto:contact@amour-solidarite.org`), sans envoi automatique.
+- Notifications : ouvre les demandes d’inscription en attente ; messages : ouvre la messagerie des participants dans l’espace admin (voir `docs/member-workspace.md`).
 - Paramètres : ouvre la configuration des moyens de paiement ; favoris et suivi de l’équipe sont des interactions de la session, sans notification envoyée.
 - Validation/refus des inscriptions et boutons des moyens de paiement : parcours locaux existants, explicitement signalés comme tels. Les fausses statistiques du graphique sont identifiées comme démonstration.
 
@@ -91,3 +91,7 @@ Aucun ancien mot de passe démo/en clair ne doit être importé. Prévoir invita
 ## Vérification automatisée
 
 `npm test` comprend la validation du catalogue, les erreurs de stockage, les conflits de version et une exécution de la migration + seed dans PostgreSQL embarqué (PGlite) : lecture anonyme, refus des écritures non-admin, droits admin, validation SQL, contrôle de version et audit. Ces tests ne nécessitent ni clé ni base externe et ne remplacent pas une recette sur Supabase hébergé.
+
+## Extension espace participant
+
+La photo de profil, la messagerie participant/admin et les notifications de réponse disposent également de leur adaptateur local/Supabase et de la migration `20261201010000_create_member_workspace.sql`. Voir `docs/member-workspace.md` pour les politiques privées, le bucket photo et les limites de raccordement. Les e-mails, paiements et dossiers restent distincts de cette messagerie.

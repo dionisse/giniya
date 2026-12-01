@@ -1,3 +1,4 @@
+import MemberProvider from '@/components/member/MemberProvider';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { ContentProvider } from '@/components/content/ContentProvider';
@@ -55,71 +56,73 @@ function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
-        <ContentProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<PublicSite />} />
-              <Route path="/campagnes" element={<CampaignsPage />} />
-              <Route path="/projets" element={<ProjectsPage />} />
-              <Route
-                path="/projet"
-                element={<Navigate to="/projets" replace />}
-              />
-              <Route
-                path="/tous-les-campagnes"
-                element={<AllCampaignsPage />}
-              />
-              <Route path="/connexion" element={<Login />} />
-              <Route
-                path="/admin"
-                element={
-                  <RequireAuth space="admin">
-                    <AdminSpace />
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/participant/candidatures/:applicationId"
-                element={
-                  <RequireAuth space="participant">
-                    <ProjectApplicationPreviewPage />
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/participant"
-                element={
-                  <RequireAuth space="participant">
-                    <SpaceLayout space="participant">
-                      <ParticipantSpace />
-                    </SpaceLayout>
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/donateur"
-                element={
-                  <RequireAuth space="donateur">
-                    <SpaceLayout space="donateur">
-                      <DonateurSpace />
-                    </SpaceLayout>
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/commercial"
-                element={
-                  <RequireAuth space="commercial">
-                    <SpaceLayout space="commercial">
-                      <CommercialSpace />
-                    </SpaceLayout>
-                  </RequireAuth>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </ContentProvider>
+        <MemberProvider>
+          <ContentProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<PublicSite />} />
+                <Route path="/campagnes" element={<CampaignsPage />} />
+                <Route path="/projets" element={<ProjectsPage />} />
+                <Route
+                  path="/projet"
+                  element={<Navigate to="/projets" replace />}
+                />
+                <Route
+                  path="/tous-les-campagnes"
+                  element={<AllCampaignsPage />}
+                />
+                <Route path="/connexion" element={<Login />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <RequireAuth space="admin">
+                      <AdminSpace />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/participant/candidatures/:applicationId"
+                  element={
+                    <RequireAuth space="participant">
+                      <ProjectApplicationPreviewPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/participant"
+                  element={
+                    <RequireAuth space="participant">
+                      <SpaceLayout space="participant">
+                        <ParticipantSpace />
+                      </SpaceLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/donateur"
+                  element={
+                    <RequireAuth space="donateur">
+                      <SpaceLayout space="donateur">
+                        <DonateurSpace />
+                      </SpaceLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/commercial"
+                  element={
+                    <RequireAuth space="commercial">
+                      <SpaceLayout space="commercial">
+                        <CommercialSpace />
+                      </SpaceLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </ContentProvider>
+        </MemberProvider>
       </AuthProvider>
     </LanguageProvider>
   );

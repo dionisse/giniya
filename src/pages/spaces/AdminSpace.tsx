@@ -1,3 +1,6 @@
+import MemberMessaging from '@/components/member/MemberMessaging';
+import { useMemberWorkspace } from '@/components/member/memberContext';
+import { memberConversations } from '@/lib/memberWorkspace';
 import AdminContentManager from '@/components/content/AdminContentManager';
 import { useContent } from '@/components/content/contentContext';
 import { useEffect, useState } from 'react';
@@ -70,6 +73,10 @@ export default function AdminSpace() {
   } = useAuth();
 
   const { campaigns } = useContent();
+  const { messages: memberMessages } = useMemberWorkspace();
+  const waitingMessages = memberConversations(memberMessages).filter(
+    (c) => c.last.sender_role === 'participant',
+  ).length;
   const [requestedEditor, setRequestedEditor] = useState(0);
   const [requestedCampaignId, setRequestedCampaignId] = useState<number>();
   const [globalSearch, setGlobalSearch] = useState('');
@@ -231,6 +238,12 @@ export default function AdminSpace() {
 
   const navItems = [
     {
+      key: 'messages',
+      icon: Mail,
+      label: `Messages${waitingMessages ? ` (${waitingMessages})` : ''}`,
+      target: 'admin-messages',
+    },
+    {
       key: 'dashboard',
       icon: LayoutDashboard,
       label: 'Tableau de bord',
@@ -381,18 +394,21 @@ export default function AdminSpace() {
               aria-label="Notifications"
             >
               <Bell className="w-[18px] h-[18px]" />
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F97316]" />
+              {pending.length>0&&<span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F97316]" />}
             </button>
             {/* Email */}
             <button
               type="button"
-              className="w-10 h-10 rounded-[14px] bg-[#F5F6FA] flex items-center justify-center text-[#6B7280] hover:bg-[#EEF0F6] transition-colors"
-              onClick={() => {
-                window.location.href = 'mailto:contact@amour-solidarite.org';
-              }}
+              className="relative w-10 h-10 rounded-[14px] bg-[#F5F6FA] flex items-center justify-center text-[#6B7280] hover:bg-[#EEF0F6] transition-colors"
+              onClick={() => goTo('admin-messages')}
               aria-label="Messages"
             >
               <Mail className="w-[18px] h-[18px]" />
+              {waitingMessages > 0 && (
+                <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1.5 text-[10px] text-white">
+                  {waitingMessages}
+                </span>
+              )}
             </button>
             {/* Profil */}
             <div className="flex items-center gap-2.5 bg-[#F5F6FA] rounded-[14px] pl-1.5 pr-3 py-1.5">
@@ -662,6 +678,7 @@ export default function AdminSpace() {
               </div>
             </section>
 
+            <MemberMessaging />
             <AdminContentManager
               requestedEditor={requestedEditor}
               requestedCampaignId={requestedCampaignId}
