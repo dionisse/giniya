@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import MyProjectApplications from '@/components/projects/MyProjectApplications';
 import {
   FolderKanban,
   CalendarClock,
@@ -78,6 +79,8 @@ export default function ParticipantSpace() {
             ]}
           />
       </div>
+
+      <MyProjectApplications />
 
       {/* Statistiques */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

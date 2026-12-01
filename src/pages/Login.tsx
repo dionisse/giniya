@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Lock, LogIn, ShieldCheck, ArrowLeft, Eye, EyeOff, UserPlus, CheckCircle2 } from 'lucide-react';
 import { useAuth, DEMO_ACCOUNTS } from '@/auth/AuthContext';
@@ -9,7 +9,6 @@ import { notifyAdminOfRegistration } from '@/lib/mail';
 export default function Login() {
   const { t } = useLanguage();
   const { login, register, isAuthenticated, user } = useAuth();
-  const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,23 +28,21 @@ export default function Login() {
 
   // Si déjà authentifié, redirection directe vers l'espace
   if (isAuthenticated && user) {
-    navigate(`/${user.space}`, { replace: true });
+    return <Navigate to={`/${user.space}`} replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const result = await login(email, password);
-    setLoading(false);
-    if (result.ok) {
-      // Le contexte a mis à jour l'utilisateur ; on récupère l'espace via le state
-      const account = DEMO_ACCOUNTS.find(
-        (a) => a.email.toLowerCase() === email.trim().toLowerCase()
-      );
-      navigate(`/${account?.space ?? 'admin'}`, { replace: true });
-    } else {
-      setError(result.error ?? 'Erreur de connexion.');
+    try {
+      const result = await login(email, password);
+      if (!result.ok) setError(result.error ?? 'Erreur de connexion.');
+      // La session du contexte détermine la destination via <Navigate>.
+    } catch {
+      setError('Connexion impossible. Vérifiez que le stockage du navigateur est autorisé.');
+    } finally {
+      setLoading(false);
     }
   };
 

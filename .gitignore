@@ -26,3 +26,6 @@ image-search/
 google_drive/
 
 .bolt/
+
+# Local test/browser caches and generated screenshots
+.cache/

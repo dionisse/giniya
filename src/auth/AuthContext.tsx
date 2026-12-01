@@ -7,6 +7,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { authenticateLocalApplicant, createLocalApplicant, readApplicantAccounts } from '@/lib/applicantAccounts';
+
 export type Space = 'admin' | 'participant' | 'donateur' | 'commercial';
 
 export interface AppUser {
@@ -117,6 +119,8 @@ interface AuthContextValue {
     email: string;
     password?: string;
   }) => Promise<{ ok: boolean; user?: AppUser; error?: string }>;
+  /** Compte participant/soumissionnaire dans le mode de démonstration local. */
+  createApplicantAccount: (input: { name: string; email: string; password: string; profile: 'participant' | 'soumissionnaire' }) => Promise<{ ok: boolean; user?: AppUser; error?: string }>;
   /** Soumet une inscription en attente de validation par l'administration. */
   register: (input: {
     name: string;
@@ -188,6 +192,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             role: ROLE_BY_SPACE[reg.space],
           };
         } else {
+          try {
+            const applicant = await authenticateLocalApplicant(emailLower, password);
+            if (applicant) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(applicant));
+              setUser(applicant);
+              return { ok: true };
+            }
+          } catch (error) {
+            return { ok: false, error: error instanceof Error ? error.message : 'Connexion impossible.' };
+          }
           // Compte donateur créé automatiquement après un don
           const donor = readDonorAccounts().find(
             (a) => a.email.toLowerCase() === emailLower,
@@ -260,6 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         DEMO_ACCOUNTS.map((a) => a.email.toLowerCase())
       );
       readDonorAccounts().forEach((u) => existingEmails.add(u.email.toLowerCase()));
+      readApplicantAccounts().forEach((account) => existingEmails.add(account.user.email.toLowerCase()));
       readRegistrations().forEach((r) => {
         if (r.status !== 'rejected') existingEmails.add(r.email.toLowerCase());
       });
@@ -330,6 +345,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const existingEmails = new Set(
         DEMO_ACCOUNTS.map((a) => a.email.toLowerCase())
       );
+      readApplicantAccounts().forEach((account) => existingEmails.add(account.user.email.toLowerCase()));
+      readDonorAccounts().forEach((account) => existingEmails.add(account.email.toLowerCase()));
       readRegistrations().forEach((r) => {
         if (r.status !== 'rejected') existingEmails.add(r.email.toLowerCase());
       });
@@ -351,6 +368,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     []
   );
+
+  const createApplicantAccount = useCallback(async (input: { name: string; email: string; password: string; profile: 'participant' | 'soumissionnaire' }) => {
+    try {
+      const email = input.email.trim().toLowerCase();
+      const taken = DEMO_ACCOUNTS.some((account) => account.email.toLowerCase() === email)
+        || readDonorAccounts().some((account) => account.email.toLowerCase() === email)
+        || readRegistrations().some((registration) => registration.email.toLowerCase() === email && registration.status !== 'rejected');
+      if (taken) return { ok: false, error: 'Cet e-mail est déjà utilisé ou en attente de validation. Connectez-vous avec votre compte.' };
+      const applicant = await createLocalApplicant(input);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(applicant));
+      setUser(applicant);
+      return { ok: true, user: applicant };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Création du compte impossible. Vérifiez que le stockage du navigateur est autorisé.' };
+    }
+  }, []);
 
   // Valide une inscription : crée le compte (pour la connexion) et approuve
   const approveRegistration = useCallback(
@@ -413,6 +446,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       createDonorAccount,
+      createApplicantAccount,
       register,
       listRegistrations,
       approveRegistration,
@@ -423,6 +457,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       createDonorAccount,
+      createApplicantAccount,
       register,
       listRegistrations,
       approveRegistration,

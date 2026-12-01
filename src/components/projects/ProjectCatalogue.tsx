@@ -74,7 +74,7 @@ export default function ProjectCatalogue() {
             },
             {
               label: "Dépôt des candidatures",
-              value: "Prochainement",
+              value: "Formulaire en 6 étapes",
               icon: Network,
             },
           ].map((stat) => (
@@ -376,8 +376,10 @@ export default function ProjectCatalogue() {
             devront être confirmés dans les règlements officiels.
           </p>
           <p className="mt-5 text-sm text-white/60">
-            Le formulaire de candidature sera mis en place prochainement. Aucun
-            dépôt de dossier n’est actuellement possible sur cette page.
+            Le formulaire commun de candidature est disponible en six étapes
+            après inscription ou connexion. Mode démonstration : les dossiers et
+            pièces jointes sont enregistrés uniquement dans votre navigateur,
+            sans transmission à ASM.
           </p>
         </div>
         <p className="mt-6 text-xs text-[#1B1A1B]/50">
@@ -389,7 +391,7 @@ export default function ProjectCatalogue() {
         <ProjectDetailsDialog
           key={selection.project.id}
           project={selection.project}
-          showApplicationNotice={selection.application}
+          showApplicationForm={selection.application}
           onClose={closeDetails}
         />
       )}
