@@ -31,6 +31,11 @@ const storage = await import(
   })
 );
 const accounts = await import(await moduleUrl('applicantAccounts'));
+const preview = await import(
+  await moduleUrl('projectApplicationPreview', {
+    './projectApplicationForm': formUrl,
+  })
+);
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const localValues = new Map();
 globalThis.localStorage = {
@@ -285,6 +290,18 @@ test('IndexedDB conserve les réponses et le contenu binaire, isole les comptes 
   });
   assert.equal(saved.status, 'stored_locally');
   assert.equal(
+    (await storage.getLocalProjectApplication(saved.id, user.id)).id,
+    saved.id,
+  );
+  assert.equal(
+    await storage.getLocalProjectApplication(saved.id, 'autre-compte'),
+    null,
+  );
+  assert.equal(
+    await storage.getLocalProjectApplication('dossier-absent', user.id),
+    null,
+  );
+  assert.equal(
     (await storage.listLocalProjectApplications('autre-compte')).length,
     0,
   );
@@ -377,4 +394,58 @@ test('les nouveaux comptes se reconnectent sans stocker le mot de passe en clair
     await accounts.authenticateLocalApplicant('absent@example.org', password),
     null,
   );
+});
+
+test('l’aperçu reprend toutes les réponses sans tronquer les textes et traduit les choix', () => {
+  const application = {
+    id: 'ASM-test-apercu',
+    userId: user.id,
+    programId: 1,
+    programTitle: PROJECT_CALLS[0].title,
+    createdAt: '2027-01-01T12:00:00Z',
+    status: 'stored_locally',
+    fields: validFields,
+    attachments: validAttachments,
+  };
+  const sections = preview.getApplicationPreviewSections(application);
+  assert.equal(sections.length, 4);
+  const answers = sections.flatMap((section) => section.fields);
+  const answer = (key) => answers.find((field) => field.key === key)?.value;
+  assert.equal(answer('summary'), longText);
+  assert.equal(answer('activities'), longText);
+  assert.equal(answer('organizationType'), 'Consortium / groupement');
+  assert.equal(answer('acronym'), 'Non renseigné');
+  assert.equal(answer('email'), user.email);
+  assert.equal(answer('partners'), longText);
+  assert.equal(
+    preview.formatApplicationAmount('1234.56').replace(/\s/g, ' '),
+    '1 234,56 €',
+  );
+  assert.equal(preview.formatApplicationDate('2027-01-01'), '01 janvier 2027');
+  assert.equal(
+    preview.applicationPreviewPath('identifiant/avec?caractères'),
+    '/participant/candidatures/identifiant%2Favec%3Fcaract%C3%A8res',
+  );
+});
+
+test('l’e-mail préparé vise le contact ASM et demande de joindre manuellement PDF et justificatifs', () => {
+  const application = {
+    id: 'ASM-test-email',
+    programId: 1,
+    programTitle: PROJECT_CALLS[0].title,
+    fields: { ...validFields, title: 'Projet & solidarité\r\nObjet: Test' },
+    attachments: validAttachments,
+  };
+  const link = new URL(preview.buildApplicationEmailUrl(application));
+  assert.equal(link.protocol, 'mailto:');
+  assert.equal(link.pathname, preview.ASM_APPLICATION_EMAIL);
+  assert.ok(!/[\r\n]/.test(link.searchParams.get('subject')));
+  const body = link.searchParams.get('body');
+  assert.ok(body.includes(application.id));
+  assert.ok(body.includes(application.programTitle));
+  assert.ok(body.includes('à joindre manuellement'));
+  assert.ok(body.includes('exporté en PDF'));
+  for (const item of validAttachments) assert.ok(body.includes(item.file.name));
+  assert.equal(link.searchParams.has('attachment'), false);
+  assert.equal(link.searchParams.has('attach'), false);
 });

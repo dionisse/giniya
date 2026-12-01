@@ -29,6 +29,14 @@ Le dépôt de production n’est **pas** connecté à un serveur. L’interface 
 
 Ces mécanismes et les filtres par compte ne constituent **pas** une authentification ni une autorisation de sécurité serveur. Les sessions locales restent modifiables dans le navigateur. Ne pas utiliser ce mode pour recueillir des dossiers réels ou sensibles.
 
+## Aperçu, PDF et e-mail manuel
+
+Après la transaction d’enregistrement, le candidat est dirigé vers `/participant/candidatures/:applicationId`. Cette page dédiée, accessible aussi dans l’historique de l’espace participant/soumissionnaire, reprend les six parties, les réponses complètes, les montants, les déclarations, la date et la référence locale. La lecture du dossier est filtrée par le compte connecté ; un identifiant absent ou celui d’un autre compte n’affiche aucun document.
+
+« Imprimer / Enregistrer en PDF » appelle l’impression du navigateur. La feuille A4 exclut navigation et commandes, conserve les textes complets et les six parties, et inclut un inventaire des pièces jointes. Les fichiers binaires ne sont pas incorporés au PDF : ils restent téléchargeables séparément depuis l’aperçu et l’historique.
+
+« Préparer l’e-mail à ASM » ouvre un lien `mailto:` vers `contact@amour-solidarite.org`, l’adresse de contact déjà affichée dans le pied de page. Le sujet et le brouillon reprennent le programme et la référence du dossier. Le candidat doit enregistrer le PDF, le joindre avec les justificatifs dans sa propre messagerie, puis envoyer lui-même le message. Aucun service d’e-mail simulé n’est utilisé pour prétendre envoyer ce dossier ; les pièces jointes ne sont pas ajoutées automatiquement. Le site ne peut pas constater l’envoi ni la réception du message et ne change donc pas le statut local en « reçu » ou « envoyé ».
+
 ## Avant une ouverture aux candidatures réelles
 
 Remplacer l’authentification mockée par un fournisseur serveur (par exemple Supabase Auth), puis raccorder l’adaptateur `src/lib/projectApplications.ts` à une API :

@@ -5,14 +5,9 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  FileText,
-  Trash2,
-} from 'lucide-react';
+import { Navigate } from 'react-router-dom';
+import { applicationPreviewPath } from '@/lib/projectApplicationPreview';
+import { ArrowLeft, ArrowRight, FileText, Trash2 } from 'lucide-react';
 import { useAuth, type AppUser } from '@/auth/AuthContext';
 import { formatProjectBudget, type ProjectCall } from '@/lib/projects';
 import {
@@ -137,14 +132,12 @@ function ApplicationSteps({
   user,
   onDirtyChange,
   onBusyChange,
-  onClose,
   onBack,
 }: {
   project: ProjectCall;
   user: AppUser;
   onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void;
-  onClose: () => void;
   onBack: () => void;
 }) {
   const [fields, setFields] = useState<ApplicationFields>({
@@ -300,52 +293,7 @@ function ApplicationSteps({
   };
 
   if (receipt)
-    return (
-      <div className="space-y-5 py-3">
-        <CheckCircle2 className="h-12 w-12 text-[#FC640F]" aria-hidden="true" />
-        <h3
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-2xl font-semibold focus:outline-none"
-        >
-          Dossier enregistré sur cet appareil
-        </h3>
-        <p className="text-sm leading-relaxed">
-          Votre dossier et ses {receipt.attachments.length} pièce(s) jointe(s)
-          ont été enregistrés dans ce navigateur.{' '}
-          <strong>Aucun dossier n’a été transmis à ASM.</strong>
-        </p>
-        <div className="rounded-xl bg-[#1B1A1B]/5 p-4 text-sm">
-          <p className="break-all font-semibold">
-            Référence locale : {receipt.id}
-          </p>
-          <p className="mt-2">Programme : {project.title}</p>
-          <p className="mt-2">Projet : {fields.title}</p>
-          <p className="mt-2">
-            Financement demandé :{' '}
-            {formatProjectBudget(Number(fields.requestedAmount))}
-          </p>
-        </div>
-        <p className="text-sm leading-relaxed text-[#1B1A1B]/65">
-          Vous pouvez consulter, télécharger et supprimer ce dossier depuis «
-          Mes candidatures » dans votre espace participant, sur ce même
-          appareil. Effacer les données du navigateur supprimera aussi cet
-          enregistrement.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/participant#mes-candidatures" className={buttonClass}>
-            Mes candidatures
-          </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-[#1B1A1B]/20 px-5 py-3 text-sm"
-          >
-            Fermer
-          </button>
-        </div>
-      </div>
-    );
+    return <Navigate to={applicationPreviewPath(receipt.id)} replace />;
 
   return (
     <div>
@@ -635,13 +583,11 @@ export default function ProjectApplicationWizard({
   project,
   onDirtyChange,
   onBusyChange,
-  onClose,
   onBack,
 }: {
   project: ProjectCall;
   onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void;
-  onClose: () => void;
   onBack: () => void;
 }) {
   const { user } = useAuth();
@@ -671,7 +617,6 @@ export default function ProjectApplicationWizard({
           user={user}
           onDirtyChange={onDirtyChange}
           onBusyChange={onBusyChange}
-          onClose={onClose}
           onBack={onBack}
         />
       ) : (

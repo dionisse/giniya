@@ -126,7 +126,6 @@ export default function ProjectDetailsDialog({
           project={project}
           onDirtyChange={setApplicationDirty}
           onBusyChange={setApplicationBusy}
-          onClose={requestClose}
           onBack={backToDetails}
         />
       ) : (

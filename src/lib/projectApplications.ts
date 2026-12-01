@@ -81,6 +81,30 @@ export async function listLocalProjectApplications(
     db.close();
   }
 }
+/** Lit uniquement le dossier demandé, filtré par son propriétaire local. */
+export async function getLocalProjectApplication(
+  id: string,
+  userId: string,
+): Promise<ProjectApplication | null> {
+  const db = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = db
+        .transaction(STORE, 'readonly')
+        .objectStore(STORE)
+        .get(id);
+      request.onsuccess = () => {
+        const record = request.result as ProjectApplication | undefined;
+        resolve(record?.userId === userId ? record : null);
+      };
+      request.onerror = () =>
+        reject(new Error('Impossible de lire ce dossier sur cet appareil.'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
 export async function saveLocalProjectApplication(input: {
   id: string;
   user: AppUser;

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { applicationPreviewPath } from '@/lib/projectApplicationPreview';
+import { downloadApplicationFile as download } from '@/lib/projectApplicationDownloads';
+import { Download, Trash2, FileText } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { formatProjectBudget } from '@/lib/projects';
 import {
@@ -7,17 +10,6 @@ import {
   deleteLocalProjectApplication,
   type ProjectApplication,
 } from '@/lib/projectApplications';
-
-function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = name;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export default function MyProjectApplications() {
   const { user } = useAuth();
@@ -89,20 +81,22 @@ export default function MyProjectApplications() {
           id="my-applications-title"
           className="text-xl font-semibold text-[#111827]"
         >
-          Mes candidatures · sur cet appareil
+          Historique de mes candidatures
         </h2>
         <a
           href="/projets#project-list"
-          className="text-sm font-medium text-[#FC640F] underline underline-offset-4"
+          className="text-sm font-medium text-[var(--space-primary,#FC640F)] underline underline-offset-4"
         >
           Consulter les appels à projets
         </a>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-[#111827]/60">
-        Mode démonstration : ces dossiers sont stockés dans ce navigateur et
-        n’ont pas été transmis à ASM. Ils ne sont pas accessibles depuis un
-        autre appareil. Pensez à télécharger vos copies avant d’effacer les
-        données du navigateur.
+        Mode démonstration : ces dossiers sont stockés dans ce navigateur et ne
+        sont pas transmis automatiquement à ASM. Un éventuel envoi manuel par
+        e-mail n’est pas vérifié par le site. Ils ne sont pas accessibles depuis
+        un autre appareil. Pensez à télécharger vos copies avant d’effacer les
+        données du navigateur. Chaque dossier est disponible en aperçu complet
+        pour l’imprimer en PDF et préparer son envoi par e-mail.
       </p>
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-700">
@@ -128,7 +122,7 @@ export default function MyProjectApplications() {
                 <summary className="cursor-pointer text-sm font-semibold text-[#111827]">
                   {application.fields.title}
                   <span className="ml-2 text-xs font-normal text-amber-700">
-                    Enregistré localement · non transmis
+                    Enregistré localement · envoi manuel
                   </span>
                 </summary>
                 <div className="mt-4 space-y-3 text-sm text-[#111827]/75">
@@ -163,7 +157,7 @@ export default function MyProjectApplications() {
                           onClick={() =>
                             download(attachment.file, attachment.file.name)
                           }
-                          className="inline-flex max-w-full items-center gap-2 text-left text-[#FC640F] underline underline-offset-4"
+                          className="inline-flex max-w-full items-center gap-2 text-left text-[var(--space-primary,#FC640F)] underline underline-offset-4"
                         >
                           <Download size={14} className="shrink-0" />
                           <span className="break-all">
@@ -176,6 +170,14 @@ export default function MyProjectApplications() {
                 </div>
               </details>
               <div className="mt-4 flex flex-wrap gap-4">
+                <Link
+                  to={applicationPreviewPath(application.id)}
+                  aria-label={`Ouvrir l’aperçu du dossier ${application.fields.title}`}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#1B1A1B] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--space-primary,#FC640F)]"
+                >
+                  <FileText size={14} />
+                  Aperçu / PDF / E-mail
+                </Link>
                 <button
                   type="button"
                   onClick={() => {

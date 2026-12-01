@@ -18,6 +18,7 @@ import Footer from '@/components/giniya/Footer';
 import Login from '@/pages/Login';
 import CampaignsPage from '@/pages/CampaignsPage';
 import ProjectsPage from '@/pages/ProjectsPage';
+import ProjectApplicationPreviewPage from '@/pages/ProjectApplicationPreviewPage';
 import AllCampaignsPage from '@/pages/AllCampaignsPage';
 
 // Espaces
@@ -66,6 +67,14 @@ function App() {
               element={
                 <RequireAuth space="admin">
                   <AdminSpace />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/participant/candidatures/:applicationId"
+              element={
+                <RequireAuth space="participant">
+                  <ProjectApplicationPreviewPage />
                 </RequireAuth>
               }
             />
