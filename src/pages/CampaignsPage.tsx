@@ -1,16 +1,16 @@
+import { useContent } from '@/components/content/contentContext';
+import { ContentStatus } from '@/components/content/ContentProvider';
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { X, Heart, CalendarDays, Users, Trophy, Share2 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import {
-  CAMPAIGNS,
-  campaignField,
-  type Campaign,
-  type Localized,
-} from '@/lib/campaigns';
+import { campaignField, type Campaign, type Localized } from '@/lib/campaigns';
 import SupportModal from '@/components/campaigns/SupportModal';
-import { ArrowIcon, DashedDivider } from '@/components/campaigns/PageDecorations';
+import {
+  ArrowIcon,
+  DashedDivider,
+} from '@/components/campaigns/PageDecorations';
 
 /* -------------------------------------------------------------------------- */
 /*  Style de référence : fond blanc, noir #1B1A1B, orange #FC640F,           */
@@ -18,7 +18,6 @@ import { ArrowIcon, DashedDivider } from '@/components/campaigns/PageDecorations
 /*  identique au code fourni (slides d'entrée, stagger, layout, hover).      */
 /* -------------------------------------------------------------------------- */
 const ORANGE = '#FC640F';
-
 
 /** Barrre de progression d'une campagne. */
 function ProgressBar({
@@ -36,7 +35,9 @@ function ProgressBar({
     <div>
       <div className="flex items-center justify-between mb-2">
         <span className="text-[12px] uppercase tracking-[0.48px] text-[#1B1A1B]/60">
-          {reached ? t('campaigns.progress.reached') : t('campaigns.progress.raised')}
+          {reached
+            ? t('campaigns.progress.reached')
+            : t('campaigns.progress.raised')}
         </span>
         <span
           className={`text-[13px] font-semibold ${
@@ -62,18 +63,23 @@ function ProgressBar({
 export default function CampaignsPage() {
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
+  const { campaigns, loading, error } = useContent();
+  const CAMPAIGNS = useMemo(
+    () => campaigns.map((record) => record.item),
+    [campaigns],
+  );
 
   /** Traduction d'un champ de campagne selon la langue active. */
   const L = (field: Localized) => campaignField(field, lang);
 
-  const [activeFilter, setActiveFilter] = useState<'all' | Campaign['category']>(
-    'all',
-  );
+  const [activeFilter, setActiveFilter] = useState<
+    'all' | Campaign['category']
+  >('all');
   const [activeId, setActiveId] = useState<number | null>(null);
 
   const active = useMemo(
     () => CAMPAIGNS.find((c) => c.id === activeId) ?? null,
-    [activeId],
+    [activeId, CAMPAIGNS],
   );
 
   const filtered = useMemo(
@@ -81,7 +87,7 @@ export default function CampaignsPage() {
       activeFilter === 'all'
         ? CAMPAIGNS
         : CAMPAIGNS.filter((c) => c.category === activeFilter),
-    [activeFilter],
+    [activeFilter, CAMPAIGNS],
   );
 
   const featured = CAMPAIGNS.find((c) => c.featured) ?? CAMPAIGNS[0];
@@ -110,12 +116,12 @@ export default function CampaignsPage() {
 
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({
-        title: active ? L(active.name) : undefined,
-        url: window.location.href,
-      }).catch(
-        () => {},
-      );
+      navigator
+        .share({
+          title: active ? L(active.name) : undefined,
+          url: window.location.href,
+        })
+        .catch(() => {});
     } else if (typeof navigator !== 'undefined') {
       navigator.clipboard?.writeText(window.location.href).catch(() => {});
     }
@@ -225,10 +231,26 @@ export default function CampaignsPage() {
             className="w-full grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#1B1A1B]/10 rounded-[16px] overflow-hidden"
           >
             {[
-              { label: t('campaigns.stat.campaigns'), value: CAMPAIGNS.length, icon: Trophy },
-              { label: t('campaigns.stat.raised'), value: `${totalRaised.toLocaleString()} €`, icon: Heart },
-              { label: t('campaigns.stat.supporters'), value: totalSupporters, icon: Users },
-              { label: t('campaigns.daysLeft'), value: '≤ 40', icon: CalendarDays },
+              {
+                label: t('campaigns.stat.campaigns'),
+                value: CAMPAIGNS.length,
+                icon: Trophy,
+              },
+              {
+                label: t('campaigns.stat.raised'),
+                value: `${totalRaised.toLocaleString()} €`,
+                icon: Heart,
+              },
+              {
+                label: t('campaigns.stat.supporters'),
+                value: totalSupporters,
+                icon: Users,
+              },
+              {
+                label: t('campaigns.daysLeft'),
+                value: '≤ 40',
+                icon: CalendarDays,
+              },
             ].map((s) => (
               <div
                 key={s.label}
@@ -248,70 +270,79 @@ export default function CampaignsPage() {
       </section>
 
       {/* ============================== CAMPAGNE EN VEDETTE =================== */}
-      <section className="w-full px-6 md:px-[48px] xl:px-[64px] pb-[48px]">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.7, ease: [0.215, 0.61, 0.355, 1] }}
-          onClick={() => openDetails(featured)}
-          className="w-full cursor-pointer group/featured bg-[#1B1A1B] rounded-[24px] overflow-hidden shadow-2xl"
-        >
-          <div className="flex flex-col md:flex-row">
-            <div className="w-full md:w-[46%] aspect-[4/3] md:aspect-auto bg-gray-900">
-              <img
-                src={featured.image}
-                alt={L(featured.name)}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover/featured:scale-105"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <div className="w-full md:w-[54%] p-8 sm:p-10 md:p-12 flex flex-col justify-between gap-8 md:gap-10">
-              <div className="flex flex-col gap-6">
-                <span className="inline-flex items-center gap-2 self-start rounded-[8px] bg-[#FC640F]/15 text-[#FC640F] text-[12px] font-semibold px-3 py-1.5 uppercase tracking-wide">
-                  <Trophy className="w-4 h-4" /> {t('campaigns.featured')}
-                </span>
-                <h3 className="font-['Bebas_Neue'] font-normal text-[30px] sm:text-[34px] md:text-[40px] leading-[110%] tracking-[-0.72px] uppercase text-white">
-                  {L(featured.name)}
-                </h3>
-                <p className="text-[15px] leading-relaxed text-white/70 max-w-[560px]">
-                  {L(featured.description)}
-                </p>
-
-                <div className="w-full max-w-[440px]">
-                  <ProgressBar
-                    raised={featured.raised}
-                    goal={featured.goal}
-                    reached={featured.raised >= featured.goal}
-                  />
-                  <div className="flex justify-between mt-2 text-[13px]">
-                    <span className="font-semibold text-white">
-                      {featured.raised.toLocaleString()} €
-                    </span>
-                    <span className="text-white/60">
-                      {featured.goal.toLocaleString()} €
-                    </span>
-                  </div>
-                </div>
+      <ContentStatus />
+      {!loading && !error && !CAMPAIGNS.length && (
+        <p role="status" className="p-8 text-center">
+          Aucune campagne disponible pour le moment.
+        </p>
+      )}
+      {featured && (
+        <section className="w-full px-6 md:px-[48px] xl:px-[64px] pb-[48px]">
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: [0.215, 0.61, 0.355, 1] }}
+            onClick={() => openDetails(featured)}
+            className="w-full cursor-pointer group/featured bg-[#1B1A1B] rounded-[24px] overflow-hidden shadow-2xl"
+          >
+            <div className="flex flex-col md:flex-row">
+              <div className="w-full md:w-[46%] aspect-[4/3] md:aspect-auto bg-gray-900">
+                <img
+                  src={featured.image}
+                  alt={L(featured.name)}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover/featured:scale-105"
+                  referrerPolicy="no-referrer"
+                />
               </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] text-white/60">
-                  {L(featured.mentor)} · {t('campaigns.daysLeft')} : {featured.daysLeft}
-                </span>
-                <div className="inline-flex items-center gap-[12px] text-white group-hover/featured:text-[#FC640F] transition-colors duration-300">
-                  <span className="font-sans font-medium text-[18px] uppercase underline decoration-1 underline-offset-4">
-                    {t('campaigns.discover')}
+              <div className="w-full md:w-[54%] p-8 sm:p-10 md:p-12 flex flex-col justify-between gap-8 md:gap-10">
+                <div className="flex flex-col gap-6">
+                  <span className="inline-flex items-center gap-2 self-start rounded-[8px] bg-[#FC640F]/15 text-[#FC640F] text-[12px] font-semibold px-3 py-1.5 uppercase tracking-wide">
+                    <Trophy className="w-4 h-4" /> {t('campaigns.featured')}
                   </span>
-                  <div className="w-[24px] h-[24px] flex items-center justify-center transition-transform duration-300 group-hover/featured:translate-x-1">
-                    <ArrowIcon size={24} />
+                  <h3 className="font-['Bebas_Neue'] font-normal text-[30px] sm:text-[34px] md:text-[40px] leading-[110%] tracking-[-0.72px] uppercase text-white">
+                    {L(featured.name)}
+                  </h3>
+                  <p className="text-[15px] leading-relaxed text-white/70 max-w-[560px]">
+                    {L(featured.description)}
+                  </p>
+
+                  <div className="w-full max-w-[440px]">
+                    <ProgressBar
+                      raised={featured.raised}
+                      goal={featured.goal}
+                      reached={featured.raised >= featured.goal}
+                    />
+                    <div className="flex justify-between mt-2 text-[13px]">
+                      <span className="font-semibold text-white">
+                        {featured.raised.toLocaleString()} €
+                      </span>
+                      <span className="text-white/60">
+                        {featured.goal.toLocaleString()} €
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] text-white/60">
+                    {L(featured.mentor)} · {t('campaigns.daysLeft')} :{' '}
+                    {featured.daysLeft}
+                  </span>
+                  <div className="inline-flex items-center gap-[12px] text-white group-hover/featured:text-[#FC640F] transition-colors duration-300">
+                    <span className="font-sans font-medium text-[18px] uppercase underline decoration-1 underline-offset-4">
+                      {t('campaigns.discover')}
+                    </span>
+                    <div className="w-[24px] h-[24px] flex items-center justify-center transition-transform duration-300 group-hover/featured:translate-x-1">
+                      <ArrowIcon size={24} />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </motion.div>
-      </section>
+          </motion.div>
+        </section>
+      )}
 
       {/* ============================== FILTRES ============================= */}
       <section

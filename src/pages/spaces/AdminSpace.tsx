@@ -1,3 +1,5 @@
+import AdminContentManager from '@/components/content/AdminContentManager';
+import { useContent } from '@/components/content/contentContext';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -30,7 +32,10 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth, type Registration } from '@/auth/AuthContext';
-import { notifyRegistrationApproved, notifyRegistrationRejected } from '@/lib/mail';
+import {
+  notifyRegistrationApproved,
+  notifyRegistrationRejected,
+} from '@/lib/mail';
 import {
   getPaymentConfig,
   savePaymentConfig,
@@ -46,45 +51,6 @@ const VIOLET = '#6C5CE7';
 const VIOLET_CLAIR = '#A29BFE';
 const FONDS = '#F5F6FA';
 
-interface CourseRow {
-  name: string;
-  category: string;
-  progress: number;
-  mentor: string;
-  gradient: string;
-}
-
-const COURSES: CourseRow[] = [
-  {
-    name: 'Forêt verte — Reboisement',
-    category: 'Environnement',
-    progress: 71,
-    mentor: 'Camille Laurent',
-    gradient: 'linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%)',
-  },
-  {
-    name: 'Écoles du soleil',
-    category: 'Éducation',
-    progress: 64,
-    mentor: 'Kofi Mensah',
-    gradient: 'linear-gradient(135deg, #7C6CE0 0%, #B7AEF5 100%)',
-  },
-  {
-    name: 'Eau potable villages',
-    category: 'Solidarité',
-    progress: 100,
-    mentor: 'Amina Diop',
-    gradient: 'linear-gradient(135deg, #5B4BD6 0%, #9F8FE8 100%)',
-  },
-];
-
-const COURSE_PROGRESS = [
-  { label: 'Forêt verte', value: '71 %', delta: '+12 %' },
-  { label: 'Écoles du soleil', value: '64 %', delta: '+8 %' },
-  { label: 'Eau potable', value: '100 %', delta: 'Terminé' },
-  { label: 'Cliniques mobiles', value: '25 %', delta: '+3 %' },
-];
-
 const MENTORS = [
   { name: 'Camille Laurent', role: 'Responsable', initial: 'C' },
   { name: 'Kofi Mensah', role: 'Coordinateur', initial: 'K' },
@@ -95,16 +61,57 @@ const CHART_DATA = [38, 52, 44, 68, 58, 82, 74];
 
 export default function AdminSpace() {
   const { t } = useLanguage();
-  const { user, logout, listRegistrations, approveRegistration, rejectRegistration } =
-    useAuth();
+  const {
+    user,
+    logout,
+    listRegistrations,
+    approveRegistration,
+    rejectRegistration,
+  } = useAuth();
 
+  const { campaigns } = useContent();
+  const [requestedEditor, setRequestedEditor] = useState(0);
+  const [requestedCampaignId, setRequestedCampaignId] = useState<number>();
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [activeSection, setActiveSection] = useState('admin-dashboard');
+  const [following, setFollowing] = useState<string[]>([]);
+  const goTo = (id: string) => {
+    setActiveSection(id);
+    document.getElementById(id)?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+    });
+  };
+  const editCampaign = (id?: number) => {
+    setRequestedCampaignId(id);
+    setRequestedEditor((value) => value + 1);
+    goTo('admin-content');
+  };
+  const COURSES = campaigns
+    .map(({ item }) => ({
+      id: item.id,
+      name: item.name.fr,
+      category: t(`campaigns.cat.${item.category}`),
+      progress: Math.round((item.raised / item.goal) * 100),
+      mentor: item.mentor.fr,
+      gradient: 'linear-gradient(135deg, #6C5CE7 0%, #A29BFE 100%)',
+    }))
+    .filter((c) => c.name.toLowerCase().includes(globalSearch.toLowerCase()));
+  const COURSE_PROGRESS = COURSES.slice(0, 4).map((c) => ({
+    label: c.name,
+    value: `${c.progress} %`,
+    delta: c.progress >= 100 ? 'Objectif atteint' : 'En cours',
+  }));
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
   const [favorites, setFavorites] = useState<string[]>(['Écoles du soleil']);
 
   /* ---------- Configurateur des modes de paiement (admin) ---------- */
-  const [payConfig, setPayConfig] = useState<PaymentConfig>(() => getPaymentConfig());
+  const [payConfig, setPayConfig] = useState<PaymentConfig>(() =>
+    getPaymentConfig(),
+  );
   const [payDirty, setPayDirty] = useState(false);
   const [paySaved, setPaySaved] = useState(false);
 
@@ -138,7 +145,13 @@ export default function AdminSpace() {
       ...prev,
       cryptos: [
         ...prev.cryptos,
-        { id, name: 'Nouvelle crypto', symbol: 'NEW', address: '', network: 'ERC-20' },
+        {
+          id,
+          name: 'Nouvelle crypto',
+          symbol: 'NEW',
+          address: '',
+          network: 'ERC-20',
+        },
       ],
     }));
     setPayDirty(true);
@@ -212,16 +225,36 @@ export default function AdminSpace() {
 
   const toggleFavorite = (name: string) => {
     setFavorites((prev) =>
-      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
+      prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name],
     );
   };
 
   const navItems = [
-    { key: 'dashboard' as const, icon: LayoutDashboard, active: true },
-    { key: 'inbox' as const, icon: InboxIcon, active: false },
-    { key: 'lesson' as const, icon: BookOpen, active: false },
-    { key: 'task' as const, icon: CheckSquare, active: false },
-    { key: 'group' as const, icon: Users, active: false },
+    {
+      key: 'dashboard',
+      icon: LayoutDashboard,
+      label: 'Tableau de bord',
+      target: 'admin-dashboard',
+    },
+    {
+      key: 'inbox',
+      icon: InboxIcon,
+      label: 'Inscriptions',
+      target: 'admin-registrations',
+    },
+    {
+      key: 'lesson',
+      icon: BookOpen,
+      label: 'Campagnes & appels',
+      target: 'admin-content',
+    },
+    {
+      key: 'task',
+      icon: CheckSquare,
+      label: 'À valider',
+      target: 'admin-registrations',
+    },
+    { key: 'group', icon: Users, label: 'Équipe', target: 'admin-team' },
   ];
 
   const friends = [
@@ -237,7 +270,7 @@ export default function AdminSpace() {
       style={{ backgroundColor: FONDS, fontFamily: 'Inter, sans-serif' }}
     >
       {/* ============================ SIDEBAR GAUCHE =========================== */}
-      <aside className="hidden lg:flex w-[260px] shrink-0 flex-col h-screen bg-white border-r border-[#EEF0F6]">
+      <aside className="sticky top-0 hidden lg:flex w-[260px] shrink-0 flex-col h-screen overflow-y-auto bg-white border-r border-[#EEF0F6]">
         {/* Marque */}
         <div className="flex items-center gap-3 px-6 py-6 border-b border-[#EEF0F6]">
           <div
@@ -262,14 +295,18 @@ export default function AdminSpace() {
               <button
                 key={item.key}
                 type="button"
+                onClick={() => goTo(item.target)}
+                aria-current={
+                  activeSection === item.target ? 'location' : undefined
+                }
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-[14px] transition-all ${
-                  item.active
+                  activeSection === item.target
                     ? 'bg-[#6C5CE7]/10 text-[#6C5CE7] font-semibold'
                     : 'text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#111827]'
                 }`}
               >
                 <Icon className="w-[18px] h-[18px] shrink-0" />
-                <span className="text-[14px]">{t(`admin.nav.${item.key}`)}</span>
+                <span className="text-[14px]">{item.label}</span>
               </button>
             );
           })}
@@ -298,6 +335,7 @@ export default function AdminSpace() {
         <div className="px-4 py-4 border-t border-[#EEF0F6] flex flex-col gap-1">
           <button
             type="button"
+            onClick={() => goTo('admin-payment')}
             className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[#6B7280] hover:bg-[#F5F6FA] hover:text-[#111827] transition-colors"
           >
             <Settings className="w-[18px] h-[18px]" />
@@ -317,12 +355,18 @@ export default function AdminSpace() {
       {/* ============================ ZONE PRINCIPALE ========================== */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="sticky top-0 z-30 flex items-center gap-4 px-5 sm:px-8 py-4 bg-white/90 backdrop-blur border-b border-[#EEF0F6]">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center gap-4 px-5 sm:px-8 py-4 bg-white/90 backdrop-blur border-b border-[#EEF0F6]">
           {/* Pill recherche */}
-          <div className="relative w-full max-w-[420px]">
+          <div className="relative order-2 w-full sm:order-none sm:min-w-0 sm:flex-1 sm:max-w-[420px]">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-[#9CA3AF]" />
             <input
-              type="text"
+              type="search"
+              aria-label="Rechercher dans les contenus"
+              value={globalSearch}
+              onChange={(event) => setGlobalSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') goTo('admin-content');
+              }}
               placeholder={t('admin.search')}
               className="w-full bg-[#F5F6FA] border border-transparent rounded-full pl-11 pr-4 py-2.5 text-[14px] text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C5CE7]/40 focus:ring-2 focus:ring-[#6C5CE7]/15 transition-all"
             />
@@ -333,6 +377,7 @@ export default function AdminSpace() {
             <button
               type="button"
               className="relative w-10 h-10 rounded-[14px] bg-[#F5F6FA] flex items-center justify-center text-[#6B7280] hover:bg-[#EEF0F6] transition-colors"
+              onClick={() => goTo('admin-registrations')}
               aria-label="Notifications"
             >
               <Bell className="w-[18px] h-[18px]" />
@@ -342,6 +387,9 @@ export default function AdminSpace() {
             <button
               type="button"
               className="w-10 h-10 rounded-[14px] bg-[#F5F6FA] flex items-center justify-center text-[#6B7280] hover:bg-[#EEF0F6] transition-colors"
+              onClick={() => {
+                window.location.href = 'mailto:contact@amour-solidarite.org';
+              }}
               aria-label="Messages"
             >
               <Mail className="w-[18px] h-[18px]" />
@@ -367,13 +415,39 @@ export default function AdminSpace() {
         {/* Content : colonne centrale + panneau droit */}
         <div className="flex-1 flex gap-6 p-5 sm:p-8 overflow-x-hidden">
           {/* ============================ CONTENT CENTRAL ======================== */}
-          <main className="flex-1 flex flex-col gap-6 min-w-0">
+          <main
+            id="admin-dashboard"
+            className="flex-1 flex flex-col gap-6 min-w-0 scroll-mt-28"
+          >
+            <label className="flex flex-col gap-2 lg:hidden text-sm font-medium">
+              Navigation admin
+              <select
+                aria-label="Navigation admin"
+                className="w-full max-w-full rounded-xl border bg-white p-2"
+                value={activeSection}
+                onChange={(event) => goTo(event.target.value)}
+              >
+                {navItems
+                  .filter(
+                    (item, index, list) =>
+                      list.findIndex((i) => i.target === item.target) === index,
+                  )
+                  .map((item) => (
+                    <option key={item.key} value={item.target}>
+                      {item.label}
+                    </option>
+                  ))}
+                <option value="admin-payment">Paramètres de paiement</option>
+              </select>
+            </label>
             {/* Hero violet */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               className="relative overflow-hidden rounded-[24px] p-7 sm:p-9"
-              style={{ background: `linear-gradient(120deg, ${VIOLET} 0%, ${VIOLET_CLAIR} 100%)` }}
+              style={{
+                background: `linear-gradient(120deg, ${VIOLET} 0%, ${VIOLET_CLAIR} 100%)`,
+              }}
             >
               {/* Étoiles glowing */}
               <Star
@@ -398,10 +472,12 @@ export default function AdminSpace() {
                   {t('admin.heroTitle')}
                 </h2>
                 <p className="mt-2.5 text-[14px] sm:text-[15px] text-white/85">
-                  {t('admin.heroText')}
+                  Gérez les campagnes de collecte et les appels à projets depuis
+                  votre espace.
                 </p>
                 <button
                   type="button"
+                  onClick={() => goTo('admin-content')}
                   className="mt-6 inline-flex items-center gap-2 rounded-[14px] bg-black text-white px-5 py-3 text-[14px] font-semibold hover:bg-black/85 transition-colors"
                 >
                   {t('admin.heroCta')}
@@ -420,11 +496,16 @@ export default function AdminSpace() {
                   transition={{ delay: 0.05 * i }}
                   className="bg-white rounded-[20px] p-5 border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)]"
                 >
-                  <p className="text-[13px] text-[#6B7280] truncate">{c.label}</p>
+                  <p className="text-[13px] text-[#6B7280] truncate">
+                    {c.label}
+                  </p>
                   <p className="mt-2 text-[22px] font-bold text-[#111827]">
                     {c.value}
                   </p>
-                  <p className="mt-1.5 text-[12px] font-medium" style={{ color: VIOLET }}>
+                  <p
+                    className="mt-1.5 text-[12px] font-medium"
+                    style={{ color: VIOLET }}
+                  >
                     {c.delta}
                   </p>
                 </motion.div>
@@ -436,10 +517,10 @@ export default function AdminSpace() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-[17px] font-bold text-[#111827]">
-                    {t('admin.continueTitle')}
+                    Campagnes publiées
                   </h3>
                   <p className="text-[13px] text-[#6B7280]">
-                    {t('admin.continueSubtitle')}
+                    Données du catalogue partagé avec les pages publiques
                   </p>
                 </div>
                 <Link
@@ -472,12 +553,20 @@ export default function AdminSpace() {
                         type="button"
                         onClick={() => toggleFavorite(c.name)}
                         className="absolute top-3 right-3 w-8 h-8 rounded-[10px] bg-white/90 flex items-center justify-center transition-colors"
-                        style={{ color: favorites.includes(c.name) ? '#F43F5E' : '#6B7280' }}
+                        style={{
+                          color: favorites.includes(c.name)
+                            ? '#F43F5E'
+                            : '#6B7280',
+                        }}
                         aria-label={t('admin.favorite')}
                       >
                         <Heart
                           className="w-[16px] h-[16px]"
-                          style={{ fill: favorites.includes(c.name) ? '#F43F5E' : 'none' }}
+                          style={{
+                            fill: favorites.includes(c.name)
+                              ? '#F43F5E'
+                              : 'none',
+                          }}
                         />
                       </button>
                       <div className="w-11 h-11 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center">
@@ -494,7 +583,10 @@ export default function AdminSpace() {
                         {c.progress === 100 && (
                           <span
                             className="text-[11px] font-medium rounded-[8px] px-2 py-0.5 shrink-0"
-                            style={{ backgroundColor: '#6C5CE71A', color: VIOLET }}
+                            style={{
+                              backgroundColor: '#6C5CE71A',
+                              color: VIOLET,
+                            }}
                           >
                             {t('status.completed')}
                           </span>
@@ -532,25 +624,34 @@ export default function AdminSpace() {
                       <div className="flex items-center gap-2 pt-1">
                         <button
                           type="button"
+                          onClick={() => editCampaign(c.id)}
                           className="inline-flex items-center justify-center gap-1.5 rounded-[12px] px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:opacity-90 flex-1"
                           style={{ backgroundColor: VIOLET }}
                         >
                           <Play className="w-4 h-4 fill-white" />
-                          {t('campaigns.resume')}
+                          Modifier
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleFavorite(c.name)}
                           className="inline-flex items-center justify-center gap-1.5 rounded-[12px] px-3.5 py-2 text-[12px] font-semibold transition-colors flex-1"
                           style={{
-                            backgroundColor: favorites.includes(c.name) ? '#FDE7EC' : '#F3F4F6',
-                            color: favorites.includes(c.name) ? '#F43F5E' : '#6B7280',
+                            backgroundColor: favorites.includes(c.name)
+                              ? '#FDE7EC'
+                              : '#F3F4F6',
+                            color: favorites.includes(c.name)
+                              ? '#F43F5E'
+                              : '#6B7280',
                           }}
                           aria-label={t('campaigns.favorite')}
                         >
                           <Heart
                             className="w-4 h-4"
-                            style={{ fill: favorites.includes(c.name) ? '#F43F5E' : 'none' }}
+                            style={{
+                              fill: favorites.includes(c.name)
+                                ? '#F43F5E'
+                                : 'none',
+                            }}
                           />
                           {t('campaigns.favorite')}
                         </button>
@@ -561,8 +662,13 @@ export default function AdminSpace() {
               </div>
             </section>
 
+            <AdminContentManager
+              requestedEditor={requestedEditor}
+              requestedCampaignId={requestedCampaignId}
+              globalSearch={globalSearch}
+            />
             {/* Tableau des inscriptions à valider */}
-            <section>
+            <section id="admin-registrations" className="scroll-mt-28">
               {feedback && (
                 <div
                   className="mb-4 text-[13px] rounded-[14px] px-4 py-2.5"
@@ -579,11 +685,13 @@ export default function AdminSpace() {
                       {t('admin.lessonTitle')}
                     </h3>
                     <p className="text-[13px] text-[#6B7280]">
-                      {t('admin.lessonSubtitle')}
+                      Demandes locales en attente de validation — non raccordées
+                      à Supabase
                     </p>
                   </div>
                   <button
                     type="button"
+                    onClick={() => editCampaign()}
                     className="inline-flex items-center gap-1.5 rounded-[14px] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors"
                     style={{ backgroundColor: VIOLET }}
                   >
@@ -646,7 +754,10 @@ export default function AdminSpace() {
                             <td className="px-6 py-4">
                               <span
                                 className="inline-block text-[12px] font-medium rounded-[10px] px-2.5 py-1"
-                                style={{ backgroundColor: '#F59E0B14', color: '#D97706' }}
+                                style={{
+                                  backgroundColor: '#F59E0B14',
+                                  color: '#D97706',
+                                }}
                               >
                                 {t('status.pending')}
                               </span>
@@ -684,7 +795,10 @@ export default function AdminSpace() {
             </section>
 
             {/* ================= CONFIGURATEUR DES MODES DE PAIEMENT ========= */}
-            <section className="bg-white rounded-[24px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6 sm:p-8">
+            <section
+              id="admin-payment"
+              className="scroll-mt-28 bg-white rounded-[24px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6 sm:p-8"
+            >
               <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
                 <div className="flex items-start gap-3">
                   <div
@@ -695,18 +809,25 @@ export default function AdminSpace() {
                   </div>
                   <div>
                     <h3 className="text-[18px] font-bold text-[#111827]">
-                      Modes de paiement
+                      Modes de paiement (configuration locale)
                     </h3>
                     <p className="mt-1 text-[13px] text-[#6B7280] max-w-[560px]">
-                      Coordonnées affichées dans le flux « Soutenir le programme » sur
-                      <span className="font-medium text-[#111827]"> /campagnes</span>.
-                      Uniquement l'administrateur peut modifier ces données.
+                      Coordonnées affichées dans le flux « Soutenir le programme
+                      » sur
+                      <span className="font-medium text-[#111827]">
+                        {' '}
+                        /campagnes
+                      </span>
+                      . Uniquement l'administrateur peut modifier ces données.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {paySaved && (
-                    <span className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12px] font-semibold" style={{ backgroundColor: '#10B9811A', color: '#059669' }}>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12px] font-semibold"
+                      style={{ backgroundColor: '#10B9811A', color: '#059669' }}
+                    >
                       <Check className="w-3.5 h-3.5" /> Enregistré
                     </span>
                   )}
@@ -739,22 +860,42 @@ export default function AdminSpace() {
                   >
                     <Banknote className="w-4 h-4" />
                   </div>
-                  <h4 className="text-[15px] font-bold text-[#111827]">Virement bancaire</h4>
+                  <h4 className="text-[15px] font-bold text-[#111827]">
+                    Virement bancaire
+                  </h4>
                   <label className="ml-auto flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={payConfig.bankTransfer.enabled}
-                      onChange={(e) => updateBank({ enabled: e.target.checked })}
+                      onChange={(e) =>
+                        updateBank({ enabled: e.target.checked })
+                      }
                       className="w-4 h-4 accent-[#6C5CE7]"
                     />
                     <span className="text-[13px] text-[#6B7280]">Activé</span>
                   </label>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Banque" value={payConfig.bankTransfer.bankName} onChange={(v) => updateBank({ bankName: v })} />
-                  <Field label="Titulaire" value={payConfig.bankTransfer.accountHolder} onChange={(v) => updateBank({ accountHolder: v })} />
-                  <Field label="IBAN" value={payConfig.bankTransfer.iban} onChange={(v) => updateBank({ iban: v })} />
-                  <Field label="BIC" value={payConfig.bankTransfer.bic} onChange={(v) => updateBank({ bic: v })} />
+                  <Field
+                    label="Banque"
+                    value={payConfig.bankTransfer.bankName}
+                    onChange={(v) => updateBank({ bankName: v })}
+                  />
+                  <Field
+                    label="Titulaire"
+                    value={payConfig.bankTransfer.accountHolder}
+                    onChange={(v) => updateBank({ accountHolder: v })}
+                  />
+                  <Field
+                    label="IBAN"
+                    value={payConfig.bankTransfer.iban}
+                    onChange={(v) => updateBank({ iban: v })}
+                  />
+                  <Field
+                    label="BIC"
+                    value={payConfig.bankTransfer.bic}
+                    onChange={(v) => updateBank({ bic: v })}
+                  />
                 </div>
                 <div className="mt-4">
                   <Field
@@ -775,19 +916,27 @@ export default function AdminSpace() {
                   >
                     <CreditCard className="w-4 h-4" />
                   </div>
-                  <h4 className="text-[15px] font-bold text-[#111827]">Carte de crédit</h4>
+                  <h4 className="text-[15px] font-bold text-[#111827]">
+                    Carte de crédit
+                  </h4>
                   <label className="ml-auto flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={payConfig.card.enabled}
-                      onChange={(e) => updateCard({ enabled: e.target.checked })}
+                      onChange={(e) =>
+                        updateCard({ enabled: e.target.checked })
+                      }
                       className="w-4 h-4 accent-[#6C5CE7]"
                     />
                     <span className="text-[13px] text-[#6B7280]">Activé</span>
                   </label>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Passerelle" value={payConfig.card.provider} onChange={(v) => updateCard({ provider: v })} />
+                  <Field
+                    label="Passerelle"
+                    value={payConfig.card.provider}
+                    onChange={(v) => updateCard({ provider: v })}
+                  />
                 </div>
                 <div className="mt-4">
                   <Field
@@ -808,7 +957,9 @@ export default function AdminSpace() {
                   >
                     <Coins className="w-4 h-4" />
                   </div>
-                  <h4 className="text-[15px] font-bold text-[#111827]">Cryptomonnaies</h4>
+                  <h4 className="text-[15px] font-bold text-[#111827]">
+                    Cryptomonnaies
+                  </h4>
                   <button
                     type="button"
                     onClick={addCrypto}
@@ -844,9 +995,21 @@ export default function AdminSpace() {
                         </button>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <Field label="Nom" value={c.name} onChange={(v) => updateCrypto(c.id, { name: v })} />
-                        <Field label="Symbole" value={c.symbol} onChange={(v) => updateCrypto(c.id, { symbol: v })} />
-                        <Field label="Réseau" value={c.network} onChange={(v) => updateCrypto(c.id, { network: v })} />
+                        <Field
+                          label="Nom"
+                          value={c.name}
+                          onChange={(v) => updateCrypto(c.id, { name: v })}
+                        />
+                        <Field
+                          label="Symbole"
+                          value={c.symbol}
+                          onChange={(v) => updateCrypto(c.id, { symbol: v })}
+                        />
+                        <Field
+                          label="Réseau"
+                          value={c.network}
+                          onChange={(v) => updateCrypto(c.id, { network: v })}
+                        />
                       </div>
                       <Field
                         label="Adresse"
@@ -861,6 +1024,60 @@ export default function AdminSpace() {
                     </p>
                   )}
                 </div>
+              </div>
+            </section>
+            {/* Mentors */}
+            <section
+              id="admin-team"
+              className="scroll-mt-28 bg-white rounded-[20px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h4 className="text-[15px] font-bold text-[#111827]">
+                    {t('admin.mentorsTitle')}
+                  </h4>
+                  <p className="text-[12px] text-[#6B7280]">
+                    Équipe de démonstration — suivi de cette session
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                {MENTORS.map((m) => (
+                  <div
+                    key={m.name}
+                    className="flex items-center gap-3 rounded-[14px] p-2.5 hover:bg-[#F9F9FC] transition-colors"
+                  >
+                    <div
+                      className="w-9 h-9 rounded-[12px] flex items-center justify-center text-white text-[13px] font-semibold shrink-0"
+                      style={{ backgroundColor: VIOLET }}
+                    >
+                      {m.initial}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-semibold text-[#111827] truncate">
+                        {m.name}
+                      </p>
+                      <p className="text-[11px] text-[#9CA3AF] truncate">
+                        {m.role}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={following.includes(m.name)}
+                      onClick={() =>
+                        setFollowing((prev) =>
+                          prev.includes(m.name)
+                            ? prev.filter((name) => name !== m.name)
+                            : [...prev, m.name],
+                        )
+                      }
+                      className="rounded-[12px] px-3 py-1.5 text-[12px] font-semibold text-white transition-colors shrink-0"
+                      style={{ backgroundColor: VIOLET }}
+                    >
+                      {following.includes(m.name) ? 'Suivi' : t('admin.follow')}
+                    </button>
+                  </div>
+                ))}
               </div>
             </section>
           </main>
@@ -919,7 +1136,7 @@ export default function AdminSpace() {
                 <TrendingUp className="w-4 h-4" style={{ color: VIOLET }} />
               </div>
               <p className="text-[12px] text-[#6B7280] mb-5">
-                {t('admin.chartSubtitle')}
+                Données de démonstration — statistiques non reliées à la base
               </p>
               <div className="flex items-end justify-between gap-2 h-[120px]">
                 {CHART_DATA.map((v, i) => (
@@ -928,59 +1145,19 @@ export default function AdminSpace() {
                     className="flex-1 rounded-[10px] transition-all"
                     style={{
                       height: `${v}%`,
-                      backgroundColor: i === CHART_DATA.length - 1 ? VIOLET : `${VIOLET_CLAIR}B8`,
+                      backgroundColor:
+                        i === CHART_DATA.length - 1
+                          ? VIOLET
+                          : `${VIOLET_CLAIR}B8`,
                     }}
                     title={`${v} %`}
                   />
                 ))}
               </div>
             </div>
-
-            {/* Mentors */}
-            <div className="bg-white rounded-[20px] border border-[#EEF0F6] shadow-[0_2px_10px_rgba(17,24,39,0.04)] p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h4 className="text-[15px] font-bold text-[#111827]">
-                    {t('admin.mentorsTitle')}
-                  </h4>
-                  <p className="text-[12px] text-[#6B7280]">
-                    {t('admin.mentorsSubtitle')}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col gap-3">
-                {MENTORS.map((m) => (
-                  <div
-                    key={m.name}
-                    className="flex items-center gap-3 rounded-[14px] p-2.5 hover:bg-[#F9F9FC] transition-colors"
-                  >
-                    <div
-                      className="w-9 h-9 rounded-[12px] flex items-center justify-center text-white text-[13px] font-semibold shrink-0"
-                      style={{ backgroundColor: VIOLET }}
-                    >
-                      {m.initial}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-[#111827] truncate">
-                        {m.name}
-                      </p>
-                      <p className="text-[11px] text-[#9CA3AF] truncate">{m.role}</p>
-                    </div>
-                    <button
-                      type="button"
-                      className="rounded-[12px] px-3 py-1.5 text-[12px] font-semibold text-white transition-colors shrink-0"
-                      style={{ backgroundColor: VIOLET }}
-                    >
-                      {t('admin.follow')}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
           </aside>
         </div>
       </div>
-
     </div>
   );
 }

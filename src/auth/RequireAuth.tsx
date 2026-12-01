@@ -15,8 +15,15 @@ export default function RequireAuth({
   space: Space;
   children: ReactNode;
 }) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, authLoading } = useAuth();
   const location = useLocation();
+
+  if (authLoading)
+    return (
+      <p role="status" className="p-8">
+        Vérification de la session…
+      </p>
+    );
 
   if (!isAuthenticated) {
     return <Navigate to="/connexion" state={{ from: location }} replace />;

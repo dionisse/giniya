@@ -1,3 +1,5 @@
+import { useContent } from '@/components/content/contentContext';
+import { ContentStatus } from '@/components/content/ContentProvider';
 /**
  * PAGE « TOUS LES CAMPAGNES » — liste des programmes de collecte dans le
  * design de la section « Campagnes en Cours » du site principal.
@@ -9,12 +11,15 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/auth/AuthContext';
 import { sendAccountConfirmationEmail } from '@/lib/mail';
 import {
-  CAMPAIGNS,
+  type Campaign,
   campaignField,
   type Lang,
   type Localized,
 } from '@/lib/campaigns';
-import { CampaignCard, type CampaignItem } from '@/components/giniya/CampaignCard';
+import {
+  CampaignCard,
+  type CampaignItem,
+} from '@/components/giniya/CampaignCard';
 
 /* -------------------------------------------------------------------------- */
 /*  Page « Tous les campagnes » — reprend le design de la section            */
@@ -27,7 +32,7 @@ const GOOGLE_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter+Tight:wght@400;500;600&display=swap';
 
 /** Programmes de collecte (données partagées) → shape de la carte CampaignCard. */
-function buildCampaignsData(lang: Lang): CampaignItem[] {
+function buildCampaignsData(lang: Lang, CAMPAIGNS: Campaign[]): CampaignItem[] {
   const text = (field: Localized) => campaignField(field, lang);
   return CAMPAIGNS.map((c) => ({
     id: `campaign-${c.id}`,
@@ -46,7 +51,11 @@ export default function AllCampaignsPage() {
   const { t, lang } = useLanguage();
   const { user, createDonorAccount } = useAuth();
   const navigate = useNavigate();
-  const CAMPAIGNS_DATA = buildCampaignsData(lang);
+  const { campaigns } = useContent();
+  const CAMPAIGNS_DATA = buildCampaignsData(
+    lang,
+    campaigns.map((record) => record.item),
+  );
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [modalState, setModalState] = useState<{
@@ -68,9 +77,15 @@ export default function AllCampaignsPage() {
       return;
     }
     setDonating(true);
-    const res = await createDonorAccount({ name: user.name, email: user.email });
+    const res = await createDonorAccount({
+      name: user.name,
+      email: user.email,
+    });
     if (res.ok) {
-      await sendAccountConfirmationEmail({ email: user.email, name: user.name });
+      await sendAccountConfirmationEmail({
+        email: user.email,
+        name: user.name,
+      });
     }
     setDonating(false);
     setModalState(null);
@@ -115,15 +130,14 @@ export default function AllCampaignsPage() {
           >
             {t('campaigns.heading')}
           </h1>
-          <p
-            className="text-[16px] sm:text-[18px] leading-[1.4] tracking-[-0.03em] font-normal text-[#115334]/70 max-w-[560px]"
-          >
+          <p className="text-[16px] sm:text-[18px] leading-[1.4] tracking-[-0.03em] font-normal text-[#115334]/70 max-w-[560px]">
             {t('campaigns.lead')}
           </p>
         </motion.div>
 
         {/* ==================== LISTE DES PROGRAMMES (design section) ==================== */}
         <div className="w-full flex flex-col items-center p-0 gap-12 lg:gap-[clamp(44px,4vw,64px)] px-6 md:px-[48px] xl:px-[64px] pb-[72px]">
+          <ContentStatus />
           {CAMPAIGNS_DATA.map((campaign, idx) => (
             <div key={campaign.id} className="w-full">
               <CampaignCard
@@ -167,9 +181,9 @@ export default function AllCampaignsPage() {
                   >
                     {modalState.type === 'donate' &&
                       modalState.campaign &&
-                      (t('campaigns.modalDonate') +
+                      t('campaigns.modalDonate') +
                         ' : ' +
-                        modalState.campaign.title)}
+                        modalState.campaign.title}
                     {modalState.type === 'details' &&
                       modalState.campaign &&
                       modalState.campaign.title}
@@ -194,8 +208,7 @@ export default function AllCampaignsPage() {
                 {modalState.campaign && (
                   <div className="flex items-center justify-between py-2 border-y border-[#115334]/10 text-[16px]">
                     <span className="font-medium">
-                      {t('campaigns.modalRaised')}:{' '}
-                      {modalState.campaign.raised}{' '}
+                      {t('campaigns.modalRaised')}: {modalState.campaign.raised}{' '}
                       <span className="text-[#115334]/70">
                         ({modalState.campaign.goalText})
                       </span>

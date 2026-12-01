@@ -1,7 +1,18 @@
+import { CONTENT_MODE } from '@/lib/backend';
 import { useState, type FormEvent } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, LogIn, ShieldCheck, ArrowLeft, Eye, EyeOff, UserPlus, CheckCircle2 } from 'lucide-react';
+import {
+  Mail,
+  Lock,
+  LogIn,
+  ShieldCheck,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  UserPlus,
+  CheckCircle2,
+} from 'lucide-react';
 import { useAuth, DEMO_ACCOUNTS } from '@/auth/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { notifyAdminOfRegistration } from '@/lib/mail';
@@ -21,7 +32,9 @@ export default function Login() {
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  const [regSpace, setRegSpace] = useState<'admin' | 'participant' | 'donateur' | 'commercial'>('participant');
+  const [regSpace, setRegSpace] = useState<
+    'admin' | 'participant' | 'donateur' | 'commercial'
+  >('participant');
   const [regError, setRegError] = useState('');
   const [regSubmitting, setRegSubmitting] = useState(false);
   const [regSuccess, setRegSuccess] = useState(false);
@@ -40,7 +53,9 @@ export default function Login() {
       if (!result.ok) setError(result.error ?? 'Erreur de connexion.');
       // La session du contexte détermine la destination via <Navigate>.
     } catch {
-      setError('Connexion impossible. Vérifiez que le stockage du navigateur est autorisé.');
+      setError(
+        'Connexion impossible. Vérifiez que le stockage du navigateur est autorisé.',
+      );
     } finally {
       setLoading(false);
     }
@@ -164,7 +179,7 @@ export default function Login() {
                     {t(`space.${space}.label`)}
                   </span>
                 </div>
-              )
+              ),
             )}
           </div>
         </div>
@@ -193,91 +208,96 @@ export default function Login() {
                 {mode === 'login' ? t('auth.title') : t('auth.registerTitle')}
               </h2>
               <p className="mt-2 text-[15px] text-[#115334]/70">
-                {mode === 'login' ? t('auth.subtitle') : t('auth.registerSubtitle')}
+                {mode === 'login'
+                  ? t('auth.subtitle')
+                  : t('auth.registerSubtitle')}
               </p>
             </div>
           </div>
 
           {mode === 'login' && (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            {/* Email */}
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="email"
-                className="text-[13px] font-medium text-[#115334]/80"
-              >
-                {t('auth.email')}
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#115334]/50" />
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="vous@example.org"
-                  required
-                  className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="password"
-                className="text-[13px] font-medium text-[#115334]/80"
-              >
-                {t('auth.password')}
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#115334]/50" />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  required
-                  className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-11 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#115334]/40 hover:text-[#115334]/70 transition-colors"
-                  aria-label={t('auth.togglePassword')}
+              {/* Email */}
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="email"
+                  className="text-[13px] font-medium text-[#115334]/80"
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-[18px] h-[18px]" />
-                  ) : (
-                    <Eye className="w-[18px] h-[18px]" />
-                  )}
-                </button>
+                  {t('auth.email')}
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#115334]/50" />
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="vous@example.org"
+                    required
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
+                  />
+                </div>
               </div>
-            </div>
 
-            {error && (
-              <div className="text-[13px] text-[#B91C1C] bg-[#FEE2E2]/60 rounded-[10px] px-4 py-2.5">
-                {error}
+              {/* Password */}
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="password"
+                  className="text-[13px] font-medium text-[#115334]/80"
+                >
+                  {t('auth.password')}
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#115334]/50" />
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-11 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#115334]/40 hover:text-[#115334]/70 transition-colors"
+                    aria-label={t('auth.togglePassword')}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-[18px] h-[18px]" />
+                    ) : (
+                      <Eye className="w-[18px] h-[18px]" />
+                    )}
+                  </button>
+                </div>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <LogIn className="w-[18px] h-[18px]" />
-              {loading ? t('auth.signingIn') : t('auth.signIn')}
-            </button>
-          </form>
+              {error && (
+                <div className="text-[13px] text-[#B91C1C] bg-[#FEE2E2]/60 rounded-[10px] px-4 py-2.5">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <LogIn className="w-[18px] h-[18px]" />
+                {loading ? t('auth.signingIn') : t('auth.signIn')}
+              </button>
+            </form>
           )}
 
           {/* Inscription : formulaire (attente de validation admin) */}
           {mode === 'register' && !regSuccess && (
-            <form onSubmit={handleRegisterSubmit} className="flex flex-col gap-5">
+            <form
+              onSubmit={handleRegisterSubmit}
+              className="flex flex-col gap-5"
+            >
               {/* Nom */}
               <div className="flex flex-col gap-2">
                 <label
@@ -359,17 +379,20 @@ export default function Login() {
                   id="regSpace"
                   value={regSpace}
                   onChange={(e) =>
-                    setRegSpace(e.target.value as 'admin' | 'participant' | 'donateur' | 'commercial')
+                    setRegSpace(
+                      e.target.value as
+                        'admin' | 'participant' | 'donateur' | 'commercial',
+                    )
                   }
                   className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] px-4 py-3.5 text-[15px] text-[#115334] focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                 >
-                  {(['admin', 'participant', 'donateur', 'commercial'] as const).map(
-                    (space) => (
-                      <option key={space} value={space}>
-                        {t(`space.${space}.label`)}
-                      </option>
-                    )
-                  )}
+                  {(
+                    ['admin', 'participant', 'donateur', 'commercial'] as const
+                  ).map((space) => (
+                    <option key={space} value={space}>
+                      {t(`space.${space}.label`)}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -385,7 +408,9 @@ export default function Login() {
                 className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <UserPlus className="w-[18px] h-[18px]" />
-                {regSubmitting ? t('auth.registerSubmitting') : t('auth.registerSubmit')}
+                {regSubmitting
+                  ? t('auth.registerSubmitting')
+                  : t('auth.registerSubmit')}
               </button>
             </form>
           )}
@@ -449,34 +474,34 @@ export default function Login() {
           )}
 
           {/* Comptes démo */}
-          {mode === 'login' && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3 text-[12px] text-[#115334]/50">
-              <div className="h-px flex-1 bg-[#115334]/15" />
-              {t('auth.demoTitle')}
-              <div className="h-px flex-1 bg-[#115334]/15" />
+          {mode === 'login' && CONTENT_MODE === 'local' && (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3 text-[12px] text-[#115334]/50">
+                <div className="h-px flex-1 bg-[#115334]/15" />
+                {t('auth.demoTitle')}
+                <div className="h-px flex-1 bg-[#115334]/15" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.id}
+                    type="button"
+                    onClick={() => fillDemo(account.email, account.password)}
+                    className="text-left bg-[#FDFBF2] border border-[#115334]/12 rounded-[10px] px-3 py-2.5 transition-all hover:border-[#FA4E2B] hover:bg-[#FDFBF2]/80"
+                  >
+                    <span className="block text-[12px] font-semibold text-[#115334]">
+                      {t(`space.${account.space}.label`)}
+                    </span>
+                    <span className="block text-[11px] text-[#115334]/55 truncate">
+                      {account.email}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-[#115334]/45 leading-relaxed">
+                {t('auth.demoHint')}
+              </p>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((account) => (
-                <button
-                  key={account.id}
-                  type="button"
-                  onClick={() => fillDemo(account.email, account.password)}
-                  className="text-left bg-[#FDFBF2] border border-[#115334]/12 rounded-[10px] px-3 py-2.5 transition-all hover:border-[#FA4E2B] hover:bg-[#FDFBF2]/80"
-                >
-                  <span className="block text-[12px] font-semibold text-[#115334]">
-                    {t(`space.${account.space}.label`)}
-                  </span>
-                  <span className="block text-[11px] text-[#115334]/55 truncate">
-                    {account.email}
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="text-[11px] text-[#115334]/45 leading-relaxed">
-              {t('auth.demoHint')}
-            </p>
-          </div>
           )}
         </div>
       </div>

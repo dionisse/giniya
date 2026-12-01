@@ -1,13 +1,13 @@
+import { useContent } from '@/components/content/contentContext';
+import { ContentStatus } from '@/components/content/ContentProvider';
+import { campaignField } from '@/lib/campaigns';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { CampaignCard, type CampaignItem } from './CampaignCard';
 
-/**
- * Self-contained resources (Fonts, Colors, Free Image Links, SVGs, and Campaign Data)
- * Everything is kept inside Campaigns.tsx so the section works standalone on any platform.
- */
+/** Présentation de l’accueil ; les contenus proviennent du catalogue administrable partagé. */
 const COLORS = {
   darkGreen: '#115334',
   primaryBrand: '#115334',
@@ -20,64 +20,6 @@ const RESOURCES = {
     'https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter+Tight:wght@400;500;600&display=swap',
 };
 
-
-/** Les 3 campagnes génériques affichées sur la page principale. */
-const CAMPAIGNS_DATA: CampaignItem[] = [
-  {
-    id: 'campaign-1',
-    title: "Cagnotte d’urgence pour les familles en difficulté",
-    description:
-      "Soutenir concrètement les familles en difficulté grâce à une aide financière d’urgence, des dons matériels et un accompagnement au quotidien.",
-    categories: [
-      'campaigns.cat.shelter',
-      'campaigns.cat.water',
-      'campaigns.cat.food',
-      'campaigns.cat.medical',
-    ],
-    raised: '45 300 €',
-    goalText: 'sur 60 000 €',
-    percentage: 75,
-    badge: 'campaign.1.badge',
-    image:
-      'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 'campaign-2',
-    title: 'Soutien matériel et alimentaire pour les communautés fragiles',
-    description:
-      'Apporter une aide matérielle et alimentaire aux communautés les plus fragiles, en France et à l’étranger, pour répondre aux besoins essentiels.',
-    categories: [
-      'campaigns.cat.shelter',
-      'campaigns.cat.water',
-      'campaigns.cat.food',
-      'campaigns.cat.medical',
-    ],
-    raised: '218 500 €',
-    goalText: 'sur 250 000 €',
-    percentage: 68,
-    badge: 'campaign.2.badge',
-    image:
-      'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=85',
-  },
-  {
-    id: 'campaign-3',
-    title: 'Solidarité internationale : accompagnement des personnes vulnérables',
-    description:
-      'Accompagner les personnes vulnérables dans nos zones d’intervention internationale par un soutien durable, des actions de solidarité et un appui concret.',
-    categories: [
-      'campaigns.cat.shelter',
-      'campaigns.cat.water',
-      'campaigns.cat.food',
-      'campaigns.cat.medical',
-    ],
-    raised: '218 500 €',
-    goalText: 'sur 250 000 €',
-    percentage: 68,
-    badge: 'campaign.3.badge',
-    image:
-      'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=85',
-  },
-];
 const AWWWARDS_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const AWWWARDS_HOVER_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -158,7 +100,22 @@ function WaveLetterText({
 }
 
 export default function Campaigns() {
-  const { t } = useLanguage();
+  const { campaigns } = useContent();
+
+  const { t, lang } = useLanguage();
+  const CAMPAIGNS_DATA: CampaignItem[] = campaigns
+    .slice(0, 3)
+    .map(({ item: c }) => ({
+      id: `campaign-${c.id}`,
+      title: campaignField(c.name, lang),
+      description: campaignField(c.description, lang),
+      categories: [`campaigns.cat.${c.category}`],
+      raised: `${c.raised.toLocaleString()} €`,
+      goalText: `sur ${c.goal.toLocaleString()} €`,
+      percentage: Math.round((c.raised / c.goal) * 100),
+      badge: `campaigns.cat.${c.category}`,
+      image: c.image,
+    }));
   const navigate = useNavigate();
   const [scrollActiveIndex, setScrollActiveIndex] = useState<number>(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -299,6 +256,7 @@ export default function Campaigns() {
 
         {/* ==================== CAMPAIGN LIST CONTAINER ==================== */}
         <div className="w-full flex flex-col items-center p-0 gap-12 lg:gap-[clamp(44px,4vw,64px)]">
+          <ContentStatus />
           {CAMPAIGNS_DATA.map((campaign, idx) => (
             <React.Fragment key={campaign.id}>
               <CampaignCard
@@ -444,9 +402,9 @@ export default function Campaigns() {
                   >
                     {modalState.type === 'donate' &&
                       modalState.campaign &&
-                      (t('campaigns.modalDonate') +
+                      t('campaigns.modalDonate') +
                         ' : ' +
-                        modalState.campaign.title)}
+                        modalState.campaign.title}
                     {modalState.type === 'details' &&
                       modalState.campaign &&
                       modalState.campaign.title}
@@ -475,8 +433,7 @@ export default function Campaigns() {
                 {modalState.campaign && (
                   <div className="flex items-center justify-between py-2 border-y border-[#115334]/10 text-[16px]">
                     <span className="font-medium">
-                      {t('campaigns.modalRaised')}:{' '}
-                      {modalState.campaign.raised}{' '}
+                      {t('campaigns.modalRaised')}: {modalState.campaign.raised}{' '}
                       <span className="text-[#115334]/70">
                         ({modalState.campaign.goalText})
                       </span>

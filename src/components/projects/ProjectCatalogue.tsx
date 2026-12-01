@@ -1,26 +1,25 @@
-import { useCallback, useState } from "react";
-import { motion } from "framer-motion";
-import { Banknote, Layers3, Network, Trophy } from "lucide-react";
+import { useContent } from '@/components/content/contentContext';
+import { ContentStatus } from '@/components/content/ContentProvider';
+import { useCallback, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Banknote, Layers3, Network, Trophy } from 'lucide-react';
 import {
   ArrowIcon,
   DashedDivider,
-} from "@/components/campaigns/PageDecorations";
+} from '@/components/campaigns/PageDecorations';
 import {
   formatProjectBudget,
-  LATER_PROGRAMMES_BUDGET,
-  PROJECT_CALLS,
   PROJECT_CATEGORIES,
-  TOTAL_PROJECT_BUDGET,
   type ProjectCall,
   type ProjectCategory,
-} from "@/lib/projects";
-import ProjectDetailsDialog from "./ProjectDetailsDialog";
+} from '@/lib/projects';
+import ProjectDetailsDialog from './ProjectDetailsDialog';
 
 const actionClass =
   "inline-flex items-center justify-center gap-3 rounded-[10px] bg-[#1B1A1B] px-5 py-3 font-['Bebas_Neue'] text-[20px] uppercase text-white transition-colors hover:bg-[#FC640F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FC640F]";
 
 export default function ProjectCatalogue() {
-  const [category, setCategory] = useState<ProjectCategory | "all">("all");
+  const [category, setCategory] = useState<ProjectCategory | 'all'>('all');
   const [selection, setSelection] = useState<{
     project: ProjectCall;
     application: boolean;
@@ -28,13 +27,28 @@ export default function ProjectCatalogue() {
   const closeDetails = useCallback(() => setSelection(null), []);
   const openDetails = (project: ProjectCall, application = false) =>
     setSelection({ project, application });
+  const { project_calls, loading, error } = useContent();
+  const PROJECT_CALLS = project_calls.map((record) => record.item);
+  const TOTAL_PROJECT_BUDGET = PROJECT_CALLS.reduce(
+    (sum, p) => sum + p.budget,
+    0,
+  );
+  const LATER_PROGRAMMES_BUDGET = PROJECT_CALLS.filter(
+    (p) => p.id >= 4 && p.id <= 11,
+  ).reduce((sum, p) => sum + p.budget, 0);
   const visible = PROJECT_CALLS.filter(
-    (project) => category === "all" || project.category === category,
+    (project) => category === 'all' || project.category === category,
   );
   const featured = PROJECT_CALLS[0];
 
   return (
     <div lang="fr">
+      <ContentStatus />
+      {!loading && !error && !PROJECT_CALLS.length && (
+        <p role="status" className="p-8 text-center">
+          Aucun appel à projets disponible pour le moment.
+        </p>
+      )}
       <section
         aria-labelledby="project-catalogue-heading"
         className="px-6 pb-12 pt-16 md:px-[48px] xl:px-[64px]"
@@ -58,23 +72,23 @@ export default function ProjectCatalogue() {
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[16px] bg-[#1B1A1B]/10 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
-              label: "Appels à projets & programmes",
+              label: 'Appels à projets & programmes',
               value: `${PROJECT_CALLS.length}`,
               icon: Trophy,
             },
             {
-              label: "Enveloppe cumulée annoncée",
+              label: 'Enveloppe cumulée annoncée',
               value: formatProjectBudget(TOTAL_PROJECT_BUDGET),
               icon: Banknote,
             },
             {
-              label: "Domaines d’intervention",
+              label: 'Domaines d’intervention',
               value: `${Object.keys(PROJECT_CATEGORIES).length}`,
               icon: Layers3,
             },
             {
-              label: "Dépôt des candidatures",
-              value: "Formulaire en 6 étapes",
+              label: 'Dépôt des candidatures',
+              value: 'Formulaire en 6 étapes',
               icon: Network,
             },
           ].map((stat) => (
@@ -97,69 +111,71 @@ export default function ProjectCatalogue() {
         </div>
       </section>
 
-      <section
-        aria-label="Appel à projets général"
-        className="px-6 pb-12 md:px-[48px] xl:px-[64px]"
-      >
-        <motion.article
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6 }}
-          className="overflow-hidden rounded-[24px] bg-[#1B1A1B] text-white shadow-xl"
+      {featured && (
+        <section
+          aria-label="Appel à projets général"
+          className="px-6 pb-12 md:px-[48px] xl:px-[64px]"
         >
-          <div className="flex flex-col md:flex-row">
-            <div className="w-full md:w-[46%]">
-              <img
-                src={featured.image}
-                alt={featured.imageAlt}
-                loading="lazy"
-                width="960"
-                height="640"
-                className="aspect-[4/3] h-full w-full object-cover"
-              />
+          <motion.article
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6 }}
+            className="overflow-hidden rounded-[24px] bg-[#1B1A1B] text-white shadow-xl"
+          >
+            <div className="flex flex-col md:flex-row">
+              <div className="w-full md:w-[46%]">
+                <img
+                  src={featured.image}
+                  alt={featured.imageAlt}
+                  loading="lazy"
+                  width="960"
+                  height="640"
+                  className="aspect-[4/3] h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex w-full flex-col items-start justify-between gap-8 p-8 sm:p-10 md:w-[54%] md:p-12">
+                <div className="space-y-5">
+                  <span className="inline-flex items-center gap-2 rounded-lg bg-[#FC640F]/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#FC640F]">
+                    <Trophy size={16} aria-hidden="true" />
+                    Appel à projets général
+                  </span>
+                  <h3 className="font-['Bebas_Neue'] text-[32px] uppercase leading-[110%] sm:text-[40px]">
+                    {featured.title}
+                  </h3>
+                  <p className="text-[15px] leading-relaxed text-white/70">
+                    {featured.summary}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-white/60">
+                    Enveloppe globale annoncée
+                  </p>
+                  <p className="mt-2 font-['Bebas_Neue'] text-[44px] leading-none text-[#FC640F]">
+                    {formatProjectBudget(featured.budget)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-5">
+                  <button
+                    type="button"
+                    onClick={() => openDetails(featured)}
+                    className="inline-flex items-center gap-3 font-medium uppercase underline underline-offset-4 transition-colors hover:text-[#FC640F]"
+                  >
+                    Voir les détails <ArrowIcon size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openDetails(featured, true)}
+                    className="rounded-[10px] bg-white px-5 py-3 font-['Bebas_Neue'] text-[20px] uppercase text-[#1B1A1B] transition-colors hover:bg-[#FC640F]"
+                  >
+                    Soumettre un dossier
+                  </button>
+                </div>
+              </div>
             </div>
-            <div className="flex w-full flex-col items-start justify-between gap-8 p-8 sm:p-10 md:w-[54%] md:p-12">
-              <div className="space-y-5">
-                <span className="inline-flex items-center gap-2 rounded-lg bg-[#FC640F]/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#FC640F]">
-                  <Trophy size={16} aria-hidden="true" />
-                  Appel à projets général
-                </span>
-                <h3 className="font-['Bebas_Neue'] text-[32px] uppercase leading-[110%] sm:text-[40px]">
-                  {featured.title}
-                </h3>
-                <p className="text-[15px] leading-relaxed text-white/70">
-                  {featured.summary}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-wide text-white/60">
-                  Enveloppe globale annoncée
-                </p>
-                <p className="mt-2 font-['Bebas_Neue'] text-[44px] leading-none text-[#FC640F]">
-                  {formatProjectBudget(featured.budget)}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-5">
-                <button
-                  type="button"
-                  onClick={() => openDetails(featured)}
-                  className="inline-flex items-center gap-3 font-medium uppercase underline underline-offset-4 transition-colors hover:text-[#FC640F]"
-                >
-                  Voir les détails <ArrowIcon size={22} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openDetails(featured, true)}
-                  className="rounded-[10px] bg-white px-5 py-3 font-['Bebas_Neue'] text-[20px] uppercase text-[#1B1A1B] transition-colors hover:bg-[#FC640F]"
-                >
-                  Soumettre un dossier
-                </button>
-              </div>
-            </div>
-          </div>
-        </motion.article>
-      </section>
+          </motion.article>
+        </section>
+      )}
 
       <section
         id="project-list"
@@ -184,8 +200,8 @@ export default function ProjectCatalogue() {
             className="flex flex-wrap gap-2"
           >
             {(
-              ["all", ...Object.keys(PROJECT_CATEGORIES)] as (
-                ProjectCategory | "all"
+              ['all', ...Object.keys(PROJECT_CATEGORIES)] as (
+                ProjectCategory | 'all'
               )[]
             ).map((key) => (
               <button
@@ -193,15 +209,15 @@ export default function ProjectCatalogue() {
                 type="button"
                 aria-pressed={category === key}
                 onClick={() => setCategory(key)}
-                className={`rounded-full border px-4 py-2.5 font-['Bebas_Neue'] text-[18px] uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FC640F] ${category === key ? "border-[#1B1A1B] bg-[#1B1A1B] text-white" : "border-[#1B1A1B]/20 bg-white text-[#1B1A1B]/70 hover:border-[#FC640F]"}`}
+                className={`rounded-full border px-4 py-2.5 font-['Bebas_Neue'] text-[18px] uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FC640F] ${category === key ? 'border-[#1B1A1B] bg-[#1B1A1B] text-white' : 'border-[#1B1A1B]/20 bg-white text-[#1B1A1B]/70 hover:border-[#FC640F]'}`}
               >
-                {key === "all" ? "Tous" : PROJECT_CATEGORIES[key]}
+                {key === 'all' ? 'Tous' : PROJECT_CATEGORIES[key]}
               </button>
             ))}
           </div>
           <p role="status" className="text-sm text-[#1B1A1B]/60">
-            {visible.length} programme{visible.length > 1 ? "s" : ""} affiché
-            {visible.length > 1 ? "s" : ""}
+            {visible.length} programme{visible.length > 1 ? 's' : ''} affiché
+            {visible.length > 1 ? 's' : ''}
           </p>
         </div>
         <DashedDivider />
@@ -237,7 +253,7 @@ export default function ProjectCatalogue() {
                       {PROJECT_CATEGORIES[project.category]}
                     </span>
                     <span className="text-xs text-[#1B1A1B]/50">
-                      Programme n° {project.id.toString().padStart(2, "0")}
+                      Programme n° {project.id.toString().padStart(2, '0')}
                     </span>
                   </div>
                   <h3 className="font-['Bebas_Neue'] text-[26px] uppercase leading-[120%] tracking-[-0.6px] sm:text-[30px]">
@@ -256,9 +272,9 @@ export default function ProjectCatalogue() {
                   </div>
                   {project.fundingRange && (
                     <p className="text-xs leading-relaxed text-[#1B1A1B]/65">
-                      À titre indicatif :{" "}
-                      {formatProjectBudget(project.fundingRange.min)} à{" "}
-                      {formatProjectBudget(project.fundingRange.max)} par{" "}
+                      À titre indicatif :{' '}
+                      {formatProjectBudget(project.fundingRange.min)} à{' '}
+                      {formatProjectBudget(project.fundingRange.max)} par{' '}
                       {project.fundingRange.unit}.
                     </p>
                   )}
@@ -301,7 +317,7 @@ export default function ProjectCatalogue() {
         <div className="overflow-x-auto rounded-2xl border border-[#1B1A1B]/10">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">
-              Budgets des onze appels à projets et programmes de financement ASM
+              Budgets des appels à projets et programmes de financement ASM
             </caption>
             <thead className="bg-[#1B1A1B] text-white">
               <tr>
@@ -342,7 +358,7 @@ export default function ProjectCatalogue() {
               </tr>
               <tr className="bg-[#1B1A1B] text-white">
                 <th scope="row" className="px-4 py-5">
-                  Enveloppe cumulée des 11 programmes
+                  Enveloppe cumulée des {PROJECT_CALLS.length} programmes
                 </th>
                 <td className="whitespace-nowrap px-4 py-5 text-right font-semibold text-[#FC640F]">
                   {formatProjectBudget(TOTAL_PROJECT_BUDGET)}

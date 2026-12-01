@@ -1,9 +1,10 @@
+import { useContent } from '@/components/content/contentContext';
 import { motion } from 'framer-motion';
 import { Heart, FolderKanban, Sprout, TrendingUp } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/auth/AuthContext';
 import { getDonationsByUser, getTotalDonations } from '@/lib/donations';
-import { CAMPAIGNS, campaignField, type Campaign } from '@/lib/campaigns';
+import { campaignField, type Campaign } from '@/lib/campaigns';
 import {
   DashboardContent,
   SPACE_PRIMARY,
@@ -26,11 +27,14 @@ interface Supported {
 }
 
 /** Map campagne id → campagne (pour récupérer raised/goal/localisation). */
-const CAMPAIGN_MAP = new Map<number, Campaign>(CAMPAIGNS.map((c) => [c.id, c]));
 
 export default function DonateurSpace() {
   const { t, lang } = useLanguage();
   const { user } = useAuth();
+  const { campaigns } = useContent();
+  const CAMPAIGN_MAP = new Map<number, Campaign>(
+    campaigns.map(({ item }) => [item.id, item]),
+  );
 
   // Dons réels enregistrés dans le compte (liaison par userId / email).
   const donations = user ? getDonationsByUser(user.id, user.email) : [];
@@ -44,7 +48,9 @@ export default function DonateurSpace() {
     const campDonations = donations.filter((d) => d.campaignId === id);
     const supportedAmount = campDonations.reduce((sum, d) => sum + d.amount, 0);
     return {
-      name: camp ? campaignField(camp.name, lang) : '',
+      name: camp
+        ? campaignField(camp.name, lang)
+        : (campDonations[0]?.campaignName ?? 'Campagne retirée du catalogue'),
       raised: camp?.raised ?? 0,
       goal: camp?.goal ?? 1,
       status: camp && camp.raised >= camp.goal ? 'completed' : 'active',
@@ -56,9 +62,9 @@ export default function DonateurSpace() {
   const HISTORY = [...donations]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((d) => ({
-      name:
-        CAMPAIGN_MAP.get(d.campaignId)?.name &&
-        campaignField(CAMPAIGN_MAP.get(d.campaignId)!.name, lang),
+      name: CAMPAIGN_MAP.has(d.campaignId)
+        ? campaignField(CAMPAIGN_MAP.get(d.campaignId)!.name, lang)
+        : d.campaignName,
       meta: `${
         d.frequency === 'monthly'
           ? t('support.donMensuel')
