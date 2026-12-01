@@ -45,11 +45,11 @@ const CTA_CARDS: {
     href: '#donate',
   },
   {
-    id: 'cta-fundraiser',
+    id: 'cta-projects',
     headlineLinesKeys: ['cta.card.3.line1', 'cta.card.3.line2'],
     descriptionKey: 'cta.card.3.description',
     buttonTextKey: 'cta.card.3.button',
-    href: '#campaigns',
+    href: '/projets',
   },
 ];
 
@@ -349,7 +349,7 @@ export default function CTA() {
                       className="group w-full h-[52px] bg-[#F9F4EC] rounded-[12px] py-[4px] pr-[4px] pl-[16px] flex flex-row justify-between items-center gap-[14px] transition-colors duration-300 hover:bg-[#FDFBF2]"
                     >
                       <span
-                        className="relative overflow-hidden py-0.5 text-[20px] lg:text-[22px] leading-[1] tracking-[-0.03em] font-normal text-[#115334] whitespace-nowrap flex items-center"
+                        className="relative min-w-0 overflow-hidden py-0.5 text-[18px] xl:text-[22px] leading-[1] tracking-[-0.03em] font-normal text-[#115334] flex items-center"
                         style={{ fontFamily: "'Averia Serif Libre', serif" }}
                       >
                         <motion.span

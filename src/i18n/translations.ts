@@ -294,11 +294,17 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.2.description':
       'Votre soutien joue un rôle essentiel dans la fourniture de ressources vitales, d’éducation et d’aide concrète.',
     'cta.card.2.button': 'Faire un don',
-    'cta.card.3.line1': 'Lancez votre',
-    'cta.card.3.line2': 'collecte',
+    'cta.card.3.line1': 'Consulter nos',
+    'cta.card.3.line2': 'appels à projet',
     'cta.card.3.description':
-      'Lancez votre propre collecte et mobilisez d’autres personnes autour d’une cause qui vous tient à cœur.',
-    'cta.card.3.button': 'Lancer une collecte',
+      'Souscrivez à des projets et bénéficiez d’un accompagnement si vous êtes sélectionné.',
+    'cta.card.3.button': 'Consulter les appels à Projet',
+
+    'projects.title': 'Appels à projet',
+    'projects.heading1': 'De nouvelles opportunités',
+    'projects.heading2': 'pour vos projets',
+    'projects.emptyTitle': 'Prochainement',
+    'projects.emptyDescription': 'Les appels à projet seront publiés ici prochainement.',
     'cta.fundraiserBtn': 'Démarrer une collecte',
 
     'footer.headline': 'Faites partie d’un avenir meilleur',
@@ -905,11 +911,17 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.2.description':
       'Your support plays a crucial role in delivering vital resources, education and concrete aid.',
     'cta.card.2.button': 'Make a donation',
-    'cta.card.3.line1': 'Launch your',
-    'cta.card.3.line2': 'fundraiser',
+    'cta.card.3.line1': 'Explore our',
+    'cta.card.3.line2': 'calls for projects',
     'cta.card.3.description':
-      'Launch your own campaign and rally others around a cause that matters to you.',
-    'cta.card.3.button': 'Start a fundraiser',
+      'Apply to projects and receive support if you are selected.',
+    'cta.card.3.button': 'View calls for projects',
+
+    'projects.title': 'Calls for projects',
+    'projects.heading1': 'New opportunities',
+    'projects.heading2': 'for your projects',
+    'projects.emptyTitle': 'Coming soon',
+    'projects.emptyDescription': 'Calls for projects will be published here soon.',
     'cta.fundraiserBtn': 'Start a fundraiser',
 
 
@@ -1515,11 +1527,17 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.2.description':
       'Ihre Unterstützung spielt eine entscheidende Rolle bei der Bereitstellung wichtiger Ressourcen, Bildung und konkreter Hilfe.',
     'cta.card.2.button': 'Spende abgeben',
-    'cta.card.3.line1': 'Starten Sie Ihre',
-    'cta.card.3.line2': 'Spendenaktion',
+    'cta.card.3.line1': 'Entdecken Sie unsere',
+    'cta.card.3.line2': 'Projektausschreibungen',
     'cta.card.3.description':
-      'Starten Sie Ihre eigene Aktion und mobilisieren Sie andere für eine Sache, die Ihnen wichtig ist.',
-    'cta.card.3.button': 'Spendenaktion starten',
+      'Bewerben Sie sich für Projekte und erhalten Sie Unterstützung, wenn Sie ausgewählt werden.',
+    'cta.card.3.button': 'Projektausschreibungen ansehen',
+
+    'projects.title': 'Projektausschreibungen',
+    'projects.heading1': 'Neue Möglichkeiten',
+    'projects.heading2': 'für Ihre Projekte',
+    'projects.emptyTitle': 'Demnächst',
+    'projects.emptyDescription': 'Projektausschreibungen werden hier in Kürze veröffentlicht.',
     'cta.fundraiserBtn': 'Spendenaktion starten',
 
 
@@ -2123,11 +2141,17 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.card.2.description':
       'Tu apoyo juega un papel crucial en la provisión de recursos vitales, educación y ayuda concreta.',
     'cta.card.2.button': 'Donar',
-    'cta.card.3.line1': 'Lanzar tu',
-    'cta.card.3.line2': 'colecta',
+    'cta.card.3.line1': 'Consulta nuestras',
+    'cta.card.3.line2': 'convocatorias de proyectos',
     'cta.card.3.description':
-      'Lanza tu propia campaña y moviliza a otras personas en torno a una causa que te importa.',
-    'cta.card.3.button': 'Iniciar una colecta',
+      'Postúlate a proyectos y recibe acompañamiento si eres seleccionado.',
+    'cta.card.3.button': 'Ver convocatorias de proyectos',
+
+    'projects.title': 'Convocatorias de proyectos',
+    'projects.heading1': 'Nuevas oportunidades',
+    'projects.heading2': 'para tus proyectos',
+    'projects.emptyTitle': 'Próximamente',
+    'projects.emptyDescription': 'Las convocatorias de proyectos se publicarán aquí próximamente.',
     'cta.fundraiserBtn': 'Iniciar una colecta',
 
 
