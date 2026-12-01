@@ -58,6 +58,7 @@ function App() {
             <Route path="/" element={<PublicSite />} />
             <Route path="/campagnes" element={<CampaignsPage />} />
             <Route path="/projets" element={<ProjectsPage />} />
+            <Route path="/projet" element={<Navigate to="/projets" replace />} />
             <Route path="/tous-les-campagnes" element={<AllCampaignsPage />} />
             <Route path="/connexion" element={<Login />} />
             <Route
