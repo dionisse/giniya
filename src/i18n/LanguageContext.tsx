@@ -42,14 +42,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return detectLang();
   });
 
-  // Persist the choice and keep <html lang> in sync
+  // Persist the choice. Seo owns <html lang> and route-specific metadata.
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       // ignore storage failures
     }
-    document.documentElement.lang = lang;
   }, [lang]);
 
   const t = useCallback(

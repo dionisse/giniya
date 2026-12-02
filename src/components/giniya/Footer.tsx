@@ -1,7 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { motion, useAnimationFrame, useInView } from 'framer-motion';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { ASM_PHONE } from '@/lib/contact';
+import { ASM_PHONE, ASM_EMAIL } from '@/lib/contact';
+import { createSeoConfig } from '@/lib/seo';
+
+const social = createSeoConfig(import.meta.env).social;
 
 /**
  * Self-contained resources (Fonts, Free Image Links, and Navigation/Wave Data)
@@ -449,11 +452,11 @@ export default function Footer() {
               className="lg:col-span-5 flex flex-col items-start gap-[18px] scroll-mt-6"
             >
               <a
-                href="mailto:contact@amour-solidarite.org"
+                href={`mailto:${ASM_EMAIL}`}
                 className="text-[18px] lg:text-[20px] leading-[1.3] tracking-[-0.02em] font-normal text-[#F9F4EC] hover:opacity-80 transition-opacity"
                 style={{ fontFamily: "'Instrument Sans', sans-serif" }}
               >
-                contact@amour-solidarite.org
+                {ASM_EMAIL}
               </a>
 
               <a
@@ -503,80 +506,116 @@ export default function Footer() {
               </p>
 
               {/* Social Icons (Facebook, Instagram, Twitter, LinkedIn) */}
-              <div className="flex flex-row items-center gap-6">
+              <div className="flex flex-row flex-wrap items-center gap-6">
                 {/* Facebook */}
-                <a
-                  href="#facebook"
-                  aria-label="Facebook"
-                  className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
+                {social.facebook && (
+                  <a
+                    href={social.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook"
+                    className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47 14 5.5 16 5.5H17.5V2.14C17.174 2.097 15.943 2 14.643 2C11.928 2 10 3.657 10 6.7V9.5H7V13.5H10V22H14V13.5Z" />
-                  </svg>
-                </a>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47 14 5.5 16 5.5H17.5V2.14C17.174 2.097 15.943 2 14.643 2C11.928 2 10 3.657 10 6.7V9.5H7V13.5H10V22H14V13.5Z" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* Instagram */}
-                <a
-                  href="#instagram"
-                  aria-label="Instagram"
-                  className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    xmlns="http://www.w3.org/2000/svg"
+                {social.instagram && (
+                  <a
+                    href={social.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                  </svg>
-                </a>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* Twitter */}
-                <a
-                  href="#twitter"
-                  aria-label="Twitter"
-                  className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
+                {social.x && (
+                  <a
+                    href={social.x}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Twitter"
+                    className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <path d="M22.162 5.656a8.384 8.384 0 0 1-2.402.658A4.196 4.196 0 0 0 21.6 4c-.82.488-1.719.83-2.656 1.015a4.182 4.182 0 0 0-7.126 3.814 11.874 11.874 0 0 1-8.62-4.37 4.168 4.168 0 0 0-.566 2.103c0 1.45.738 2.731 1.86 3.481a4.168 4.168 0 0 1-1.894-.523v.052a4.185 4.185 0 0 0 3.355 4.101 4.21 4.21 0 0 1-1.89.072A4.185 4.185 0 0 0 7.97 16.65a8.394 8.394 0 0 1-6.191 1.732 11.83 11.83 0 0 0 6.41 1.88c7.693 0 11.9-6.373 11.9-11.9 0-.18-.005-.362-.013-.54a8.496 8.496 0 0 0 2.087-2.165z" />
-                  </svg>
-                </a>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path d="M22.162 5.656a8.384 8.384 0 0 1-2.402.658A4.196 4.196 0 0 0 21.6 4c-.82.488-1.719.83-2.656 1.015a4.182 4.182 0 0 0-7.126 3.814 11.874 11.874 0 0 1-8.62-4.37 4.168 4.168 0 0 0-.566 2.103c0 1.45.738 2.731 1.86 3.481a4.168 4.168 0 0 1-1.894-.523v.052a4.185 4.185 0 0 0 3.355 4.101 4.21 4.21 0 0 1-1.89.072A4.185 4.185 0 0 0 7.97 16.65a8.394 8.394 0 0 1-6.191 1.732 11.83 11.83 0 0 0 6.41 1.88c7.693 0 11.9-6.373 11.9-11.9 0-.18-.005-.362-.013-.54a8.496 8.496 0 0 0 2.087-2.165z" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* LinkedIn */}
-                <a
-                  href="#linkedin"
-                  aria-label="LinkedIn"
-                  className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    xmlns="http://www.w3.org/2000/svg"
+                {social.linkedin && (
+                  <a
+                    href={social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="text-[#F9F4EC]/85 hover:text-[#F9F4EC] transition-transform duration-200 hover:-translate-y-0.5"
                   >
-                    <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z" />
-                  </svg>
-                </a>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z" />
+                    </svg>
+                  </a>
+                )}
+                {social.tiktok && (
+                  <a
+                    href={social.tiktok}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    TikTok
+                  </a>
+                )}
+                {social.youtube && (
+                  <a
+                    href={social.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    YouTube
+                  </a>
+                )}
               </div>
             </div>
           </div>

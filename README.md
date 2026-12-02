@@ -40,3 +40,12 @@ Les exemples `.env.example` (public) et `.env.server.example` (serveur uniquemen
 - [Candidatures, PDF et e-mail manuel](docs/project-applications.md)
 - [Compte donateur](docs/donor-workspace.md)
 - [Compte commercial](docs/commercial-workspace.md)
+
+## SEO, réseaux sociaux et visibilité IA
+
+Voir [le guide et le plan sur 90 jours](docs/seo-visibilite.md). Les métadonnées
+sont générées dans le HTML de chaque route publique ; domaine et vérifications
+restent configurables dans `.env.example`. Sans domaine officiel, le site reste
+`noindex`, sans canonique inventée ni sitemap indexable. Aucun pixel publicitaire
+n’est ajouté. Le corps React reste côté client : un rendu public SSR/SSG est
+prévu dans le plan pour améliorer la découvrabilité du contenu sans JavaScript.

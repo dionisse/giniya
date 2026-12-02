@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { sendAccountConfirmationEmail } from '@/lib/mail';
 import { useAuth } from '@/auth/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
-import { ASM_PHONE } from '@/lib/contact';
 
 /**
  * Self-contained resources (Fonts, Colors, Free Image Links, and Campaign Data)
@@ -175,10 +174,6 @@ export default function Header() {
   const navigate = useNavigate();
   const { createDonorAccount } = useAuth();
 
-  useEffect(() => {
-    document.title = 'Amour Solidarité Mondial — ' + t('hero.tagline');
-  }, [t]);
-
   // Stack geometry matching exact Figma specifications:
   // Container: 422px x 165px
   // Card 0 (Back): 352px x 113.44px, top: 5.06px (scale = 352 / 422 = 0.834123)
@@ -292,20 +287,6 @@ export default function Header() {
         crossOrigin="anonymous"
       />
       <link href={RESOURCES.googleFontsUrl} rel="stylesheet" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'NGO',
-            name: 'Amour Solidarité Mondial',
-            description:
-              'Amour Solidarité Mondial mène des actions humanitaires et sociales en France et dans le monde : aide aux personnes vulnérables, cagnottes et solidarité internationale.',
-            email: 'contact@amour-solidarite-mondial.fr',
-            telephone: ASM_PHONE.international,
-          }),
-        }}
-      />
 
       <motion.section
         initial="hidden"

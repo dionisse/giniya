@@ -1,3 +1,5 @@
+import Seo from '@/components/Seo';
+import NotFound from '@/pages/NotFound';
 import MemberProvider from '@/components/member/MemberProvider';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/i18n/LanguageContext';
@@ -59,6 +61,7 @@ function App() {
         <MemberProvider>
           <ContentProvider>
             <BrowserRouter>
+              <Seo />
               <Routes>
                 <Route path="/" element={<PublicSite />} />
                 <Route path="/campagnes" element={<CampaignsPage />} />
@@ -118,7 +121,7 @@ function App() {
                     </RequireAuth>
                   }
                 />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>
           </ContentProvider>

@@ -58,9 +58,11 @@ export default function ProjectApplicationPreviewPage() {
   useEffect(() => {
     if (!application) return;
     const previousTitle = document.title;
-    document.title = `Candidature ASM - ${application.fields.title.replace(/[\\/:*?"<>|\r\n]/g, ' ').slice(0, 80)}`;
+    const previewTitle = `Candidature ASM - ${application.fields.title.replace(/[\\/:*?"<>|\r\n]/g, ' ').slice(0, 80)}`;
+    document.title = previewTitle;
     return () => {
-      document.title = previousTitle;
+      // Ne pas écraser le titre de la nouvelle route déjà posé par Seo.
+      if (document.title === previewTitle) document.title = previousTitle;
     };
   }, [application]);
 
