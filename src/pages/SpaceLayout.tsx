@@ -53,7 +53,7 @@ export default function SpaceLayout({
   const { user, logout } = useAuth();
   const { avatar, notifications } = useMemberWorkspace();
   const unread = unreadNotifications(notifications);
-  const memberSpace = space === 'participant' || space === 'donateur';
+  const memberSpace = ['participant', 'donateur', 'commercial'].includes(space);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [activeHash, setActiveHash] = useState(
@@ -122,6 +122,18 @@ export default function SpaceLayout({
                 href: '#commercial-goal',
                 icon: Target,
               },
+              {
+                label: 'Relances',
+                href: '#commercial-followups',
+                icon: History,
+              },
+              {
+                label: 'Notifications',
+                href: '#member-notifications',
+                icon: Bell,
+              },
+              { label: 'Messagerie', href: '#member-messages', icon: Mail },
+              { label: 'Mon profil', href: '#member-profile', icon: Users },
             ]
           : []),
   ];

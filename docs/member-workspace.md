@@ -59,3 +59,7 @@ La migration dépend des services Supabase Auth et Storage (schémas `auth` et `
 ## Extension donateur
 
 Depuis l’activation du compte donateur, la photo, la messagerie et les notifications sont aussi disponibles pour `space = donateur`. Appliquer la migration complémentaire `20261201020000_enable_donor_workspace.sql` après celle décrite ci-dessus. Les messages portent leur rôle participant/donateur distinct ; l’admin répond depuis la même messagerie membres. Les règles de confidentialité et les limites du mode local restent identiques. Voir `docs/donor-workspace.md` pour l’historique financier en lecture seule, les exports et les paiements non encore raccordés.
+
+## Extension commercial
+
+La photo, la messagerie et les notifications sont également activées pour `space = commercial`. La migration `20261201030000_enable_commercial_workspace.sql` étend le rôle expéditeur après les trois migrations précédentes. Voir `docs/commercial-workspace.md` pour le CRM privé, les objectifs, les droits d’accès et les limites du mode local.

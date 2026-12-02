@@ -116,7 +116,7 @@ export default function MemberMessaging() {
             {!thread.length ? (
               <li className="py-4 text-center text-sm text-slate-500">
                 {admin
-                  ? 'Les messages des participants et donateurs apparaîtront ici.'
+                  ? 'Les messages des participants, donateurs et commerciaux apparaîtront ici.'
                   : 'Vous n’avez pas encore de message. Écrivez à l’admin ci-dessous.'}
               </li>
             ) : (
@@ -130,7 +130,7 @@ export default function MemberMessaging() {
                     <span className="font-semibold text-slate-800">
                       {message.sender_role === 'admin'
                         ? 'Administration'
-                        : `${message.sender_role === 'donateur' ? 'Donateur' : 'Participant'} · ${message.sender_name}`}
+                        : `${message.sender_role === 'commercial' ? 'Commercial' : message.sender_role === 'donateur' ? 'Donateur' : 'Participant'} · ${message.sender_name}`}
                     </span>
                     <time dateTime={message.created_at}>
                       {new Date(message.created_at).toLocaleString('fr-FR')}

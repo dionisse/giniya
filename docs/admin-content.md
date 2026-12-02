@@ -99,3 +99,7 @@ La photo de profil, la messagerie participant/admin et les notifications de rép
 ## Extension espace donateur
 
 Voir `docs/donor-workspace.md` et la migration `20261201020000_enable_donor_workspace.sql` pour la messagerie donateur et le registre de dons en lecture seule côté client. Un administrateur du navigateur ne peut pas confirmer ni modifier un paiement dans ce registre : un futur backend de paiement vérifié est nécessaire.
+
+## Extension espace commercial
+
+Voir `docs/commercial-workspace.md` et la migration `20261201030000_enable_commercial_workspace.sql` (après les trois migrations précédentes). Le CRM et les objectifs sont privés à chaque commercial authentifié, avec rôle de confiance `app_metadata.space = commercial`. L’administration reçoit les messages commerciaux dans « Messagerie membres » ; elle n’a pas d’accès implicite aux fiches et notes CRM. La migration est préparée et testée localement, pas appliquée à un service hébergé.

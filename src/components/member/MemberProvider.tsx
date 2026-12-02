@@ -25,7 +25,8 @@ export default function MemberProvider({ children }: { children: ReactNode }) {
   });
   const request = useRef({ id: 0, active: true });
   const key =
-    user && ['participant', 'donateur', 'admin'].includes(user.space)
+    user &&
+    ['participant', 'donateur', 'commercial', 'admin'].includes(user.space)
       ? `${user.space}:${user.id}`
       : '';
   const refresh = useCallback(async () => {

@@ -85,7 +85,6 @@ function TypingText({
   );
 }
 
-
 function AlternatingMetricText({
   value,
   isInView,
@@ -117,9 +116,7 @@ function AlternatingMetricText({
             <motion.span
               initial={{ y: hiddenY, opacity: 0 }}
               animate={
-                isInView
-                  ? { y: '0%', opacity: 1 }
-                  : { y: hiddenY, opacity: 0 }
+                isInView ? { y: '0%', opacity: 1 } : { y: hiddenY, opacity: 0 }
               }
               transition={{
                 duration: 0.65,
@@ -136,7 +133,6 @@ function AlternatingMetricText({
     </span>
   );
 }
-
 
 export function CampaignCard({
   campaign,
@@ -190,7 +186,7 @@ export function CampaignCard({
       }`}
     >
       {/* ==================== LEFT COLUMN: CAMPAIGN DETAILS ==================== */}
-      <div className="w-full lg:w-[clamp(440px,47.88%,680px)] lg:min-h-[clamp(390px,30.625vw,490px)] flex flex-col justify-between items-start py-1 lg:py-[12px] gap-10 lg:gap-[clamp(48px,4.5vw,72px)] shrink-0">
+      <div className="w-full min-w-0 lg:flex-1 lg:w-auto lg:min-h-[clamp(390px,30.625vw,490px)] flex flex-col justify-between items-start py-1 lg:py-[12px] gap-10 lg:gap-[clamp(48px,4.5vw,72px)]">
         {/* Campaign Overview */}
         <div className="w-full flex flex-col items-start gap-[20px]">
           {/* Campaign Copy */}
@@ -305,41 +301,19 @@ export function CampaignCard({
           </div>
 
           {/* Donation Actions (No zoom on hover, no box-shadow, slow Awwwards hover motion) */}
-          <div className="w-full sm:w-auto flex flex-row flex-wrap items-center gap-[12px] sm:gap-[16px]">
+          <div className="campaign-actions w-full flex flex-row flex-wrap items-stretch gap-3">
             {/* Donate Now Button */}
             <button
               type="button"
               onMouseEnter={() => setDonateTick((t) => t + 1)}
               onClick={() => onActionClick('donate', campaign)}
-              className="group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] gap-[14px] w-full sm:w-[205px] h-[52px] bg-[#115334] hover:bg-[#0E4630] rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none"
+              className="group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] gap-3 w-full sm:w-auto sm:min-w-[210px] sm:flex-1 min-h-[64px] h-auto bg-[#115334] hover:bg-[#0E4630] rounded-[12px] transition-colors duration-300 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#115334]"
             >
               <span
-                className="relative overflow-hidden py-0.5 w-[119px] text-left text-[22px] leading-[1] tracking-[-0.03em] font-normal text-[#F9F4EC] whitespace-nowrap flex items-center"
+                className="campaign-action-label min-w-0 flex-1 whitespace-normal break-words py-2 text-left text-[18px] leading-snug tracking-[-0.03em] font-normal text-[#F9F4EC] sm:text-[20px]"
                 style={{ fontFamily: "'Averia Serif Libre', serif" }}
               >
-                <motion.span
-                  key={donateTick}
-                  initial={
-                    donateTick > 0 ? { y: '-105%', opacity: 0.3 } : false
-                  }
-                  animate={{ y: '0%', opacity: 1 }}
-                  transition={{ duration: 0.85, ease: AWWWARDS_HOVER_EASE }}
-                  className="inline-block will-change-transform"
-                >
-                  {t('campaigns.cta')}
-                </motion.span>
-                {donateTick > 0 && (
-                  <motion.span
-                    key={`out-${donateTick}`}
-                    initial={{ y: '0%', opacity: 1 }}
-                    animate={{ y: '105%', opacity: 0 }}
-                    transition={{ duration: 0.8, ease: AWWWARDS_HOVER_EASE }}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 inline-block py-0.5 will-change-transform"
-                  >
-                    {t('campaigns.cta')}
-                  </motion.span>
-                )}
+                {t('campaigns.cta')}
               </span>
               <span className="relative overflow-hidden flex items-center justify-center w-[52px] h-[44px] bg-[#F9F4EC] rounded-[12px] shrink-0">
                 <motion.svg
@@ -395,39 +369,17 @@ export function CampaignCard({
               type="button"
               onMouseEnter={() => setDetailsTick((t) => t + 1)}
               onClick={() => onActionClick('details', campaign)}
-              className={`group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] gap-[14px] w-full sm:w-[205px] h-[52px] rounded-[12px] transition-colors duration-300 cursor-pointer focus:outline-none ${
+              className={`group flex flex-row justify-between items-center py-[4px] pr-[4px] pl-[16px] gap-3 w-full sm:w-auto sm:min-w-[210px] sm:flex-1 min-h-[64px] h-auto rounded-[12px] transition-colors duration-300 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#115334] ${
                 isActive
                   ? 'bg-[#FDFBF2]/80 hover:bg-[#FDFBF2]'
                   : 'bg-[#F9F4EC] hover:bg-[#F2EFE4]'
               }`}
             >
               <span
-                className="relative overflow-hidden py-0.5 w-[119px] text-left text-[22px] leading-[1] tracking-[-0.03em] font-normal text-[#115334] whitespace-nowrap flex items-center"
+                className="campaign-action-label min-w-0 flex-1 whitespace-normal break-words py-2 text-left text-[18px] leading-snug tracking-[-0.03em] font-normal text-[#115334] sm:text-[20px]"
                 style={{ fontFamily: "'Averia Serif Libre', serif" }}
               >
-                <motion.span
-                  key={detailsTick}
-                  initial={
-                    detailsTick > 0 ? { y: '-105%', opacity: 0.3 } : false
-                  }
-                  animate={{ y: '0%', opacity: 1 }}
-                  transition={{ duration: 0.85, ease: AWWWARDS_HOVER_EASE }}
-                  className="inline-block will-change-transform"
-                >
-                  {t('campaigns.details')}
-                </motion.span>
-                {detailsTick > 0 && (
-                  <motion.span
-                    key={`out-${detailsTick}`}
-                    initial={{ y: '0%', opacity: 1 }}
-                    animate={{ y: '105%', opacity: 0 }}
-                    transition={{ duration: 0.8, ease: AWWWARDS_HOVER_EASE }}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 inline-block py-0.5 will-change-transform"
-                  >
-                    {t('campaigns.details')}
-                  </motion.span>
-                )}
+                {t('campaigns.details')}
               </span>
               <span
                 className={`relative overflow-hidden flex items-center justify-center w-[52px] h-[44px] rounded-[12px] shrink-0 transition-colors ${
@@ -486,7 +438,7 @@ export function CampaignCard({
       </div>
 
       {/* ==================== RIGHT COLUMN: CAMPAIGN IMAGE ==================== */}
-      <div className="relative w-full lg:w-[clamp(400px,42.5%,578px)] aspect-[578/490] rounded-[20px] lg:rounded-[24px] overflow-hidden shrink-0 bg-[#115334]/10">
+      <div className="relative w-full lg:w-[42.5%] aspect-[578/490] rounded-[20px] lg:rounded-[24px] overflow-hidden shrink-0 bg-[#115334]/10">
         <img
           src={campaign.image}
           alt={title}
@@ -507,4 +459,3 @@ export function CampaignCard({
     </motion.article>
   );
 }
-

@@ -111,10 +111,7 @@ test('messagerie locale : échanges réels, isolation des comptes et notificatio
     );
     await assert.rejects(
       () =>
-        member.sendMemberMessage(
-          { ...participant, space: 'commercial' },
-          'Test',
-        ),
+        member.sendMemberMessage({ ...participant, space: 'unknown' }, 'Test'),
       /réservé/,
     );
     await assert.rejects(
@@ -437,6 +434,129 @@ test('migration espace membre : RLS des messages/profils/photos, notification se
     assert.ok(
       (await db.query('select read_at from public.member_notifications'))
         .rows[0].read_at,
+    );
+
+    // Extension commercial : CRM privé, dates/signatures et révisions, échanges avec l’admin.
+    await db.exec('RESET ROLE');
+    await db.exec(
+      await readFile(
+        new URL(
+          '../supabase/migrations/20261201030000_enable_commercial_workspace.sql',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
+    const commercial = '55555555-5555-4555-8555-555555555555',
+      commercial2 = '66666666-6666-4666-8666-666666666666';
+    await db.query('insert into auth.users(id) values ($1),($2)', [
+      commercial,
+      commercial2,
+    ]);
+    await db.exec('SET ROLE anon');
+    await assert.rejects(
+      () => db.query('select * from public.commercial_contacts'),
+      /permission denied/,
+    );
+    await db.exec('RESET ROLE;SET ROLE authenticated');
+    const commercialActor = async (id) =>
+      db.query("select set_config('request.jwt.claims',$1,false)", [
+        JSON.stringify({ sub: id, app_metadata: { space: 'commercial' } }),
+      ]);
+    await commercialActor(commercial);
+    const insertContact = async (owner, stage = 'prospecting', signed = null) =>
+      db.query(
+        "insert into public.commercial_contacts(owner_id,organization,amount,stage,signed_on) values ($1,'Organisation privée',250,$2,$3) returning *",
+        [owner, stage, signed],
+      );
+    await assert.rejects(
+      () => insertContact(commercial2),
+      /row-level security/,
+    );
+    await assert.rejects(
+      () => insertContact(commercial, 'signed'),
+      /check constraint/,
+    );
+    const contact = (await insertContact(commercial)).rows[0];
+    await assert.rejects(
+      () =>
+        db.query(
+          'update public.commercial_contacts set revision=3 where id=$1',
+          [contact.id],
+        ),
+      /revision/,
+    );
+    await db.query(
+      "update public.commercial_contacts set stage='signed',signed_on='2026-12-01',revision=2 where id=$1 and revision=1",
+      [contact.id],
+    );
+    assert.equal(
+      (
+        await db.query(
+          'update public.commercial_contacts set revision=2 where id=$1 and revision=1 returning id',
+          [contact.id],
+        )
+      ).rows.length,
+      0,
+    );
+    await db.query(
+      "insert into public.commercial_goals(owner_id,month,amount) values ($1,'2026-12-01',1000)",
+      [commercial],
+    );
+    await db.query(
+      "update public.commercial_goals set amount=1200,revision=2 where owner_id=$1 and month='2026-12-01' and revision=1",
+      [commercial],
+    );
+    await assert.rejects(
+      () =>
+        db.query(
+          "insert into public.commercial_goals(owner_id,month,amount) values ($1,'2027-01-02',1000)",
+          [commercial],
+        ),
+      /check constraint/,
+    );
+    await insert(commercial, commercial, 'commercial', 'Question commerciale');
+    await assert.rejects(
+      () => insert(commercial, commercial, 'admin'),
+      /row-level security/,
+    );
+    await commercialActor(commercial2);
+    assert.equal(
+      (await db.query('select * from public.commercial_contacts')).rows.length,
+      0,
+    );
+    assert.equal(
+      (await db.query('select * from public.commercial_goals')).rows.length,
+      0,
+    );
+    assert.equal(
+      (
+        await db.query(
+          'delete from public.commercial_contacts where id=$1 returning id',
+          [contact.id],
+        )
+      ).rows.length,
+      0,
+    );
+    await actor(adminId, true);
+    assert.equal(
+      (await db.query('select * from public.commercial_contacts')).rows.length,
+      0,
+    ); // Pas de partage CRM implicite avec l’admin.
+    await insert(commercial, adminId, 'admin', 'Réponse commerciale');
+    await commercialActor(commercial);
+    assert.equal(
+      (await db.query('select * from public.member_notifications')).rows.length,
+      1,
+    );
+    await db.query('update public.member_notifications set read_at=now()');
+    await db.query(
+      'delete from public.commercial_contacts where id=$1 and revision=2',
+      [contact.id],
+    );
+    assert.equal(
+      (await db.query('select * from public.commercial_contacts')).rows.length,
+      0,
     );
   } finally {
     await db.close();
