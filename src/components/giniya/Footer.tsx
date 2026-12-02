@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion, useAnimationFrame, useInView } from 'framer-motion';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { ASM_PHONE } from '@/lib/contact';
 
 /**
  * Self-contained resources (Fonts, Free Image Links, and Navigation/Wave Data)
@@ -448,11 +449,11 @@ export default function Footer() {
               </a>
 
               <a
-                href="tel:+33484000000"
+                href={ASM_PHONE.href}
                 className="text-[16px] lg:text-[17px] leading-[1.4] tracking-[-0.02em] font-normal text-[#F9F4EC]/90 hover:text-[#F9F4EC] transition-colors"
                 style={{ fontFamily: "'Instrument Sans', sans-serif" }}
               >
-                +33 4 84 00 00 00
+                {ASM_PHONE.display}
               </a>
 
               <p

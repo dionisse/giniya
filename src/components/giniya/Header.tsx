@@ -6,6 +6,7 @@ import { sendAccountConfirmationEmail } from '@/lib/mail';
 import { useAuth } from '@/auth/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES } from '@/i18n/translations';
+import { ASM_PHONE } from '@/lib/contact';
 
 /**
  * Self-contained resources (Fonts, Colors, Free Image Links, and Campaign Data)
@@ -314,7 +315,7 @@ export default function Header() {
             description:
               'Amour Solidarité Mondial mène des actions humanitaires et sociales en France et dans le monde : aide aux personnes vulnérables, cagnottes et solidarité internationale.',
             email: 'contact@amour-solidarite-mondial.fr',
-            telephone: '+33 (0)3 29 00 00 00',
+            telephone: ASM_PHONE.international,
           }),
         }}
       />
