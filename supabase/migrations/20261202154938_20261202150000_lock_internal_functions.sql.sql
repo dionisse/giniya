@@ -12,11 +12,15 @@
 2. What changes
    - No tables, columns or rows are touched. No data is read or modified.
    - Execution ("EXECUTE") privilege is revoked from the anonymous role, the
-     signed-in role and PUBLIC for 8 internal helpers:
-     `cms_audit_write`, `cms_before_write`, `cms_is_admin`, `cms_valid_content`,
-     `commercial_stamp_write`, `member_notify_admin_reply`,
-     `member_stamp_message`, `member_stamp_read`.
+     signed-in role and PUBLIC for 6 internal helpers:
+     `cms_audit_write`, `cms_before_write`, `commercial_stamp_write`,
+     `member_notify_admin_reply`, `member_stamp_message`, `member_stamp_read`.
    - The `service_role` (server-side worker) keeps execution rights.
+   - Exception: `cms_is_admin` and `cms_valid_content` are invoked by
+     row-level security policies and CHECK constraints on behalf of the
+     calling user; they keep EXECUTE for anon and authenticated (see the
+     follow-up migration 20261202161000). Both are SECURITY INVOKER and
+     read-only, so direct RPC calls reveal nothing and change nothing.
 
 3. Why this is safe
    - Triggers run with the table owner's rights, not the calling role's, so
@@ -33,8 +37,6 @@
 
 REVOKE EXECUTE ON FUNCTION public.cms_audit_write() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.cms_before_write() FROM PUBLIC, anon, authenticated;
-REVOKE EXECUTE ON FUNCTION public.cms_is_admin() FROM PUBLIC, anon, authenticated;
-REVOKE EXECUTE ON FUNCTION public.cms_valid_content(text, jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.commercial_stamp_write() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.member_notify_admin_reply() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.member_stamp_message() FROM PUBLIC, anon, authenticated;
@@ -42,8 +44,6 @@ REVOKE EXECUTE ON FUNCTION public.member_stamp_read() FROM PUBLIC, anon, authent
 
 GRANT EXECUTE ON FUNCTION public.cms_audit_write() TO service_role;
 GRANT EXECUTE ON FUNCTION public.cms_before_write() TO service_role;
-GRANT EXECUTE ON FUNCTION public.cms_is_admin() TO service_role;
-GRANT EXECUTE ON FUNCTION public.cms_valid_content(text, jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.commercial_stamp_write() TO service_role;
 GRANT EXECUTE ON FUNCTION public.member_notify_admin_reply() TO service_role;
 GRANT EXECUTE ON FUNCTION public.member_stamp_message() TO service_role;

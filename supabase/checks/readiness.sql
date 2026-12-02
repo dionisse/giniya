@@ -22,6 +22,13 @@ BEGIN
       IF has_table_privilege(role_name,format('public.%I',target_name),'SELECT') THEN RAISE EXCEPTION 'Lecture privée exposée : %',target_name; END IF;
     END LOOP;
   END LOOP;
-END; $$;
+  -- Fonctions internes (déclencheurs/validations) : aucune exécution navigateur.
+  FOREACH target_name IN ARRAY ARRAY['cms_audit_write()','cms_before_write()','cms_is_admin()','cms_valid_content(text,jsonb)','commercial_stamp_write()','member_notify_admin_reply()','member_stamp_message()','member_stamp_read()'] LOOP
+    FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
+      IF has_function_privilege(role_name,format('public.%s',target_name),'EXECUTE') THEN RAISE EXCEPTION 'Fonction interne exposable via RPC : %',target_name; END IF;
+    END LOOP;
+    IF NOT has_function_privilege('service_role',format('public.%s',target_name),'EXECUTE') THEN RAISE EXCEPTION 'Fonction interne inaccessible au service : %',target_name; END IF;
+  END LOOP;
+END $$;
 SELECT 'Structure et privilèges contrôlés ; recette hébergée encore obligatoire.' AS resultat;
 COMMIT;

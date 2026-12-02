@@ -418,6 +418,29 @@ test('toutes les migrations : RLS, dossiers privés, quarantaine et écritures s
         db.query("update public.project_applications set status='accepted'"),
       /permission denied/,
     );
+    await db.exec('RESET ROLE;SET ROLE anon');
+    for (const fn of [
+      'cms_audit_write()',
+      'cms_before_write()',
+      'commercial_stamp_write()',
+      'member_notify_admin_reply()',
+      'member_stamp_message()',
+      'member_stamp_read()',
+    ])
+      await assert.rejects(
+        () => db.query(`select public.${fn}`),
+        /permission denied/,
+      );
+    await db.exec('RESET ROLE;SET ROLE service_role');
+    for (const fn of [
+      'cms_audit_write()',
+      'cms_before_write()',
+      'commercial_stamp_write()',
+      'member_notify_admin_reply()',
+      'member_stamp_message()',
+      'member_stamp_read()',
+    ])
+      await db.query(`select public.${fn}`);
   } finally {
     await db.close();
   }

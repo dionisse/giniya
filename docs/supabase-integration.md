@@ -12,9 +12,9 @@ Ce document est le point d’entrée commun aux guides CMS, membre, donateur, co
 | Configuration navigateur | `.env.example` | Par défaut `local`, aucune clé fournie |
 | Configuration serveur séparée | `.env.server.example` | Exemple sans secret ; ne jamais livrer au navigateur |
 | Configuration CLI locale | `supabase/config.toml` | Auth sans inscription publique, ports locaux, seed de catalogue |
-| Schéma et sécurité | `supabase/migrations/*.sql` | Six migrations à appliquer dans l’ordre |
+| Schéma et sécurité | `supabase/migrations/*.sql` | Six migrations à appliquer dans l’ordre, puis verrouillage des fonctions internes |
 | Contenu initial public | `supabase/seed.sql` | 10 campagnes, 11 appels ; aucun paiement ni compte réel |
-| Contrôle structure/droits | `supabase/checks/readiness.sql` | Lecture seule, erreur si protection attendue manquante |
+| Contrôle structure/droits | `supabase/checks/readiness.sql` | Lecture seule, erreur si protection attendue manquante (tables, buckets et fonctions internes) |
 | Contrôle des variables | `npm run supabase:check` | Sans réseau ; contrôle syntaxique, pas un test de connexion |
 | Attribution de rôle | `scripts/provision-supabase-role.mjs` | Compte Auth existant ; simulation par défaut ; `--apply` requis pour écrire |
 | Génération des types | `npm run supabase:types -- --local` | Générateur atomique ; CLI et pile locale requises, pas encore exécuté ici |
@@ -142,6 +142,7 @@ Ordre complet attendu :
 4. `20261201020000_enable_donor_workspace.sql`
 5. `20261201030000_enable_commercial_workspace.sql`
 6. `20261201040000_prepare_intake_and_applications.sql`
+7. `20261202150000_lock_internal_functions.sql` — retire les droits d’exécution navigateur (`anon`, `authenticated`, `PUBLIC`) des huit fonctions internes (audit, versions, validations, notifications) et les réserve au `service_role`. Les déclencheurs continuent de fonctionner : ils ne passent pas par ces droits. Supabase réattache un droit d’exécution par défaut à chaque `CREATE FUNCTION`/`CREATE OR REPLACE` : revérifier ce verrou après toute évolution de ces fonctions.
 
 Ne pas réexécuter manuellement une migration déjà enregistrée par la CLI. Dans SQL Editor, conserver un suivi équivalent et ne jamais ignorer une erreur. Vérifier les droits Storage existants : les politiques PostgreSQL s’additionnent ; une ancienne politique trop large peut annuler l’isolation souhaitée.
 
