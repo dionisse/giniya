@@ -55,3 +55,7 @@ La migration dépend des services Supabase Auth et Storage (schémas `auth` et `
 ## Vérifications
 
 `npm test` inclut `tests/memberWorkspace.test.mjs` : isolation locale, notifications de réponse, lecture persistée, erreurs sans faux succès, formats/tailles d’images refusés, connecteur distant sans repli local, pagination et contrôle PostgreSQL/RLS des messages, profils, notifications et chemins Storage. Les tests d’interface ont également vérifié l’ajout/suppression de photo avec conversion réelle, les projets/dossiers, l’échange entre onglets, les badges de lecture et l’affichage de 375 à 1440 pixels. Le parcours complet de candidature/aperçu PDF fait l’objet d’une vérification de non-régression.
+
+## Extension donateur
+
+Depuis l’activation du compte donateur, la photo, la messagerie et les notifications sont aussi disponibles pour `space = donateur`. Appliquer la migration complémentaire `20261201020000_enable_donor_workspace.sql` après celle décrite ci-dessus. Les messages portent leur rôle participant/donateur distinct ; l’admin répond depuis la même messagerie membres. Les règles de confidentialité et les limites du mode local restent identiques. Voir `docs/donor-workspace.md` pour l’historique financier en lecture seule, les exports et les paiements non encore raccordés.

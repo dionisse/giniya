@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { CONTENT_MODE } from '@/lib/backend';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -55,6 +56,42 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   const { user, createDonorAccount } = useAuth();
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
+  const modal = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    modal.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+      if (event.key === 'Tab') {
+        const elements = Array.from(
+          modal.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]',
+          ) ?? [],
+        ).filter((element) => element.getClientRects().length);
+        const first = elements[0],
+          last = elements[elements.length - 1];
+        if (!first) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', keyboard);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', keyboard);
+      previous?.focus();
+    };
+  }, [onClose]);
   const config: PaymentConfig = getPaymentConfig();
 
   const [step, setStep] = useState<Step>('donate');
@@ -80,10 +117,30 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
 
   const campaignName = campaignField(campaign.name, lang);
 
-  const availableMethods: { key: Method; label: string; icon: typeof Banknote; enabled: boolean }[] = [
-    { key: 'virement', label: t('support.method.virement'), icon: Banknote, enabled: config.bankTransfer.enabled },
-    { key: 'card', label: t('support.method.card'), icon: CreditCard, enabled: config.card.enabled },
-    { key: 'crypto', label: t('support.method.crypto'), icon: Coins, enabled: config.cryptos.length > 0 },
+  const availableMethods: {
+    key: Method;
+    label: string;
+    icon: typeof Banknote;
+    enabled: boolean;
+  }[] = [
+    {
+      key: 'virement',
+      label: t('support.method.virement'),
+      icon: Banknote,
+      enabled: config.bankTransfer.enabled,
+    },
+    {
+      key: 'card',
+      label: t('support.method.card'),
+      icon: CreditCard,
+      enabled: config.card.enabled,
+    },
+    {
+      key: 'crypto',
+      label: t('support.method.crypto'),
+      icon: Coins,
+      enabled: config.cryptos.length > 0,
+    },
   ];
 
   const copyText = async (text: string, id: string) => {
@@ -99,11 +156,12 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
   /** Étape 1 : valide les infos du don (pas de compte encore). */
   const handleDonate = () => {
     setError('');
-    const amt = parseFloat(amount);
+    const amt = Number(amount);
     if (!name.trim()) return setError(t('support.err.nom'));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       return setError(t('support.err.email'));
-    if (!amt || amt <= 0) return setError(t('support.err.montant'));
+    if (!Number.isFinite(amt) || amt <= 0 || amt > 1000000000)
+      return setError(t('support.err.montant'));
     setStep('method');
   };
 
@@ -118,7 +176,17 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
       return setError(res.error ?? t('support.err.compte'));
     }
     // Rattache la donation au compte créé (liaison par email)
-    if (res.user) linkDonationsToUser(email, res.user.id);
+    try {
+      if (res.user) linkDonationsToUser(email, res.user.id);
+    } catch (error) {
+      setRegistering(false);
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Rattachement des dons impossible.',
+      );
+      return;
+    }
     await sendAccountConfirmationEmail({
       email,
       name,
@@ -130,36 +198,53 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
     setStep('done');
   };
 
-  /** Confirme le paiement, enregistre la donation, puis passe à l'inscription. */
+  /** Enregistre une simulation locale uniquement ; aucun encaissement n'est effectué. */
   const handlePay = () => {
+    if (paying) return;
+    setError('');
+    if (CONTENT_MODE !== 'local') {
+      setError(
+        'Les paiements réels ne sont pas encore raccordés. Contactez ASM ; aucun don n’a été enregistré.',
+      );
+      return;
+    }
     if (!proofFile) {
       setProofError(t('support.err.preuve'));
       return;
     }
-    const amt = parseFloat(amount);
+    const amt = Number(amount);
+    if (
+      !availableMethods.some(
+        (option) => option.enabled && option.key === method,
+      )
+    ) {
+      setError('Ce moyen n’est plus disponible. Choisissez une autre méthode.');
+      return;
+    }
     setPaying(true);
-    // Simulation du paiement (pas de traitement réel)
-    setTimeout(() => {
-      setPaying(false);
-      // Enregistre la donation dès la confirmation du paiement
+    try {
       addDonation({
         userId: user?.id ?? '',
-        email,
+        email: user?.space === 'donateur' ? user.email : email,
         campaignId: campaign.id,
         campaignName,
         amount: amt,
         frequency,
         method,
       });
-      // Si un compte existe déjà, on passe directement au succès ;
-      // sinon on est redirigé vers le formulaire d'inscription.
       if (user) {
         setAccountCreated(false);
         setStep('done');
-      } else {
-        setStep('register');
-      }
-    }, 1100);
+      } else setStep('register');
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Enregistrement local impossible.',
+      );
+    } finally {
+      setPaying(false);
+    }
   };
 
   const stageIndex = stageOf(step);
@@ -187,6 +272,10 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
         className="fixed inset-0 z-[60] bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-6"
       >
         <motion.div
+          ref={modal}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="support-dialog-title"
           initial={{ y: 70, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 70, opacity: 0 }}
@@ -201,6 +290,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                 {t('support.soutenir')}
               </span>
               <h3
+                id="support-dialog-title"
                 className="font-['Bebas_Neue'] text-[26px] leading-none tracking-[-0.5px] text-[#1B1A1B] mt-1"
               >
                 {campaignName}
@@ -216,6 +306,22 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
             </button>
           </div>
 
+          <p
+            role="note"
+            className="mx-6 my-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
+          >
+            {CONTENT_MODE === 'local'
+              ? 'Démonstration : aucun débit, virement ni prélèvement automatique n’est effectué par ce site. Utilisez uniquement des informations et justificatifs fictifs. Le choix mensuel n’active aucun abonnement.'
+              : 'Paiement réel non raccordé : aucun don ne peut être confirmé ici. Contactez ASM via votre messagerie.'}
+          </p>
+          {error && (
+            <p
+              role="alert"
+              className="mx-6 mb-3 rounded-xl bg-red-50 p-3 text-sm text-red-700"
+            >
+              {error}
+            </p>
+          )}
           {/* Étape progress */}
           <div className="px-6 sm:px-7 py-3 flex items-center gap-2">
             {stageLabels.map((label, i) => (
@@ -231,7 +337,9 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                 </div>
                 <span
                   className="text-[12px] font-medium whitespace-nowrap"
-                  style={{ color: stageIndex >= i ? INK : 'rgba(27,26,27,0.5)' }}
+                  style={{
+                    color: stageIndex >= i ? INK : 'rgba(27,26,27,0.5)',
+                  }}
                 >
                   {label}
                 </span>
@@ -292,11 +400,17 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     <Field label={t('support.frequence')}>
                       <select
                         value={frequency}
-                        onChange={(e) => setFrequency(e.target.value as 'oneTime' | 'monthly')}
+                        onChange={(e) =>
+                          setFrequency(e.target.value as 'oneTime' | 'monthly')
+                        }
                         className="w-full rounded-[12px] border border-[#1B1A1B]/15 bg-white px-4 py-3 text-[15px] text-[#1B1A1B] outline-none focus:border-[#FC640F] transition-colors cursor-pointer"
                       >
-                        <option value="oneTime">{t('support.donPonctuel')}</option>
-                        <option value="monthly">{t('support.donMensuel')}</option>
+                        <option value="oneTime">
+                          {t('support.donPonctuel')}
+                        </option>
+                        <option value="monthly">
+                          {t('support.donMensuel')}
+                        </option>
                       </select>
                     </Field>
                   </div>
@@ -346,7 +460,9 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                           >
                             <div
                               className="w-11 h-11 rounded-[12px] flex items-center justify-center text-white shrink-0 transition-colors"
-                              style={{ backgroundColor: selected ? ORANGE : INK }}
+                              style={{
+                                backgroundColor: selected ? ORANGE : INK,
+                              }}
                             >
                               <Icon className="w-5 h-5" />
                             </div>
@@ -382,16 +498,25 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   {method === 'virement' && (
                     <>
                       <h4 className="text-[18px] font-bold text-[#1B1A1B] flex items-center gap-2">
-                        <Banknote className="w-5 h-5 text-[#FC640F]" /> {t('support.method.virement')}
+                        <Banknote className="w-5 h-5 text-[#FC640F]" />{' '}
+                        {t('support.method.virement')}
                       </h4>
-                      <DetailRow label={t('support.banque')} value={config.bankTransfer.bankName} />
-                      <DetailRow label={t('support.titulaire')} value={config.bankTransfer.accountHolder} />
+                      <DetailRow
+                        label={t('support.banque')}
+                        value={config.bankTransfer.bankName}
+                      />
+                      <DetailRow
+                        label={t('support.titulaire')}
+                        value={config.bankTransfer.accountHolder}
+                      />
                       <DetailRow
                         label={t('support.iban')}
                         value={config.bankTransfer.iban}
                         copyable
                         copied={copied === 'iban'}
-                        onCopy={() => copyText(config.bankTransfer.iban, 'iban')}
+                        onCopy={() =>
+                          copyText(config.bankTransfer.iban, 'iban')
+                        }
                       />
                       <DetailRow
                         label={t('support.bic')}
@@ -410,14 +535,18 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   {method === 'card' && (
                     <>
                       <h4 className="text-[18px] font-bold text-[#1B1A1B] flex items-center gap-2">
-                        <CreditCard className="w-5 h-5 text-[#FC640F]" /> {t('support.paiementCarte')}
+                        <CreditCard className="w-5 h-5 text-[#FC640F]" />{' '}
+                        {t('support.paiementCarte')}
                       </h4>
                       <div className="rounded-[12px] bg-[#FC640F]/10 px-4 py-3 flex items-start gap-2 text-[13px] text-[#1B1A1B]/80">
                         <ShieldCheck className="w-4 h-4 text-[#FC640F] shrink-0 mt-0.5" />
                         <span>{config.card.notice}</span>
                       </div>
                       <p className="text-[13px] text-[#1B1A1B]/60">
-                        {t('support.passerelle')} : <span className="font-semibold text-[#1B1A1B]">{config.card.provider}</span>
+                        {t('support.passerelle')} :{' '}
+                        <span className="font-semibold text-[#1B1A1B]">
+                          {config.card.provider}
+                        </span>
                       </p>
                       <Field label={t('support.numeroCarte')}>
                         <input
@@ -454,7 +583,8 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   {method === 'crypto' && (
                     <>
                       <h4 className="text-[18px] font-bold text-[#1B1A1B] flex items-center gap-2">
-                        <Coins className="w-5 h-5 text-[#FC640F]" /> {t('support.method.crypto')}
+                        <Coins className="w-5 h-5 text-[#FC640F]" />{' '}
+                        {t('support.method.crypto')}
                       </h4>
                       <p className="text-[13px] text-[#1B1A1B]/60">
                         {t('support.cryptoInstruction')}
@@ -477,7 +607,9 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                                   <span className="text-[14px] font-semibold text-[#1B1A1B]">
                                     {c.name} ({c.symbol})
                                   </span>
-                                  <span className="text-[11px] text-[#1B1A1B]/50">{c.network}</span>
+                                  <span className="text-[11px] text-[#1B1A1B]/50">
+                                    {c.network}
+                                  </span>
                                 </div>
                               </div>
                               <button
@@ -490,7 +622,9 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
-                                {copied === c.id ? t('support.copie') : t('support.copier')}
+                                {copied === c.id
+                                  ? t('support.copie')
+                                  : t('support.copier')}
                               </button>
                             </div>
                             <code className="block text-[12px] font-mono text-[#1B1A1B]/70 break-all bg-[#1B1A1B]/5 rounded-[8px] px-3 py-2">
@@ -514,7 +648,9 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                       </span>
                     </div>
                     <p className="text-[13px] text-[#1B1A1B]/70 mb-3">
-                      {t('support.preuveDescription')}
+                      {CONTENT_MODE === 'local'
+                        ? 'Pour tester le parcours, choisissez uniquement un fichier fictif. Il ne sera ni transmis ni conservé dans votre historique. Aucun contrôle de paiement ne sera effectué.'
+                        : t('support.preuveDescription')}
                     </p>
 
                     {proofFile ? (
@@ -550,12 +686,23 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                       <label className="block cursor-pointer">
                         <input
                           type="file"
-                          accept="image/*,application/pdf"
+                          aria-label="Justificatif fictif pour la simulation"
+                          accept="image/jpeg,image/png,image/webp,application/pdf"
                           onChange={(e) => {
                             const file = e.target.files?.[0] ?? null;
                             setProofError('');
                             if (!file) return;
-                            const isImg = file.type.startsWith('image/');
+                            if (file.size > 5 * 1024 * 1024) {
+                              setProofError(
+                                'Le fichier fictif doit peser au maximum 5 Mo.',
+                              );
+                              return;
+                            }
+                            const isImg = [
+                              'image/jpeg',
+                              'image/png',
+                              'image/webp',
+                            ].includes(file.type);
                             const isPdf =
                               file.type === 'application/pdf' ||
                               /\.pdf$/i.test(file.name);
@@ -568,7 +715,7 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                             setProofFile(file);
                             setProofName(file.name);
                           }}
-                          className="hidden"
+                          className="sr-only"
                         />
                         <div className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] bg-white border border-[#1B1A1B]/15 px-4 py-6 text-center hover:border-[#FC640F] transition-colors">
                           <Paperclip className="w-5 h-5 text-[#FC640F]" />
@@ -692,7 +839,8 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     </p>
                   )}
                   <p className="text-[14px] text-[#1B1A1B]/70 max-w-[380px] leading-relaxed">
-                    {t('support.done.donEnregistre')}
+                    Simulation de don enregistrée sur cet appareil. Aucun
+                    paiement réel n’a été effectué ni vérifié.
                   </p>
 
                   {/* Récapitulatif du don */}
@@ -745,6 +893,11 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                   <button
                     type="button"
                     onClick={() => setStep('details')}
+                    disabled={
+                      !availableMethods.some(
+                        (option) => option.enabled && option.key === method,
+                      )
+                    }
                     className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors"
                     style={{ backgroundColor: ORANGE }}
                   >
@@ -757,22 +910,19 @@ export default function SupportModal({ campaign, onClose }: SupportModalProps) {
                     type="button"
                     onClick={handlePay}
                     disabled={
+                      CONTENT_MODE !== 'local' ||
                       paying ||
                       !proofFile ||
                       (method === 'card' &&
                         (!cardNumber || !cardExpiry || !cardCvv))
                     }
-                    title={
-                      !proofFile ? t('support.preuveRequise') : undefined
-                    }
+                    title={!proofFile ? t('support.preuveRequise') : undefined}
                     className="flex-1 px-5 py-3 rounded-[12px] text-[15px] font-semibold text-white cursor-pointer inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{ backgroundColor: ORANGE }}
                   >
                     {paying
                       ? t('support.traitement')
-                      : method === 'card'
-                        ? t('support.payer')
-                        : t('support.confirmer')}
+                      : 'Enregistrer la simulation'}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
@@ -839,7 +989,9 @@ function DetailRow({
   const { t } = useLanguage();
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
-      <span className="text-[13px] font-medium text-[#1B1A1B]/60 whitespace-nowrap">{label}</span>
+      <span className="text-[13px] font-medium text-[#1B1A1B]/60 whitespace-nowrap">
+        {label}
+      </span>
       <div className="flex items-center gap-2 min-w-0">
         <code className="text-[14px] font-mono text-[#1B1A1B] overflow-hidden text-ellipsis whitespace-nowrap">
           {value}
@@ -851,7 +1003,11 @@ function DetailRow({
             aria-label={t('support.copierLabel', { label })}
             className="w-8 h-8 rounded-[10px] border border-[#1B1A1B]/15 flex items-center justify-center text-[#1B1A1B] hover:border-[#FC640F] hover:text-[#FC640F] transition-colors cursor-pointer shrink-0"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-[#FC640F]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-[#FC640F]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
           </button>
         )}
       </div>
@@ -860,7 +1016,13 @@ function DetailRow({
 }
 
 /** Champ label + input. */
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-[#1B1A1B]/70">{label}</span>

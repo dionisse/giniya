@@ -75,7 +75,7 @@ export default function AdminSpace() {
   const { campaigns } = useContent();
   const { messages: memberMessages } = useMemberWorkspace();
   const waitingMessages = memberConversations(memberMessages).filter(
-    (c) => c.last.sender_role === 'participant',
+    (c) => c.last.sender_role !== 'admin',
   ).length;
   const [requestedEditor, setRequestedEditor] = useState(0);
   const [requestedCampaignId, setRequestedCampaignId] = useState<number>();
@@ -394,7 +394,9 @@ export default function AdminSpace() {
               aria-label="Notifications"
             >
               <Bell className="w-[18px] h-[18px]" />
-              {pending.length>0&&<span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F97316]" />}
+              {pending.length > 0 && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F97316]" />
+              )}
             </button>
             {/* Email */}
             <button

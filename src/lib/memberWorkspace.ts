@@ -9,7 +9,7 @@ export interface MemberMessage {
   owner_name: string;
   sender_id: string;
   sender_name: string;
-  sender_role: 'participant' | 'admin';
+  sender_role: 'participant' | 'donateur' | 'admin';
   body: string;
   created_at: string;
 }
@@ -65,7 +65,7 @@ function local(): LocalWorkspace {
         ].every(
           (field) => typeof message[field as keyof MemberMessage] === 'string',
         ) &&
-        ['participant', 'admin'].includes(message.sender_role) &&
+        ['participant', 'donateur', 'admin'].includes(message.sender_role) &&
         message.body.length <= 4000 &&
         Number.isFinite(Date.parse(message.created_at)),
     ) ||
@@ -92,8 +92,10 @@ function changed() {
   window.dispatchEvent(new Event(MEMBER_CHANGED));
 }
 function participantOrAdmin(user: AppUser) {
-  if (!['participant', 'admin'].includes(user.space))
-    throw new Error('Accès réservé aux participants et à l’administration.');
+  if (!['participant', 'donateur', 'admin'].includes(user.space))
+    throw new Error(
+      'Accès réservé aux participants, donateurs et à l’administration.',
+    );
 }
 export function validateMessage(body: string): string {
   const text = body.trim();
@@ -218,7 +220,12 @@ export async function sendMemberMessage(
     owner_name,
     sender_id: user.id,
     sender_name: user.name.slice(0, 200) || 'Compte ASM',
-    sender_role: user.space === 'admin' ? 'admin' : 'participant',
+    sender_role:
+      user.space === 'admin'
+        ? 'admin'
+        : user.space === 'donateur'
+          ? 'donateur'
+          : 'participant',
     body: text,
     created_at: new Date().toISOString(),
   };
@@ -251,7 +258,8 @@ export async function markMemberNotificationsRead(
   user: AppUser,
   ids: string[],
 ): Promise<void> {
-  if (user.space !== 'participant') throw new Error('Accès refusé.');
+  if (!['participant', 'donateur'].includes(user.space))
+    throw new Error('Accès refusé.');
   if (!ids.length) return;
   if (CONTENT_MODE === 'local') {
     const data = local();
@@ -340,8 +348,8 @@ export async function saveMemberAvatar(
   user: AppUser,
   file: File | null,
 ): Promise<void> {
-  if (user.space !== 'participant')
-    throw new Error('Accès réservé au participant.');
+  if (!['participant', 'donateur'].includes(user.space))
+    throw new Error('Accès réservé au participant ou donateur.');
   const image = file ? await prepareAvatar(file) : null;
   if (CONTENT_MODE === 'local') {
     const data = local();

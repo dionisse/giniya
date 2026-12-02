@@ -111,7 +111,10 @@ test('messagerie locale : échanges réels, isolation des comptes et notificatio
     );
     await assert.rejects(
       () =>
-        member.sendMemberMessage({ ...participant, space: 'donateur' }, 'Test'),
+        member.sendMemberMessage(
+          { ...participant, space: 'commercial' },
+          'Test',
+        ),
       /réservé/,
     );
     await assert.rejects(
@@ -343,6 +346,98 @@ test('migration espace membre : RLS des messages/profils/photos, notification se
     await db.query('delete from storage.objects where name=$1', [
       `${a}/abcd.jpg`,
     ]);
+
+    // Extension donateur : même confidentialité et réponses admin, registre financier non modifiable.
+    await db.exec('RESET ROLE');
+    await db.exec(
+      await readFile(
+        new URL(
+          '../supabase/migrations/20261201020000_enable_donor_workspace.sql',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
+    const donor = '44444444-4444-4444-8444-444444444444';
+    await db.query('insert into auth.users(id) values ($1)', [donor]);
+    const ledger = await db.query(
+      "insert into public.donor_donations(user_id,email,campaign_id,campaign_name,amount,frequency,method,status,provider_reference) values ($1,'donor@example.org',1,'Campagne historique',25,'oneTime','card','confirmed','provider-test-unique') returning id",
+      [donor],
+    );
+    await db.exec('SET ROLE authenticated');
+    await db.query("select set_config('request.jwt.claims',$1,false)", [
+      JSON.stringify({ sub: donor, app_metadata: { space: 'donateur' } }),
+    ]);
+    assert.equal(
+      (await db.query('select * from public.donor_donations')).rows.length,
+      1,
+    );
+    await assert.rejects(
+      () => db.query('update public.donor_donations set amount=999'),
+      /permission denied/,
+    );
+    await assert.rejects(
+      () => db.query('delete from public.donor_donations'),
+      /permission denied/,
+    );
+    await assert.rejects(
+      () =>
+        db.query(
+          "insert into public.donor_donations(user_id,email,campaign_id,campaign_name,amount,frequency,method,status,provider_reference) values ($1,'donor@example.org',1,'Faux',999,'monthly','card','confirmed','forged')",
+          [donor],
+        ),
+      /permission denied/,
+    );
+    await assert.rejects(
+      () => insert(donor, donor, 'participant'),
+      /row-level security/,
+    );
+    await assert.rejects(
+      () => insert(donor, donor, 'admin'),
+      /row-level security/,
+    );
+    await insert(donor, donor, 'donateur', 'Question donateur');
+    await db.query(
+      'insert into public.member_profiles(user_id,avatar_path) values ($1,$2)',
+      [donor, `${donor}/abcd.jpg`],
+    );
+    await db.query(
+      "insert into storage.objects(bucket_id,name) values ('profile-photos',$1)",
+      [`${donor}/abcd.jpg`],
+    );
+    await actor(a);
+    assert.equal(
+      (await db.query('select * from public.donor_donations')).rows.length,
+      0,
+    );
+    assert.equal(
+      (
+        await db.query(
+          'select * from public.member_messages where owner_id=$1',
+          [donor],
+        )
+      ).rows.length,
+      0,
+    );
+    await assert.rejects(() => insert(a, a, 'donateur'), /row-level security/);
+    await actor(adminId, true);
+    assert.equal(
+      (await db.query('select * from public.donor_donations')).rows[0].id,
+      ledger.rows[0].id,
+    );
+    await insert(donor, adminId, 'admin', 'Réponse donateur');
+    await db.query("select set_config('request.jwt.claims',$1,false)", [
+      JSON.stringify({ sub: donor, app_metadata: { space: 'donateur' } }),
+    ]);
+    assert.equal(
+      (await db.query('select * from public.member_notifications')).rows.length,
+      1,
+    );
+    await db.query('update public.member_notifications set read_at=now()');
+    assert.ok(
+      (await db.query('select read_at from public.member_notifications'))
+        .rows[0].read_at,
+    );
   } finally {
     await db.close();
   }

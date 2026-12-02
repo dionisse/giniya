@@ -51,7 +51,7 @@ export default function MemberMessaging() {
           className="flex items-center gap-2 text-lg font-bold text-slate-900"
         >
           <Mail size={19} />
-          {admin ? 'Messagerie participants' : 'Écrire à l’administration'}
+          {admin ? 'Messagerie membres' : 'Écrire à l’administration'}
         </h2>
         <button
           type="button"
@@ -99,7 +99,7 @@ export default function MemberMessaging() {
                 {conversations.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ·{' '}
-                    {c.last.sender_role === 'participant'
+                    {c.last.sender_role !== 'admin'
                       ? 'Réponse attendue'
                       : 'Répondu'}
                   </option>
@@ -116,7 +116,7 @@ export default function MemberMessaging() {
             {!thread.length ? (
               <li className="py-4 text-center text-sm text-slate-500">
                 {admin
-                  ? 'Les messages des participants apparaîtront ici.'
+                  ? 'Les messages des participants et donateurs apparaîtront ici.'
                   : 'Vous n’avez pas encore de message. Écrivez à l’admin ci-dessous.'}
               </li>
             ) : (
@@ -130,7 +130,7 @@ export default function MemberMessaging() {
                     <span className="font-semibold text-slate-800">
                       {message.sender_role === 'admin'
                         ? 'Administration'
-                        : `Participant · ${message.sender_name}`}
+                        : `${message.sender_role === 'donateur' ? 'Donateur' : 'Participant'} · ${message.sender_name}`}
                     </span>
                     <time dateTime={message.created_at}>
                       {new Date(message.created_at).toLocaleString('fr-FR')}
@@ -148,7 +148,7 @@ export default function MemberMessaging() {
               onSubmit={send}
               aria-label={
                 admin
-                  ? 'Répondre au participant'
+                  ? 'Répondre au membre'
                   : 'Nouveau message à l’administration'
               }
             >

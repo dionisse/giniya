@@ -53,6 +53,7 @@ export default function SpaceLayout({
   const { user, logout } = useAuth();
   const { avatar, notifications } = useMemberWorkspace();
   const unread = unreadNotifications(notifications);
+  const memberSpace = space === 'participant' || space === 'donateur';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [activeHash, setActiveHash] = useState(
@@ -97,10 +98,12 @@ export default function SpaceLayout({
               icon: History,
             },
             {
-              label: t('donateur.impactTitle'),
-              href: '#donor-impact',
-              icon: Star,
+              label: 'Notifications',
+              href: '#member-notifications',
+              icon: Bell,
             },
+            { label: 'Messagerie', href: '#member-messages', icon: Mail },
+            { label: 'Mon profil', href: '#member-profile', icon: Users },
           ]
         : space === 'commercial'
           ? [
@@ -206,10 +209,10 @@ export default function SpaceLayout({
           {user?.role}
         </p>
         <Link
-          to="/projets"
+          to={space === 'donateur' ? '/campagnes' : '/projets'}
           className="mt-4 inline-flex text-xs font-semibold text-[var(--space-primary)]"
         >
-          {t('projects.title')} →
+          {t(space === 'donateur' ? 'nav.campaigns' : 'projects.title')} →
         </Link>
       </div>
       <div className="flex flex-col gap-1 border-t border-[#EEF0F6] px-4 py-4">
@@ -356,22 +359,16 @@ export default function SpaceLayout({
                 ))}
               </select>
               <a
-                href={
-                  space === 'participant'
-                    ? '#member-notifications'
-                    : space === 'donateur'
-                      ? '#donation-history'
-                      : '#pipeline'
-                }
+                href={memberSpace ? '#member-notifications' : '#pipeline'}
                 aria-label={
-                  space === 'participant'
+                  memberSpace
                     ? `Notifications (${unread} non lues)`
                     : t('dashboard.activity')
                 }
                 className="relative flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#F5F6FA] text-[#6B7280] hover:bg-[var(--space-soft)]"
               >
                 <Bell size={18} />
-                {space === 'participant' && unread > 0 && (
+                {memberSpace && unread > 0 && (
                   <span
                     aria-hidden="true"
                     className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
@@ -382,12 +379,12 @@ export default function SpaceLayout({
               </a>
               <a
                 href={
-                  space === 'participant'
+                  memberSpace
                     ? '#member-messages'
                     : 'mailto:contact@amour-solidarite.org'
                 }
                 aria-label={
-                  space === 'participant'
+                  memberSpace
                     ? 'Écrire à l’administration'
                     : t('dashboard.contact')
                 }
@@ -397,7 +394,7 @@ export default function SpaceLayout({
               </a>
               <div className="flex min-w-0 items-center gap-2.5 rounded-[14px] bg-[#F5F6FA] py-1.5 pl-1.5 pr-3">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--space-primary)] text-[13px] font-semibold text-white">
-                  {space === 'participant' && avatar ? (
+                  {memberSpace && avatar ? (
                     <img
                       src={avatar}
                       alt="Ma photo de profil"

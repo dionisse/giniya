@@ -1,8 +1,8 @@
 import { useContent } from '@/components/content/contentContext';
 import { ContentStatus } from '@/components/content/ContentProvider';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { X, Heart, CalendarDays, Users, Trophy, Share2 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { campaignField, type Campaign, type Localized } from '@/lib/campaigns';
@@ -63,6 +63,8 @@ function ProgressBar({
 export default function CampaignsPage() {
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedCampaign = searchParams.get('campaign');
   const { campaigns, loading, error } = useContent();
   const CAMPAIGNS = useMemo(
     () => campaigns.map((record) => record.item),
@@ -76,6 +78,10 @@ export default function CampaignsPage() {
     'all' | Campaign['category']
   >('all');
   const [activeId, setActiveId] = useState<number | null>(null);
+  useEffect(() => {
+    const id = Number(requestedCampaign);
+    setActiveId(Number.isSafeInteger(id) && id > 0 ? id : null);
+  }, [requestedCampaign]);
 
   const active = useMemo(
     () => CAMPAIGNS.find((c) => c.id === activeId) ?? null,

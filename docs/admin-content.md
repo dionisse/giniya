@@ -95,3 +95,7 @@ Aucun ancien mot de passe démo/en clair ne doit être importé. Prévoir invita
 ## Extension espace participant
 
 La photo de profil, la messagerie participant/admin et les notifications de réponse disposent également de leur adaptateur local/Supabase et de la migration `20261201010000_create_member_workspace.sql`. Voir `docs/member-workspace.md` pour les politiques privées, le bucket photo et les limites de raccordement. Les e-mails, paiements et dossiers restent distincts de cette messagerie.
+
+## Extension espace donateur
+
+Voir `docs/donor-workspace.md` et la migration `20261201020000_enable_donor_workspace.sql` pour la messagerie donateur et le registre de dons en lecture seule côté client. Un administrateur du navigateur ne peut pas confirmer ni modifier un paiement dans ce registre : un futur backend de paiement vérifié est nécessaire.
