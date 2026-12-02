@@ -12,8 +12,9 @@ Ce document est le point d’entrée commun aux guides CMS, membre, donateur, co
 | Configuration navigateur | `.env.example` | Par défaut `local`, aucune clé fournie |
 | Configuration serveur séparée | `.env.server.example` | Exemple sans secret ; ne jamais livrer au navigateur |
 | Configuration CLI locale | `supabase/config.toml` | Auth sans inscription publique, ports locaux, seed de catalogue |
-| Schéma et sécurité | `supabase/migrations/*.sql` | Six migrations à appliquer dans l’ordre |
+| Schéma et sécurité | `supabase/migrations/*.sql` | Sept migrations à appliquer dans l’ordre |
 | Contenu initial public | `supabase/seed.sql` | 10 campagnes, 11 appels ; aucun paiement ni compte réel |
+| Premier administrateur réservé | `docs/first-administrator.md` | Règle à usage unique, confirmation d’e-mail, diagnostic privé ; pas encore appliquée au projet distant |
 | Contrôle structure/droits | `supabase/checks/readiness.sql` | Lecture seule, erreur si protection attendue manquante |
 | Contrôle des variables | `npm run supabase:check` | Sans réseau ; contrôle syntaxique, pas un test de connexion |
 | Attribution de rôle | `scripts/provision-supabase-role.mjs` | Compte Auth existant ; simulation par défaut ; `--apply` requis pour écrire |
@@ -142,6 +143,7 @@ Ordre complet attendu :
 4. `20261201020000_enable_donor_workspace.sql`
 5. `20261201030000_enable_commercial_workspace.sql`
 6. `20261201040000_prepare_intake_and_applications.sql`
+7. `20261201050000_reserve_first_administrator.sql`
 
 Ne pas réexécuter manuellement une migration déjà enregistrée par la CLI. Dans SQL Editor, conserver un suivi équivalent et ne jamais ignorer une erreur. Vérifier les droits Storage existants : les politiques PostgreSQL s’additionnent ; une ancienne politique trop large peut annuler l’isolation souhaitée.
 
@@ -163,6 +165,8 @@ Le seed n’est pas automatiquement appliqué au projet distant par le simple ch
 Sauvegarder séparément les comptes/rôles, profils, messages, fichiers et autres tables ; l’export CMS n’exporte que les catalogues.
 
 ## 7. Authentification et provisionnement
+
+**Premier administrateur réservé :** l’adresse validée est `contact@amour-solidarite.org`. La septième migration arme la règle seulement si Supabase Auth est vide, réserve le premier compte et attribue `app_metadata.role=admin` après confirmation e-mail. Si Auth contient déjà des utilisateurs, aucune promotion automatique n’a lieu. Une suppression ou révocation ne réarme jamais la règle. Voir [`first-administrator.md`](first-administrator.md) et le diagnostic opérateur `supabase/checks/first-administrator.sql`. Cette migration ne raccorde pas le formulaire d’inscription distant et ne remplace pas la configuration de confirmation/SMTP.
 
 - Désactiver l’inscription publique tant que les nouveaux parcours ne sont pas implémentés. La configuration CLI la désactive ; **vérifier séparément ce réglage dans le Dashboard hébergé**, car ce fichier ne configure pas automatiquement un projet distant.
 - Créer/inviter les vrais utilisateurs dans Supabase Auth. Ne jamais saisir leur mot de passe dans une table métier. Configurer confirmation, récupération et modèle d’invitation seulement après avoir implémenté les écrans de retour correspondants.
@@ -197,7 +201,7 @@ Les contrats détaillés sont dans `docs/supabase-api-contracts.md`. La nouvelle
 
 À cocher sur le **vrai environnement de recette**, avec fichiers synthétiques et comptes de test distincts :
 
-- [ ] Six migrations appliquées, comparaison avec l’historique, contrôle `readiness.sql` réussi.
+- [ ] Sept migrations appliquées, comparaison avec l’historique, contrôles `readiness.sql` et `first-administrator.sql` réussis.
 - [ ] Catalogue choisi importé ; contenus visibles depuis un autre navigateur.
 - [ ] Connexion/reconnexion/déconnexion des quatre espaces ; routes protégées ; démo refusée en mode distant.
 - [ ] Compte A incapable de lire/modifier les photos, messages, CRM, objectifs et dossiers de B, y compris via requêtes HTTP directes.

@@ -27,7 +27,8 @@ npm audit --omit=dev
 ## Audit et intégration de la base
 
 - **[Petit audit du site](docs/audit-site-2026-12-01.md)** : périmètre, constats, corrections et priorités.
-- **[Guide central d’intégration Supabase](docs/supabase-integration.md)** : état des connecteurs, six migrations, configuration, droits, seed, rôles, sauvegarde et recette.
+- **[Guide central d’intégration Supabase](docs/supabase-integration.md)** : état des connecteurs, sept migrations, configuration, droits, seed, rôles, sauvegarde et recette.
+- **[Premier administrateur réservé](docs/first-administrator.md)** : `contact@amour-solidarite.org`, confirmation d’e-mail et attribution automatique unique côté base.
 - **[Contrats des services serveur à implémenter](docs/supabase-api-contracts.md)** : inscriptions, bénévolat, newsletter, dossiers/fichiers, paiements et e-mails.
 
 Les exemples `.env.example` (public) et `.env.server.example` (serveur uniquement) ne contiennent aucun secret. Ne jamais mettre de clé privilégiée dans `VITE_*`. Le changement de mode exige un redémarrage/build et ne raccorde pas les services encore manquants. Aucune migration distante ni création de projet n’est lancée automatiquement.

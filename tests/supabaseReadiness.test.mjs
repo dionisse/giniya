@@ -141,7 +141,10 @@ test('toutes les migrations : RLS, dossiers privés, quarantaine et écritures s
   const db = new PGlite();
   try {
     await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
-      CREATE SCHEMA auth; CREATE TABLE auth.users(id uuid PRIMARY KEY);
+      CREATE SCHEMA auth; CREATE TABLE auth.users(
+        id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz,
+        raw_app_meta_data jsonb,raw_user_meta_data jsonb,is_anonymous boolean DEFAULT false
+      );
       CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT (auth.jwt()->>'sub')::uuid$$;
       CREATE SCHEMA storage;
@@ -193,6 +196,12 @@ test('toutes les migrations : RLS, dossiers privés, quarantaine et écritures s
     await db.exec(
       await readFile(
         new URL('../supabase/checks/readiness.sql', import.meta.url),
+        'utf8',
+      ),
+    );
+    await db.exec(
+      await readFile(
+        new URL('../supabase/checks/first-administrator.sql', import.meta.url),
         'utf8',
       ),
     );
