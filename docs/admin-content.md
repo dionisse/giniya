@@ -1,5 +1,7 @@
 # Gestion des campagnes et appels à projets
 
+> Raccordement : voir le guide central [`supabase-integration.md`](supabase-integration.md), notamment l’ordre complet des **six migrations**, le traitement des tables historiques et les services encore non raccordés. Les descriptions locales ci-dessous ne constituent pas une activation distante.
+
 ## État et périmètre
 
 La gestion des **deux catalogues** est prête pour un raccordement Supabase à la fin du site. Aucune base externe n’a été créée, aucune migration distante n’a été exécutée et aucune variable de déploiement n’a été modifiée.

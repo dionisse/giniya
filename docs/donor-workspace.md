@@ -1,5 +1,7 @@
 # Espace donateur
 
+> Raccordement : voir le guide central [`supabase-integration.md`](supabase-integration.md), notamment l’ordre complet des **six migrations**, le traitement des tables historiques et les services encore non raccordés. Les descriptions locales ci-dessous ne constituent pas une activation distante.
+
 ## Fonctionnalités activées
 
 L’espace `/donateur` conserve le thème rose et la même structure que l’admin.

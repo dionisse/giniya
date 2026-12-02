@@ -1,5 +1,7 @@
 # Espace commercial et boutons des campagnes
 
+> Raccordement : voir le guide central [`supabase-integration.md`](supabase-integration.md), notamment l’ordre complet des **six migrations**, le traitement des tables historiques et les services encore non raccordés. Les descriptions locales ci-dessous ne constituent pas une activation distante.
+
 ## Fonctions activées
 
 L’espace `/commercial` conserve le thème bleu et les composants communs aux autres comptes. Il ne contient plus de partenaires ni de statistiques fictifs préremplis.

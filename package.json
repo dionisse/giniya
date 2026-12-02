@@ -9,8 +9,11 @@
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "content:seed": "node scripts/generate-content-seed.mjs"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "content:seed": "node scripts/generate-content-seed.mjs",
+    "supabase:check": "node scripts/check-supabase-config.mjs",
+    "supabase:role": "node scripts/provision-supabase-role.mjs",
+    "supabase:types": "node scripts/generate-supabase-types.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

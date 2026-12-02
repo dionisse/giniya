@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
 import { sendAccountConfirmationEmail } from '@/lib/mail';
 import { useAuth } from '@/auth/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -239,7 +238,7 @@ export default function Header() {
 
     if (isDonate) {
       // Flux don : 1) paiement simule, 2) creation automatique du compte
-      // (espace admin), 3) email de confirmation
+      // (espace donateur), 3) email de confirmation
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
       const created = await createDonorAccount({
@@ -269,21 +268,9 @@ export default function Header() {
       return;
     }
 
-    // Bénévolat : comportement existant (Supabase)
-    const { error } = await supabase.from('volunteer_applications').insert({
-      full_name: formFullName.trim(),
-      email: formEmail.trim(),
-    });
+    // Pas d’écriture anonyme : futur endpoint avec consentement et anti-abus.
     setFormSubmitting(false);
-
-    if (error) {
-      setFormError(t('modal.error'));
-      return;
-    }
-    setFormSubmitted(true);
-    setFormFullName('');
-    setFormEmail('');
-    setFormAmount(null);
+    setFormError(t('modal.volunteerUnavailable'));
   };
 
   const handleCloseModal = () => {
@@ -1127,6 +1114,13 @@ export default function Header() {
                     : t('modal.volunteerSubtitle')}
                 </p>
 
+                <p
+                  role="note"
+                  className="rounded-lg bg-amber-100 p-3 text-sm text-amber-950"
+                >
+                  {t('publicForms.notice')}
+                </p>
+
                 {formSubmitted ? (
                   <div className="flex flex-col items-center gap-4 py-4">
                     <p
@@ -1142,7 +1136,7 @@ export default function Header() {
                         type="button"
                         onClick={() => {
                           handleCloseModal();
-                          navigate('/admin');
+                          navigate('/donateur');
                         }}
                         className="w-full h-[48px] bg-[#115334] text-[#F9F4EC] rounded-[10px] text-[20px] tracking-[-0.03em] cursor-pointer transition-opacity hover:opacity-95"
                         style={{ fontFamily: "'Averia Serif Libre', serif" }}
@@ -1170,6 +1164,7 @@ export default function Header() {
                       required
                       value={formFullName}
                       onChange={(e) => setFormFullName(e.target.value)}
+                      aria-label={t('modal.name')}
                       placeholder={t('modal.name')}
                       className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] placeholder:text-[#115334]/50 text-[15px] focus:outline-none focus:border-[#115334]"
                     />
@@ -1178,6 +1173,7 @@ export default function Header() {
                       required
                       value={formEmail}
                       onChange={(e) => setFormEmail(e.target.value)}
+                      aria-label={t('modal.email')}
                       placeholder={t('modal.email')}
                       className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] placeholder:text-[#115334]/50 text-[15px] focus:outline-none focus:border-[#115334]"
                     />

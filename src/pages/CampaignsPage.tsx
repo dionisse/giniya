@@ -174,7 +174,7 @@ export default function CampaignsPage() {
                 {t('campaigns.title')}
               </motion.h2>
 
-              <motion.div
+              <motion.h1
                 initial={{ opacity: 0, x: 60 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: false, amount: 0.3 }}
@@ -183,7 +183,7 @@ export default function CampaignsPage() {
               >
                 <span>{t('campaigns.heading1')}</span>
                 <span>{t('campaigns.heading2')}</span>
-              </motion.div>
+              </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 20 }}

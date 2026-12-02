@@ -176,7 +176,7 @@ export default function Donation() {
     // 1) Paiement simule
     await new Promise((resolve) => setTimeout(resolve, 1200));
 
-    // 2) Creation automatique du compte (espace admin)
+    // 2) Creation automatique du compte (espace donateur)
     const created = await createDonorAccount({
       name: formName,
       email: formEmail,
@@ -197,9 +197,9 @@ export default function Donation() {
 
     setPaying(false);
     setIsSubmitted(true);
-    // Redirection vers l'espace admin apres la confirmation
+    // Redirection vers l'espace donateur apres la confirmation
     setTimeout(() => {
-      navigate('/admin');
+      navigate('/donateur');
     }, 1400);
   };
 
@@ -492,6 +492,12 @@ export default function Donation() {
               >
                 {t('donation.contactLabel')}
               </h3>
+              <p
+                role="note"
+                className="mb-4 rounded-lg bg-[#F9F4EC] p-3 text-sm text-[#115334]"
+              >
+                {t('publicForms.notice')}
+              </p>
 
               <div className="w-full flex flex-col gap-3">
                 <input
@@ -502,6 +508,7 @@ export default function Donation() {
                     setFormName(e.target.value);
                     if (formError) setFormError(null);
                   }}
+                  aria-label={t('modal.name')}
                   placeholder={t('modal.name')}
                   className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] text-[15px] focus:outline-none focus:border-[#115334]"
                   style={{ fontFamily: "'Instrument Sans', sans-serif" }}
@@ -514,6 +521,7 @@ export default function Donation() {
                     setFormEmail(e.target.value);
                     if (formError) setFormError(null);
                   }}
+                  aria-label={t('modal.email')}
                   placeholder={t('modal.email')}
                   className="w-full h-[46px] px-4 rounded-[8px] bg-[#FDFBF2] border border-[#115334]/25 text-[#115334] text-[15px] focus:outline-none focus:border-[#115334]"
                   style={{ fontFamily: "'Instrument Sans', sans-serif" }}

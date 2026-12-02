@@ -250,13 +250,13 @@ export default function Footer() {
   const isInView = useInView(footerRef, { once: false, amount: 0.15 });
 
   const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [subscriptionAttempted, setSubscriptionAttempted] = useState(false);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim() !== '') {
-      setSubscribed(true);
-      setEmail('');
+      setSubscriptionAttempted(true);
+      // Aucun succès simulé : le service d’inscription sera raccordé côté serveur.
     }
   };
 
@@ -370,11 +370,13 @@ export default function Footer() {
                 <div className="w-full flex flex-row items-center justify-between border-b border-[#F9F4EC]/30 focus-within:border-[#F9F4EC] pb-3 transition-colors duration-300">
                   <input
                     type="email"
+                    aria-label={t('footer.placeholder')}
                     required
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      if (subscribed) setSubscribed(false);
+                      if (subscriptionAttempted)
+                        setSubscriptionAttempted(false);
                     }}
                     placeholder={t('footer.placeholder')}
                     className="w-full bg-transparent text-[16px] text-[#F9F4EC] placeholder:text-[#F9F4EC]/60 focus:outline-none pr-4"
@@ -403,9 +405,12 @@ export default function Footer() {
                     </svg>
                   </button>
                 </div>
-                {subscribed && (
-                  <p className="mt-2 text-[13px] text-[#F9F4EC]/80">
-                    {t('footer.subscribed')}
+                {subscriptionAttempted && (
+                  <p
+                    role="status"
+                    className="mt-2 text-[13px] text-[#F9F4EC]/80"
+                  >
+                    {t('footer.subscriptionUnavailable')}
                   </p>
                 )}
               </form>
@@ -439,7 +444,10 @@ export default function Footer() {
             </ul>
 
             {/* Column 2 (Cols 6-10): Contact Details */}
-            <div className="lg:col-span-5 flex flex-col items-start gap-[18px]">
+            <div
+              id="contacts"
+              className="lg:col-span-5 flex flex-col items-start gap-[18px] scroll-mt-6"
+            >
               <a
                 href="mailto:contact@amour-solidarite.org"
                 className="text-[18px] lg:text-[20px] leading-[1.3] tracking-[-0.02em] font-normal text-[#F9F4EC] hover:opacity-80 transition-opacity"

@@ -1,0 +1,41 @@
+# Amour Solidarité Mondial — site et espaces membres
+
+React 18, TypeScript, Vite et Tailwind. Le mode courant est une **démonstration locale**, pas un service de paiement ni de dépôt de dossiers en production.
+
+## Démarrer
+
+Node.js 22.12+ (ou version compatible avec Vite 7) et npm :
+
+```sh
+npm ci
+npm run dev -- --host 0.0.0.0
+```
+
+Sans configuration, le site utilise les catalogues initiaux et le stockage local du navigateur. Les comptes démo affichés à la connexion sont destinés uniquement aux tests ; ne pas utiliser de données ou mots de passe réels dans ce mode.
+
+## Contrôles
+
+```sh
+npm run supabase:check
+npm run typecheck
+npm test
+npm run lint
+npm run build
+npm audit --omit=dev
+```
+
+## Audit et intégration de la base
+
+- **[Petit audit du site](docs/audit-site-2026-12-01.md)** : périmètre, constats, corrections et priorités.
+- **[Guide central d’intégration Supabase](docs/supabase-integration.md)** : état des connecteurs, six migrations, configuration, droits, seed, rôles, sauvegarde et recette.
+- **[Contrats des services serveur à implémenter](docs/supabase-api-contracts.md)** : inscriptions, bénévolat, newsletter, dossiers/fichiers, paiements et e-mails.
+
+Les exemples `.env.example` (public) et `.env.server.example` (serveur uniquement) ne contiennent aucun secret. Ne jamais mettre de clé privilégiée dans `VITE_*`. Le changement de mode exige un redémarrage/build et ne raccorde pas les services encore manquants. Aucune migration distante ni création de projet n’est lancée automatiquement.
+
+## Guides par fonction
+
+- [Catalogues et administration](docs/admin-content.md)
+- [Profils, messages et notifications](docs/member-workspace.md)
+- [Candidatures, PDF et e-mail manuel](docs/project-applications.md)
+- [Compte donateur](docs/donor-workspace.md)
+- [Compte commercial](docs/commercial-workspace.md)
