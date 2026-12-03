@@ -12,10 +12,10 @@ Ce document est le point d’entrée commun aux guides CMS, membre, donateur, co
 | Configuration navigateur | `.env.example` | Par défaut `local`, aucune clé fournie |
 | Configuration serveur séparée | `.env.server.example` | Exemple sans secret ; ne jamais livrer au navigateur |
 | Configuration CLI locale | `supabase/config.toml` | Auth sans inscription publique, ports locaux, seed de catalogue |
-| Schéma et sécurité | `supabase/migrations/*.sql` | Sept migrations à appliquer dans l’ordre |
+| Schéma et sécurité | `supabase/migrations/*.sql` | Neuf migrations à appliquer dans l’ordre, dont les deux corrections des privilèges de fonctions |
 | Contenu initial public | `supabase/seed.sql` | 10 campagnes, 11 appels ; aucun paiement ni compte réel |
-| Premier administrateur réservé | `docs/first-administrator.md` | Règle à usage unique, confirmation d’e-mail, diagnostic privé ; pas encore appliquée au projet distant |
-| Contrôle structure/droits | `supabase/checks/readiness.sql` | Lecture seule, erreur si protection attendue manquante |
+| Premier administrateur réservé | `docs/first-administrator.md` | Règle à usage unique, confirmation d’e-mail, diagnostic privé ; pas encore appliquée au projet distant par cette session |
+| Contrôle structure/droits | `supabase/checks/readiness.sql` | Lecture seule, erreur si protection attendue manquante (tables, buckets et fonctions internes) |
 | Contrôle des variables | `npm run supabase:check` | Sans réseau ; contrôle syntaxique, pas un test de connexion |
 | Attribution de rôle | `scripts/provision-supabase-role.mjs` | Compte Auth existant ; simulation par défaut ; `--apply` requis pour écrire |
 | Génération des types | `npm run supabase:types -- --local` | Générateur atomique ; CLI et pile locale requises, pas encore exécuté ici |
@@ -144,6 +144,12 @@ Ordre complet attendu :
 5. `20261201030000_enable_commercial_workspace.sql`
 6. `20261201040000_prepare_intake_and_applications.sql`
 7. `20261201050000_reserve_first_administrator.sql`
+8. `20261202154938_20261202150000_lock_internal_functions.sql.sql` — réserve l’exécution directe des six fonctions de déclencheur à `service_role` ; les appels RPC de `anon` et `authenticated` sont refusés.
+9. `20261202163434_20261202161000_restore_policy_function_execute.sql.sql` — garantit les droits d’exécution de `cms_is_admin()` et `cms_valid_content(text,jsonb)` nécessaires aux politiques RLS et contraintes CHECK. Ces deux fonctions restent `SECURITY INVOKER`, sans élévation de privilèges.
+
+Les deux noms de fichiers issus de Bolt sont conservés **exactement**, y compris les horodatages et le double suffixe `.sql.sql`, pour ne pas désynchroniser un historique de migrations éventuellement déjà enregistré. Ne pas les renommer ni réécrire les migrations appliquées. Leur présence dans le dépôt ne prouve pas leur application sur le projet distant.
+
+Après tout `CREATE OR REPLACE FUNCTION`, revérifier les droits effectifs : les fonctions de déclencheur doivent rester inaccessibles en appel direct depuis le navigateur, tandis que les fonctions utilisées par RLS/CHECK doivent rester exécutables par les rôles concernés. Le déclenchement automatique d’un trigger ne requiert pas le droit d’appel direct `EXECUTE` du rôle effectuant l’écriture ; le contexte d’exécution reste celui défini par la fonction (`INVOKER` ou `DEFINER`), pas systématiquement celui du propriétaire de table.
 
 Ne pas réexécuter manuellement une migration déjà enregistrée par la CLI. Dans SQL Editor, conserver un suivi équivalent et ne jamais ignorer une erreur. Vérifier les droits Storage existants : les politiques PostgreSQL s’additionnent ; une ancienne politique trop large peut annuler l’isolation souhaitée.
 
@@ -201,7 +207,7 @@ Les contrats détaillés sont dans `docs/supabase-api-contracts.md`. La nouvelle
 
 À cocher sur le **vrai environnement de recette**, avec fichiers synthétiques et comptes de test distincts :
 
-- [ ] Sept migrations appliquées, comparaison avec l’historique, contrôles `readiness.sql` et `first-administrator.sql` réussis.
+- [ ] Neuf migrations appliquées, comparaison avec l’historique, contrôles `readiness.sql` et `first-administrator.sql` réussis.
 - [ ] Catalogue choisi importé ; contenus visibles depuis un autre navigateur.
 - [ ] Connexion/reconnexion/déconnexion des quatre espaces ; routes protégées ; démo refusée en mode distant.
 - [ ] Compte A incapable de lire/modifier les photos, messages, CRM, objectifs et dossiers de B, y compris via requêtes HTTP directes.

@@ -22,6 +22,26 @@ BEGIN
       IF has_table_privilege(role_name,format('public.%I',target_name),'SELECT') THEN RAISE EXCEPTION 'Lecture privée exposée : %',target_name; END IF;
     END LOOP;
   END LOOP;
-END; $$;
+  -- Fonctions internes (déclencheurs/validations) : aucune exécution navigateur.
+  -- Exception volontaire : cms_is_admin et cms_valid_content sont invoquées par
+  -- les politiques RLS / contraintes CHECK pour le compte de l'appelant.
+  FOREACH target_name IN ARRAY ARRAY['cms_audit_write()','cms_before_write()','commercial_stamp_write()','member_notify_admin_reply()','member_stamp_message()','member_stamp_read()'] LOOP
+    FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
+      IF has_function_privilege(role_name,format('public.%s',target_name),'EXECUTE') THEN RAISE EXCEPTION 'Fonction interne exposable via RPC : %',target_name; END IF;
+    END LOOP;
+    IF NOT has_function_privilege('service_role',format('public.%s',target_name),'EXECUTE') THEN RAISE EXCEPTION 'Fonction interne inaccessible au service : %',target_name; END IF;
+  END LOOP;
+  -- Ces fonctions doivent rester appelables par RLS/CHECK, sans élévation.
+  FOREACH target_name IN ARRAY ARRAY['cms_is_admin()','cms_valid_content(text,jsonb)'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_proc WHERE oid=format('public.%s',target_name)::regprocedure AND prosecdef) THEN
+      RAISE EXCEPTION 'Fonction de politique/validation avec élévation inattendue : %',target_name;
+    END IF;
+    FOREACH role_name IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+      IF NOT has_function_privilege(role_name,format('public.%s',target_name),'EXECUTE') THEN
+        RAISE EXCEPTION 'Fonction de politique/validation inaccessible à % : %',role_name,target_name;
+      END IF;
+    END LOOP;
+  END LOOP;
+END $$;
 SELECT 'Structure et privilèges contrôlés ; recette hébergée encore obligatoire.' AS resultat;
 COMMIT;

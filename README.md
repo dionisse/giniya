@@ -27,7 +27,7 @@ npm audit --omit=dev
 ## Audit et intégration de la base
 
 - **[Petit audit du site](docs/audit-site-2026-12-01.md)** : périmètre, constats, corrections et priorités.
-- **[Guide central d’intégration Supabase](docs/supabase-integration.md)** : état des connecteurs, sept migrations, configuration, droits, seed, rôles, sauvegarde et recette.
+- **[Guide central d’intégration Supabase](docs/supabase-integration.md)** : état des connecteurs, neuf migrations, configuration, droits, seed, rôles, sauvegarde et recette.
 - **[Premier administrateur réservé](docs/first-administrator.md)** : `contact@amour-solidarite.org`, confirmation d’e-mail et attribution automatique unique côté base.
 - **[Contrats des services serveur à implémenter](docs/supabase-api-contracts.md)** : inscriptions, bénévolat, newsletter, dossiers/fichiers, paiements et e-mails.
 
@@ -58,3 +58,9 @@ prépare l’envoi réel à `contact@amour-solidarite.org` via Resend, avec limi
 anti-abus distribuée. **L’envoi distant n’est pas activé sans les paramètres
 serveur** : aucun succès n’est simulé. Voir le [guide d’activation et de recette](docs/demandes-accompagnement.md)
 et `.env.server.example`. En développement, lancer aussi `npm run dev:contact`.
+
+## Aperçu WebContainer et synchronisation Git
+
+Un aperçu WebContainer déjà ouvert doit synchroniser ses fichiers avec la branche
+`arena/9384988f-giniya` ; le nom de branche seul ne garantit pas une copie à jour.
+Voir [la procédure sans écrasement des modifications](docs/synchronisation-webcontainer.md).

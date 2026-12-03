@@ -69,7 +69,7 @@ Il n’existe volontairement pas de bouton ni de script client « recommencer »
 
 ## Validation exécutée dans le dépôt
 
-Tests PostgreSQL embarqués : adresse/casse réservées, refus des autres adresses et de l’anonyme, absence de rôle avant confirmation, promotion par le rôle Auth serveur, métadonnées utilisateur ignorées, rôle existant préservé, rollback, double requête soumise au moteur, suppression avant/après confirmation, révocation et réinscription sans réarmement, accès privés refusés et installation sur base déjà peuplée sans promotion. La chaîne complète des sept migrations et les deux scripts de diagnostic sont également exécutés dans les tests.
+Tests PostgreSQL embarqués : adresse/casse réservées, refus des autres adresses et de l’anonyme, absence de rôle avant confirmation, promotion par le rôle Auth serveur, métadonnées utilisateur ignorées, rôle existant préservé, rollback, double requête soumise au moteur, suppression avant/après confirmation, révocation et réinscription sans réarmement, accès privés refusés et installation sur base déjà peuplée sans promotion. La chaîne complète des neuf migrations et les deux scripts de diagnostic sont également exécutés dans les tests.
 
 **Limite :** PGlite ne remplace pas un test multi-connexions du service Auth/PostgreSQL hébergé. La contention réelle, la livraison du mail, le JWT, les autres triggers Bolt et l’accès au tableau de bord doivent encore être testés sur le projet réel.
 

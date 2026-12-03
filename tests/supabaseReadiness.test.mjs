@@ -430,6 +430,144 @@ test('toutes les migrations : RLS, dossiers privés, quarantaine et écritures s
         db.query("update public.project_applications set status='accepted'"),
       /permission denied/,
     );
+    // Les helpers utilisés par RLS/CHECK sont exécutables, mais sans SECURITY DEFINER.
+    for (const fn of ['cms_is_admin()', 'cms_valid_content(text,jsonb)']) {
+      assert.equal(
+        (
+          await db.query(
+            'select prosecdef from pg_proc where oid=$1::regprocedure',
+            ['public.' + fn],
+          )
+        ).rows[0].prosecdef,
+        false,
+      );
+      for (const role of ['anon', 'authenticated', 'service_role']) {
+        assert.equal(
+          (
+            await db.query(
+              "select has_function_privilege($1, $2, 'EXECUTE') as allowed",
+              [role, 'public.' + fn],
+            )
+          ).rows[0].allowed,
+          true,
+        );
+      }
+    }
+    const internalFunctions = [
+      'cms_audit_write()',
+      'cms_before_write()',
+      'commercial_stamp_write()',
+      'member_notify_admin_reply()',
+      'member_stamp_message()',
+      'member_stamp_read()',
+    ];
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec(`RESET ROLE;SET ROLE ${role}`);
+      for (const fn of internalFunctions) {
+        await assert.rejects(
+          () => db.query(`select public.${fn}`),
+          /permission denied/,
+        );
+      }
+      assert.equal(
+        (
+          await db.query(
+            "select public.cms_valid_content('campaigns','{}'::jsonb) as valid",
+          )
+        ).rows[0].valid,
+        false,
+      );
+    }
+
+    // Non-régression après les NEUF migrations, pas seulement les ACL :
+    // les six triggers fonctionnent toujours lors des écritures autorisées.
+    await actor(admin, { role: 'admin' });
+    const campaign = (
+      await db.query(
+        'select id,revision,content from public.cms_campaigns order by id limit 1',
+      )
+    ).rows[0];
+    const auditBefore = (
+      await db.query('select count(*)::int as total from public.cms_audit_log')
+    ).rows[0].total;
+    const changed = await db.query(
+      'update public.cms_campaigns set content=$1,revision=revision+1 where id=$2 returning revision,updated_by',
+      [campaign.content, campaign.id],
+    );
+    assert.equal(changed.rows[0].revision, campaign.revision + 1);
+    assert.equal(changed.rows[0].updated_by, admin);
+    assert.equal(
+      (
+        await db.query(
+          'select count(*)::int as total from public.cms_audit_log',
+        )
+      ).rows[0].total,
+      auditBefore + 1,
+    );
+    await assert.rejects(
+      () =>
+        db.query(
+          "update public.cms_campaigns set content='{}'::jsonb,revision=revision+1 where id=$1",
+          [campaign.id],
+        ),
+      /check constraint/,
+    );
+    const message = (
+      await db.query(
+        "insert into public.member_messages(owner_id,owner_name,sender_id,sender_name,sender_role,body,created_at) values ($1,'Candidat',$2,'Admin','admin','Réponse après verrouillage','2000-01-01') returning id,created_at",
+        [uuid, admin],
+      )
+    ).rows[0];
+    assert.ok(new Date(message.created_at).getUTCFullYear() > 2000);
+    await actor(uuid);
+    const notification = (
+      await db.query(
+        'select * from public.member_notifications where message_id=$1',
+        [message.id],
+      )
+    ).rows[0];
+    assert.equal(notification.owner_id, uuid);
+    const read = (
+      await db.query(
+        "update public.member_notifications set read_at='2000-01-01' where id=$1 returning read_at",
+        [notification.id],
+      )
+    ).rows[0];
+    assert.ok(new Date(read.read_at).getUTCFullYear() > 2000);
+    await actor(uuid, { space: 'commercial' });
+    const contact = (
+      await db.query(
+        "insert into public.commercial_contacts(owner_id,organization) values ($1,'Structure de test') returning id",
+        [uuid],
+      )
+    ).rows[0];
+    assert.equal(
+      (
+        await db.query(
+          'update public.commercial_contacts set revision=revision+1 where id=$1 returning revision',
+          [contact.id],
+        )
+      ).rows[0].revision,
+      2,
+    );
+    await db.exec('RESET ROLE;SET ROLE service_role');
+    for (const fn of [
+      'cms_audit_write()',
+      'cms_before_write()',
+      'commercial_stamp_write()',
+      'member_notify_admin_reply()',
+      'member_stamp_message()',
+      'member_stamp_read()',
+    ])
+      assert.ok(
+        (
+          await db.query(
+            "select has_function_privilege('service_role','public.' || $1, 'EXECUTE')",
+            [fn],
+          )
+        ).rows[0].has_function_privilege,
+        `service_role doit garder EXECUTE sur ${fn}`,
+      );
   } finally {
     await db.close();
   }

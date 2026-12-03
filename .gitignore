@@ -35,3 +35,4 @@ google_drive/
 # Supabase CLI local state (never commit linked project credentials)
 supabase/.temp/
 supabase/.branches/
+.env
