@@ -31,6 +31,9 @@ test('préparation Supabase : variables publiques, secrets refusés et validatio
     { VITE_SUPABASE_ANON_KEY: 'sb_secret_dont_print' },
     { VITE_SUPABASE_ANON_KEY: '' },
     { VITE_SMTP_PASSWORD: 'do-not-print' },
+    { VITE_RESEND_API_KEY: 'do-not-print' },
+    { VITE_UPSTASH_REDIS_REST_TOKEN: 'do-not-print' },
+    { VITE_CONTACT_RATE_LIMIT_SALT: 'do-not-print' },
   ]) {
     const result = checkSupabaseConfig({ ...valid, ...patch });
     assert.ok(result.errors.length);

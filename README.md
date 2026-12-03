@@ -49,3 +49,12 @@ restent configurables dans `.env.example`. Sans domaine officiel, le site reste
 `noindex`, sans canonique inventée ni sitemap indexable. Aucun pixel publicitaire
 n’est ajouté. Le corps React reste côté client : un rendu public SSR/SSG est
 prévu dans le plan pour améliorer la découvrabilité du contenu sans JavaScript.
+
+## Demandes d’aide / accompagnement
+
+La carte « Besoin d’aide ou d’accompagnement ? » ouvre un formulaire sans compte
+(nom, e-mail, téléphone, texte et pièce jointe facultative). Une API serveur
+prépare l’envoi réel à `contact@amour-solidarite.org` via Resend, avec limitation
+anti-abus distribuée. **L’envoi distant n’est pas activé sans les paramètres
+serveur** : aucun succès n’est simulé. Voir le [guide d’activation et de recette](docs/demandes-accompagnement.md)
+et `.env.server.example`. En développement, lancer aussi `npm run dev:contact`.

@@ -11,7 +11,7 @@ export function checkSupabaseConfig(env) {
   for (const [name, value] of Object.entries(env)) {
     if (!name.startsWith('VITE_') || !value) continue;
     if (
-      /SECRET|SERVICE_ROLE|PASSWORD|PRIVATE_KEY|DATABASE_URL|SMTP|WEBHOOK|ACCESS_TOKEN/.test(
+      /SECRET|SERVICE_ROLE|PASSWORD|PRIVATE_KEY|DATABASE_URL|SMTP|WEBHOOK|ACCESS_TOKEN|RESEND_API_KEY|MAIL_PROVIDER_API_KEY|REDIS.*TOKEN|RATE_LIMIT_SALT/.test(
         name.toUpperCase(),
       ) ||
       /sb_secret_|-----BEGIN .*PRIVATE KEY-----/.test(value)

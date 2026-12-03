@@ -282,11 +282,11 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.label': 'Passons à l’action',
     'cta.headline.1': 'Faites partie de quelque chose',
     'cta.headline.2': 'qui a du sens',
-    'cta.card.1.line1': 'Rejoignez-nous en tant',
-    'cta.card.1.line2': 'que bénévole',
+    'cta.card.1.line1': 'Besoin d’aide ou',
+    'cta.card.1.line2': 'd’accompagnement ?',
     'cta.card.1.description':
-      'Rejoignez notre communauté engagée et offrez votre temps pour un impact concret.',
-    'cta.card.1.button': 'Votre espace',
+      'Rejoignez notre communauté et exposez votre demande de façon concrète afin de bénéficier d’un accompagnement structurel.',
+    'cta.card.1.button': 'Déposer une demande',
 
     'cta.card.2.line1': 'Faites un don et',
     'cta.card.2.line2': 'transformez des vies',
@@ -919,11 +919,11 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.label': 'Take action',
     'cta.headline.1': 'Be Part of Something',
     'cta.headline.2': 'Meaningful',
-    'cta.card.1.line1': 'Join us as a',
-    'cta.card.1.line2': 'volunteer',
+    'cta.card.1.line1': 'Need help or',
+    'cta.card.1.line2': 'guidance?',
     'cta.card.1.description':
-      'Become part of our engaged community and dedicate your time to a concrete impact.',
-    'cta.card.1.button': 'Your space',
+      'Join our community and describe your needs clearly to benefit from structured support.',
+    'cta.card.1.button': 'Submit a request',
     'cta.card.2.line1': 'Make a donation and',
     'cta.card.2.line2': 'transform lives',
     'cta.card.2.description':
@@ -1554,11 +1554,11 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.label': 'Handlen wir',
     'cta.headline.1': 'Seien Sie Teil von etwas',
     'cta.headline.2': 'Sinnvollem',
-    'cta.card.1.line1': 'Werden Sie',
-    'cta.card.1.line2': 'Freiwilliger',
+    'cta.card.1.line1': 'Benötigen Sie Hilfe',
+    'cta.card.1.line2': 'oder Begleitung?',
     'cta.card.1.description':
-      'Werden Sie Teil unserer engagierten Gemeinde und widmen Sie Ihre Zeit einer konkreten Wirkung.',
-    'cta.card.1.button': 'Ihr Bereich',
+      'Werden Sie Teil unserer Gemeinschaft und schildern Sie Ihren Bedarf konkret, um strukturierte Unterstützung zu erhalten.',
+    'cta.card.1.button': 'Anfrage einreichen',
     'cta.card.2.line1': 'Schenken Sie und',
     'cta.card.2.line2': 'verändern Sie Leben',
     'cta.card.2.description':
@@ -2187,11 +2187,11 @@ export const translations: Record<Lang, Record<string, string | { amount: string
     'cta.label': 'Pasemos a la acción',
     'cta.headline.1': 'Forma parte de algo',
     'cta.headline.2': 'con sentido',
-    'cta.card.1.line1': 'Únete como',
-    'cta.card.1.line2': 'voluntario',
+    'cta.card.1.line1': '¿Necesita ayuda',
+    'cta.card.1.line2': 'o acompañamiento?',
     'cta.card.1.description':
-      'Forma parte de nuestra comunidad comprometida y dedica tu tiempo a un impacto concreto.',
-    'cta.card.1.button': 'Su espacio',
+      'Únase a nuestra comunidad y exponga su necesidad de forma concreta para recibir un acompañamiento estructurado.',
+    'cta.card.1.button': 'Presentar una solicitud',
     'cta.card.2.line1': 'Haz una donación y',
     'cta.card.2.line2': 'transforma vidas',
     'cta.card.2.description':

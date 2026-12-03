@@ -38,6 +38,10 @@ export default defineConfig(({ mode, command }) => {
     server: {
       // Autorise les hosts de preview de l'environnement de développement.
       allowedHosts: true,
+      // API séparée en développement ; le navigateur utilise toujours une URL relative.
+      proxy: {
+        '/api/support-request': { target: 'http://127.0.0.1:3001' },
+      },
     },
   };
 });

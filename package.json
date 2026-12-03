@@ -13,7 +13,8 @@
     "content:seed": "node scripts/generate-content-seed.mjs",
     "supabase:check": "node scripts/check-supabase-config.mjs",
     "supabase:role": "node scripts/provision-supabase-role.mjs",
-    "supabase:types": "node scripts/generate-supabase-types.mjs"
+    "supabase:types": "node scripts/generate-supabase-types.mjs",
+    "dev:contact": "node scripts/dev-support-api.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

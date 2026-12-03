@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import SupportRequestModal from '@/components/SupportRequestModal';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 /**
@@ -31,11 +32,11 @@ const CTA_CARDS: {
   href: string;
 }[] = [
   {
-    id: 'cta-volunteer',
+    id: 'cta-support-request',
     headlineLinesKeys: ['cta.card.1.line1', 'cta.card.1.line2'],
     descriptionKey: 'cta.card.1.description',
     buttonTextKey: 'cta.card.1.button',
-    href: '/connexion',
+    href: '#demande-accompagnement',
   },
   {
     id: 'cta-donation',
@@ -79,7 +80,10 @@ function WaveLetterText({
             {words.map((word, wordIdx) => {
               const chars = word.split('');
               const wordEl = (
-                <span key={wordIdx} className="inline-block whitespace-nowrap">
+                <span
+                  key={wordIdx}
+                  className="inline-block max-w-full whitespace-normal [overflow-wrap:anywhere]"
+                >
                   {chars.map((char, cIdx) => {
                     const idx = charIndex++;
                     return (
@@ -131,6 +135,7 @@ function WaveLetterText({
 
 export default function CTA() {
   const { t } = useLanguage();
+  const [requestOpen, setRequestOpen] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: false, amount: 0.15 });
 
@@ -143,10 +148,7 @@ export default function CTA() {
   // Cartes avec texte traduit via i18n
   const cards: CTACardItem[] = CTA_CARDS.map((card) => ({
     id: card.id,
-    headlineLines: [
-      t(card.headlineLinesKeys[0]),
-      t(card.headlineLinesKeys[1]),
-    ],
+    headlineLines: [t(card.headlineLinesKeys[0]), t(card.headlineLinesKeys[1])],
     description: t(card.descriptionKey),
     buttonText: t(card.buttonTextKey),
     href: card.href,
@@ -274,11 +276,14 @@ export default function CTA() {
           {/* 3 Columns with 1px Vertical Divider Lines */}
           {cards.map((card, index) => {
             const isActive = activeIndex === index;
+            const Action = index === 0 ? 'button' : 'a';
 
             return (
               <React.Fragment key={card.id}>
                 {/* Card Column */}
                 <motion.div
+                  id={card.id}
+                  onFocusCapture={() => setActiveIndex(index)}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => setActiveIndex(index)}
                   initial={false}
@@ -338,8 +343,13 @@ export default function CTA() {
                     }}
                     className="w-full overflow-hidden shrink-0"
                   >
-                    <a
-                      href={card.href}
+                    <Action
+                      type={index === 0 ? 'button' : undefined}
+                      href={index === 0 ? undefined : card.href}
+                      aria-haspopup={index === 0 ? 'dialog' : undefined}
+                      onClick={
+                        index === 0 ? () => setRequestOpen(true) : undefined
+                      }
                       onMouseEnter={() =>
                         setButtonHoverTicks((prev) => ({
                           ...prev,
@@ -440,7 +450,7 @@ export default function CTA() {
                           </motion.svg>
                         )}
                       </span>
-                    </a>
+                    </Action>
                   </motion.div>
                 </motion.div>
 
@@ -451,6 +461,9 @@ export default function CTA() {
           })}
         </div>
       </section>
+      {requestOpen && (
+        <SupportRequestModal onClose={() => setRequestOpen(false)} />
+      )}
     </>
   );
 }
