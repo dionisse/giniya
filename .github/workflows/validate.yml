@@ -16,10 +16,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run supabase:check
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run lint
-      - run: npm run build
+      - run: npm run validate
       - run: npm audit --omit=dev --audit-level=high
 # Aucun secret Supabase, aucune création de compte et aucune migration distante.

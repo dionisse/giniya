@@ -46,6 +46,12 @@ Arrêter auparavant l’ancien serveur du projet pour éviter qu’un deuxième 
 
 ## Vérifier le résultat
 
+Après la consolidation suivante, le lien **Version** en pied de page et le fichier
+`/version.json` indiquent le commit de la copie réellement servie et signalent ses
+modifications locales. Voir aussi [l’état consolidé](etat-consolide.md). Si ce
+fichier est absent de l’aperçu, il peut encore servir une version antérieure à
+ce diagnostic : vérifier la copie Git plutôt que supposer une synchronisation.
+
 Dans les fichiers synchronisés :
 
 - `src/i18n/translations.ts` contient le texte « Besoin d’aide ou » et « Déposer une demande » ;

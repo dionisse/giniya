@@ -3,6 +3,7 @@ import { checkSupabaseConfig } from './scripts/check-supabase-config.mjs';
 import react from '@vitejs/plugin-react';
 import { createSeoConfig } from './src/lib/seo';
 import { seoPlugin } from './scripts/seo-plugin';
+import { versionPlugin } from './scripts/version-plugin';
 import { fileURLToPath, URL } from 'node:url';
 
 // https://vitejs.dev/config/
@@ -20,7 +21,7 @@ export default defineConfig(({ mode, command }) => {
   const seo = createSeoConfig(env);
   if (config.errors.length) throw new Error(config.errors.join('\n'));
   return {
-    plugins: [react(), seoPlugin(seo)],
+    plugins: [react(), seoPlugin(seo), versionPlugin()],
     // Même garde-fou pour la navigation React après hydratation.
     define: {
       'import.meta.env.VITE_SEO_INDEXABLE': JSON.stringify(

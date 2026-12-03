@@ -2,6 +2,13 @@
 
 React 18, TypeScript, Vite et Tailwind. Le mode courant est une **démonstration locale**, pas un service de paiement ni de dépôt de dossiers en production.
 
+## Référence de mise à jour commune
+
+Voir **[l’état consolidé des corrections et des activations restantes](docs/etat-consolide.md)**.
+Le pied de page affiche désormais un lien **Version** vers `/version.json` : commit,
+branche et indicateur de modifications locales. Cela permet de comparer la version
+réellement affichée dans un aperçu avec GitHub, sans exposer de secret.
+
 ## Démarrer
 
 Node.js 22.12+ (ou version compatible avec Vite 7) et npm :
@@ -16,11 +23,7 @@ Sans configuration, le site utilise les catalogues initiaux et le stockage local
 ## Contrôles
 
 ```sh
-npm run supabase:check
-npm run typecheck
-npm test
-npm run lint
-npm run build
+npm run validate
 npm audit --omit=dev
 ```
 
