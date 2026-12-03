@@ -23,7 +23,9 @@ BEGIN
     END LOOP;
   END LOOP;
   -- Fonctions internes (déclencheurs/validations) : aucune exécution navigateur.
-  FOREACH target_name IN ARRAY ARRAY['cms_audit_write()','cms_before_write()','cms_is_admin()','cms_valid_content(text,jsonb)','commercial_stamp_write()','member_notify_admin_reply()','member_stamp_message()','member_stamp_read()'] LOOP
+  -- Exception volontaire : cms_is_admin et cms_valid_content sont invoquées par
+  -- les politiques RLS / contraintes CHECK pour le compte de l'appelant.
+  FOREACH target_name IN ARRAY ARRAY['cms_audit_write()','cms_before_write()','commercial_stamp_write()','member_notify_admin_reply()','member_stamp_message()','member_stamp_read()'] LOOP
     FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
       IF has_function_privilege(role_name,format('public.%s',target_name),'EXECUTE') THEN RAISE EXCEPTION 'Fonction interne exposable via RPC : %',target_name; END IF;
     END LOOP;

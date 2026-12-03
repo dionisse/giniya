@@ -440,7 +440,15 @@ test('toutes les migrations : RLS, dossiers privés, quarantaine et écritures s
       'member_stamp_message()',
       'member_stamp_read()',
     ])
-      await db.query(`select public.${fn}`);
+      assert.ok(
+        (
+          await db.query(
+            "select has_function_privilege('service_role','public.' || $1, 'EXECUTE')",
+            [fn],
+          )
+        ).rows[0].has_function_privilege,
+        `service_role doit garder EXECUTE sur ${fn}`,
+      );
   } finally {
     await db.close();
   }
