@@ -1,4 +1,3 @@
-import SiteVersion from '@/components/SiteVersion';
 import React, { useRef, useState } from 'react';
 import { motion, useAnimationFrame, useInView } from 'framer-motion';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -619,7 +618,6 @@ export default function Footer() {
                 )}
               </div>
             </div>
-            <SiteVersion />
           </div>
         </div>
 

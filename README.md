@@ -5,9 +5,9 @@ React 18, TypeScript, Vite et Tailwind. Le mode courant est une **démonstration
 ## Référence de mise à jour commune
 
 Voir **[l’état consolidé des corrections et des activations restantes](docs/etat-consolide.md)**.
-Le pied de page affiche désormais un lien **Version** vers `/version.json` : commit,
-branche et indicateur de modifications locales. Cela permet de comparer la version
-réellement affichée dans un aperçu avec GitHub, sans exposer de secret.
+Le diagnostic technique `/version.json` indique le commit, la branche et les
+modifications locales éventuelles. Aucun repère de version n’est affiché dans
+l’interface publique.
 
 ## Démarrer
 
