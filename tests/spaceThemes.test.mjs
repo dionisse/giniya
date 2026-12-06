@@ -58,3 +58,14 @@ test('le texte blanc reste lisible sur les couleurs principales et les nouveaux 
       );
   }
 });
+
+
+test('connexion et comptes : pas d’ancien accent orange sur les actions ciblées', async () => {
+  for (const path of ['src/pages/Login.tsx', 'src/pages/SpaceLayout.tsx', 'src/pages/spaces/AdminSpace.tsx']) {
+    const content = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+    assert.equal(/#(?:FA4E2B|FC640F|F97316|C2410C|FFF3EC)/i.test(content), false, path);
+  }
+  const login = await readFile(new URL('../src/pages/Login.tsx', import.meta.url), 'utf8');
+  assert.ok(login.includes('disabled:bg-[#DCE6DF]'));
+  assert.ok(login.includes('disabled:text-[#476451]'));
+});
