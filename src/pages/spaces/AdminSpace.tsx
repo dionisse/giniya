@@ -357,7 +357,7 @@ export default function AdminSpace() {
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[#6C5CE7] hover:bg-[#F0EDFD] transition-colors font-medium"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-[#F97316] hover:bg-[#FFF3EC] transition-colors font-medium"
           >
             <LogOut className="w-[18px] h-[18px]" />
             <span className="text-[14px]">{t('admin.nav.logout')}</span>
@@ -395,7 +395,7 @@ export default function AdminSpace() {
             >
               <Bell className="w-[18px] h-[18px]" />
               {pending.length > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#6C5CE7]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F97316]" />
               )}
             </button>
             {/* Email */}

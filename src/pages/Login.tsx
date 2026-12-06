@@ -235,7 +235,7 @@ export default function Login() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="vous@example.org"
                     required
-                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#115334] focus:ring-2 focus:ring-[#115334]/20 transition-all"
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                   />
                 </div>
               </div>
@@ -258,7 +258,7 @@ export default function Login() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-11 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#115334] focus:ring-2 focus:ring-[#115334]/20 transition-all"
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-11 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                   />
                   <button
                     type="button"
@@ -284,7 +284,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:bg-[#DCE6DF] disabled:text-[#476451] disabled:hover:bg-[#DCE6DF] disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <LogIn className="w-[18px] h-[18px]" />
                 {loading ? t('auth.signingIn') : t('auth.signIn')}
@@ -316,7 +316,7 @@ export default function Login() {
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Jean Dupont"
                     required
-                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#115334] focus:ring-2 focus:ring-[#115334]/20 transition-all"
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                   />
                 </div>
               </div>
@@ -339,7 +339,7 @@ export default function Login() {
                     onChange={(e) => setRegEmail(e.target.value)}
                     placeholder="vous@example.org"
                     required
-                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#115334] focus:ring-2 focus:ring-[#115334]/20 transition-all"
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                   />
                 </div>
               </div>
@@ -362,7 +362,7 @@ export default function Login() {
                     onChange={(e) => setRegPassword(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#115334] focus:ring-2 focus:ring-[#115334]/20 transition-all"
+                    className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] pl-11 pr-4 py-3.5 text-[15px] text-[#115334] placeholder-[#115334]/40 focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                   />
                 </div>
               </div>
@@ -384,7 +384,7 @@ export default function Login() {
                         'admin' | 'participant' | 'donateur' | 'commercial',
                     )
                   }
-                  className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] px-4 py-3.5 text-[15px] text-[#115334] focus:outline-none focus:border-[#115334] focus:ring-2 focus:ring-[#115334]/20 transition-all"
+                  className="w-full bg-[#FDFBF2] border border-[#115334]/15 rounded-[12px] px-4 py-3.5 text-[15px] text-[#115334] focus:outline-none focus:border-[#FA4E2B] focus:ring-2 focus:ring-[#FA4E2B]/20 transition-all"
                 >
                   {(
                     ['admin', 'participant', 'donateur', 'commercial'] as const
@@ -405,7 +405,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={regSubmitting}
-                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:bg-[#DCE6DF] disabled:text-[#476451] disabled:hover:bg-[#DCE6DF] disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#115334] text-[#F9F4EC] rounded-[12px] text-[15px] font-medium transition-all hover:bg-[#115334]/90 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <UserPlus className="w-[18px] h-[18px]" />
                 {regSubmitting
@@ -452,7 +452,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={toggleMode}
-                className="text-[14px] font-medium text-[#115334] hover:underline"
+                className="text-[14px] font-medium text-[#FA4E2B] hover:underline"
               >
                 {t('auth.register')}
               </button>
@@ -466,7 +466,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={toggleMode}
-                className="text-[14px] font-medium text-[#115334] hover:underline"
+                className="text-[14px] font-medium text-[#FA4E2B] hover:underline"
               >
                 {t('auth.signIn')}
               </button>
@@ -487,7 +487,7 @@ export default function Login() {
                     key={account.id}
                     type="button"
                     onClick={() => fillDemo(account.email, account.password)}
-                    className="text-left bg-[#FDFBF2] border border-[#115334]/12 rounded-[10px] px-3 py-2.5 transition-all hover:border-[#115334] hover:bg-[#FDFBF2]/80"
+                    className="text-left bg-[#FDFBF2] border border-[#115334]/12 rounded-[10px] px-3 py-2.5 transition-all hover:border-[#FA4E2B] hover:bg-[#FDFBF2]/80"
                   >
                     <span className="block text-[12px] font-semibold text-[#115334]">
                       {t(`space.${account.space}.label`)}

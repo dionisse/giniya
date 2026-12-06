@@ -238,7 +238,7 @@ export default function SpaceLayout({
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm font-medium text-[var(--space-primary)] hover:bg-[var(--space-soft)]"
+          className="flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#C2410C] hover:bg-[#FFF3EC]"
         >
           <LogOut size={18} />
           {t('space.logout')}
